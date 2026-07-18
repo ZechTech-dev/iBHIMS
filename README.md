@@ -88,3 +88,4 @@ Central Luzon State University
 ## Notes
 
 This repository contains the source code and documentation for the iBHIMS project. The system is being developed for academic purposes in collaboration with the Barangay Health Center of Barangay Magtanggol, Science City of Muñoz, Nueva Ecija.
+
