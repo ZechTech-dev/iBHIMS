@@ -4,10 +4,11 @@
     box-sizing: border-box;
 }
 
+
 header{
     width: 100%;
     background: #ffffff;
-    padding: 10px 50px;
+    padding: 15px 55px;
     
 }
 
@@ -15,6 +16,7 @@ header{
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0px;
 }
 
 .logo{
@@ -35,21 +37,22 @@ header{
     font-family: Arial, Helvetica, sans-serif;
 }
 
-nav{
-    display: flex;
-    gap: 35px;
 
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 35px;
     margin-left: auto;
     margin-right: 40px;
 }
 
 
-nav a{
-    color: rgb(0, 0, 0);
+nav a {
+    color: rgb(0,0,0);
     text-decoration: none;
     font-size: 18px;
     font-weight: 500;
-    transition: .3s;
 }
 
 nav a:hover{
@@ -61,14 +64,32 @@ nav a:hover{
     height: auto;
 }
 
-body {
-
-    background-color: green;
-    height: 400px;
-}
-
 .logo-text p{
     margin: 3px 0 0;
-    color: white;
+    color: green;
     font-size: 14px;
 }
+
+.login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #2E8B57;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    text-decoration: none;
+
+        transition: 
+        background-color 0.4s ease,
+        transform 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+.login-btn:hover {
+    background-color: rgb(46, 125, 50);
+    transform: scale(1.08);
+}
+
