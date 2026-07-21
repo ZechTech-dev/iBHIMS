@@ -10,12 +10,17 @@ session_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>iBHIMS Login</title>
 
-    <link rel="stylesheet" href="/iBHIMS/Assets/css/login.css">
+    <link rel="stylesheet" href="../Assets/css/login.css">
+    <link rel="stylesheet" href="../Assets/css/componentsCSS/styles.css"> 
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 
 </head>
 
 <body>
-
 
     <main class="main-cont">
 
@@ -24,9 +29,7 @@ session_start();
             <!-- Left Panel -->
             <div class="left-panel">
                 
-                <img class="logo" src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Logo">
-
-
+                <img class="logo" src="../Assets/src/brgyLogo.jpg" alt="Barangay Logo">
 
                 <h1 class="title">
                     Brgy. Magtanggol's Health Center Management System
@@ -44,13 +47,14 @@ session_start();
             <form class="login-cont" action="../process/login_process.php" method="POST">
 
                 <!-- Back Button -->
-                <button type="button" class="back-btn" onclick="window.location.href='/iBHIMS/landingPage.php/'">
+                <a href= "../pages/landingPage.php" class="back-btn">
                     <svg height="16" width="16" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
                         <path fill="#000000" d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z"></path>
                         <path fill="#000000" d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z"></path>
                     </svg>
                     <span>Back to Homepage</span>
-                </button>
+                    
+                </a>
 
                 <h2 class="welcome-msg">
                     Welcome! Enter your credentials to log in
@@ -72,7 +76,7 @@ session_start();
                             type="text"
                             id="username"
                             name="username"
-                            placeholder="christian@gmail.com"
+                            placeholder="example@gmail.com"
                             value="<?php echo $_SESSION['old_username'] ?? ''; ?>"
                             required>
 
@@ -121,7 +125,7 @@ session_start();
                     <button
                         type="button"
                         class="request-btn"
-                        onclick="window.location.href='request_document.php'">
+                        onclick="window.location.href='../request_document.php'">
 
                         Request Health Document
 

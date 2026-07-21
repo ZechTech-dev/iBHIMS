@@ -17,7 +17,7 @@
             <a href="#">About</a>
             <a href="#">Services</a>
             <a href="#">Document Request</a>
-            <a href="/iBHIMS/login.php" class="login-btn">Login</a>
+            <a href="../auth/login.php" class="login-btn">Login</a>
         </nav>
 
 
