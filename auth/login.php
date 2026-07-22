@@ -125,7 +125,7 @@ session_start();
                     <button
                         type="button"
                         class="request-btn"
-                        onclick="window.location.href='../request_document.php'">
+                        onclick="window.location.href='../pages/docreq.php'">
 
                         Request Health Document
 

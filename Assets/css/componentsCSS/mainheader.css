@@ -1,0 +1,44 @@
+header {
+  position: relative;
+  z-index: 10;
+  height: 90px;
+  background: #fff;
+  box-shadow: 6px 6px 6px rgba(0, 0, 0, 0.2);
+}
+
+.header-cont {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  width: 100%;
+}
+
+.left-side-header-cont {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.left-side-header-cont img{
+  width: 70px;
+  height: 70px;
+}
+
+.left-side-header-cont h2,
+.left-side-header-cont p {
+  margin-top: 8px;
+}
+
+.left-side-header-cont h2 {
+  font-family: "Alata";
+}
+
+.left-side-header-cont p {
+  text-align: center;
+}
+
+.headerlogo2 {
+  max-width: 100%;
+  width: 125px;
+}
