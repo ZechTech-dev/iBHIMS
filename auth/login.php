@@ -130,11 +130,9 @@ session_start();
                         Request Health Document
 
                     </button>
-
                 </div>
-
             </form>
-
+               
         </div>
 
     </main>
