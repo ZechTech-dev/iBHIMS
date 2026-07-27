@@ -1,16 +1,16 @@
 <?php
-include 'config/db.php';
 session_start();
-
+require_once "../config/db.php";
 
 // Get user input
+$connection = mysqli_connect($host, $user, $password, $dbname);
 $login = trim($_POST["username"] ?? "");
 $password = trim($_POST["password"] ?? "");
 
-// Check empty fields
+// Check empty fields 
 if (empty($login) || empty($password)) {
     $_SESSION["error"] = "Please enter your username and password.";
-    header("Location: ../patient/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
@@ -18,24 +18,28 @@ if (empty($login) || empty($password)) {
 $sql = "SELECT * FROM patients WHERE username = ? OR email = ? LIMIT 1";
 
 $stmt = $connection->prepare($sql);
+
+if (!$stmt) {
+    die("Prepare failed: " . $connection->error);
+}
+
 $stmt->bind_param("ss", $login, $login);
 $stmt->execute();
 
 $result = $stmt->get_result();
 
-// Check if account exists
-if ($result->num_rows == 0) {
+if ($result->num_rows === 0) {
     $_SESSION["error"] = "Invalid username or password.";
-    header("Location: ../patient/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
 $user = $result->fetch_assoc();
 
 // Check password
-if ($password != $user["password"]) {
+if ($password !== $user["password"]) {
     $_SESSION["error"] = "Invalid username or password.";
-    header("Location: ../patient/login.php");
+    header("Location: ../auth/login.php");
     exit();
 }
 
@@ -43,9 +47,9 @@ if ($password != $user["password"]) {
 session_regenerate_id(true);
 
 $_SESSION["patient_id"] = $user["patient_id"];
-$_SESSION["username"] = $user["username"];
-$_SESSION["email"] = $user["email"];
+$_SESSION["username"]   = $user["username"];
+$_SESSION["email"]      = $user["email"];
 
-// Go to dashboard
-header("Location: ../patient/dashboard.php");
+// Redirect to dashboard
+header("Location: ../pages/dashboard.php");
 exit();
