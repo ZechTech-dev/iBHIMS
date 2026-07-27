@@ -3,7 +3,7 @@
     <div class="navigation">
 
         <div class="logo">
-            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Logo">
+            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" width="100% alt=" Barangay Logo">
 
             <div class="logoText">
                 <h2>Barangay Magtanggol</h2>
@@ -13,11 +13,11 @@
         </div>
 
         <nav>
-            <a href="/iBHIMS/hello.php">Home</a>
-            <a href="#">About</a>
-            <a href="#">Services</a>
-            <a href="#">Document Request</a>
-            <a href="/iBHIMS/login.php" class="login-btn">Login</a>
+            <a href="#home">Home</a>
+            <a href="#services">Services</a>
+            <a href="#projects">About</a>
+            <a href="#contact-us">Contact Us</a>
+            <a href="/iBHIMS/auth/login.php" class="login-btn">Login</a>
         </nav>
 
 

@@ -2,7 +2,7 @@
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <div class="footer-content">
         <div class="aboutBrgy">
-            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" height="10px" width="10px" alt="Barangay Logo">
+            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Logo">
             <div>
                 <h1>Brgy. Magtanggol</h1>
                 <p>iBHIMS is a Barangay Health Information <br>Management System designed to improve <br>healthcare services through organized<br> and efficient digital record management.</p>
@@ -23,11 +23,12 @@
                 <img src="/iBHIMS/Assets/src/fb.png" alt="">
                 <a href="#">Facebooklinknilato</a>
             </div>
-
+            <!--
             <div class="email">
                 <img src="/iBHIMS/Assets/src/email..png" alt="">
                 <a href="#">Email.cvom@gmail</a>
             </div>
+            -->
         </div>
 
         <div class="clinicHours">
