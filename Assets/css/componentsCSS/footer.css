@@ -5,6 +5,7 @@
     background-repeat: no-repeat;
     padding: 20px;    
     box-sizing: border;
+    display: flex;
 
 }
 
@@ -18,7 +19,9 @@
     color:  #1E3A5F;
     justify-content: center;
 
-    gap: 170px;
+    padding: 0px 50px;
+
+    gap: 150px;
 
 }
 
