@@ -4,14 +4,29 @@
     box-sizing: border-box;
 }
 
-
-header{
-    width: 100%;
-    background: #ffffff;
-    padding: 15px 55px;
-    
+html {
+    scroll-behavior: smooth;
 }
 
+body {
+    scroll-behavior: smooth;
+}
+
+
+
+header {
+    width: 100%;
+    background: #fff;
+    padding: 15px 55px;
+
+    position: sticky; 
+    top: 0;
+    z-index: 1000;
+
+    box-shadow:
+        0 4px 8px rgba(0,0,0,0.2),
+        0 12px 30px rgba(0,0,0,0.05);
+}
 .navigation{
     display: flex;
     justify-content: space-between;
@@ -37,8 +52,6 @@ header{
     font-family: Arial, Helvetica, sans-serif;
 }
 
-
-
 nav {
     display: flex;
     align-items: center;
@@ -47,16 +60,39 @@ nav {
     margin-right: 40px;
 }
 
-
-nav a {
-    color: rgb(0,0,0);
+nav a:not(.login-btn) {
+    position: relative;
+    display: inline-block;
+    color: #222;
     text-decoration: none;
     font-size: 18px;
     font-weight: 500;
+    padding: 8px 0;
+    transition: color .3s ease;
 }
 
-nav a:hover{
-    color: #d7a500;
+nav a:not(.login-btn)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+
+    width: 0;
+    height: 3px;
+
+    background: #2E8B57;
+    border-radius: 10px;
+
+    transform: translateX(-50%);
+    transition: width .3s ease;
+}
+
+nav a:not(.login-btn):hover {
+    color: #2E8B57;
+}
+
+nav a:not(.login-btn):hover::after {
+    width: 100%;
 }
 
 .system-logo img{
@@ -71,25 +107,32 @@ nav a:hover{
 }
 
 .login-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    background: #2E8B57;
-    color: white;
-    padding: 10px 20px;
-    border-radius: 25px;
-    cursor: pointer;
-    text-decoration: none;
+    background-color: #2E8B57;
+    color: #ffffff;
 
-        transition: 
-        background-color 0.4s ease,
-        transform 0.4s ease,
-        box-shadow 0.4s ease;
+    padding: 12px 25px;
+    border-radius: 30px;
+
+    text-decoration: none;
+    font-weight: 500;
+
+    transition: 
+        background-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
 .login-btn:hover {
-    background-color: rgb(46, 125, 50);
-    transform: scale(1.08);
+    background-color: #256f46;
+    transform: scale(1.1);
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 18px rgba(46, 139, 87, 0.35);
 }
+
 
