@@ -1,0 +1,149 @@
+header {
+    width: 100%;
+    background: #fff;
+    padding: 15px 55px;
+
+    position: sticky; 
+    top: 0;
+    z-index: 1000;
+
+    box-shadow:
+        0 4px 8px rgba(0,0,0,0.2),
+        0 12px 30px rgba(0,0,0,0.05);
+}
+.navigation{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0px;
+}
+
+.logo{
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo img{
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+}
+
+.logo h2{
+    color: rgb(0, 0, 0);
+    font-size: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    margin-left: auto;
+    margin-right: 40px;
+}
+
+nav a:not(.login-btn) {
+    position: relative;
+    display: inline-block;
+    color: #222;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 500;
+    padding: 8px 0;
+    transition: color .3s ease;
+}
+
+nav a:not(.login-btn)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+
+    width: 0;
+    height: 3px;
+
+    background: #2E8B57;
+    border-radius: 10px;
+
+    transform: translateX(-50%);
+    transition: width .3s ease;
+}
+
+nav a:not(.login-btn):hover {
+    color: #2E8B57;
+}
+
+nav a:not(.login-btn):hover::after {
+    width: 100%;
+}
+
+.system-logo img{
+    width: 120px;
+    height: auto;
+}
+
+.logo-text p{
+    margin: 3px 0 0;
+    color: green;
+    font-size: 14px;
+}
+
+/* Right-side icons */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7480;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: #f4f6f8;
+  color: var(--green);
+}
+
+.icon-btn svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.icon-btn .badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 50%;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+}
+
+@media (max-width: 768px) {
+  nav {
+    display: none;
+  }
+}
