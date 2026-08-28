@@ -227,14 +227,14 @@
       </div>
     </section>
 
-    <div class="modal-overlay">
+    <!-- <div class="modal-overlay">
         <div class="add-medicine-modal">
 
             <h2 class="modal-title">Add Medicine</h2>
 
             <form id="medicineForm">
 
-                <!-- medicine name -->
+                name
                 <div class="form-group">
                     <label class="form-label" for="medicineName">
                         Medicine Name:
@@ -247,7 +247,7 @@
                     >
                 </div>
 
-                <!-- Category -->
+                
                 <div class="form-group category-group">
                     <label class="form-label" for="category">
                         Category:
@@ -264,7 +264,7 @@
                     </select>
                 </div>
 
-                <!-- Quantity + Expiration -->
+                 quantity and expiration 
                 <div class="form-row">
 
                     <div class="form-group">
@@ -296,7 +296,6 @@
 
                 </div>
 
-                <!-- Enter Button -->
                 <div class="button-container">
                     <button type="submit" class="enter-button">
                         Enter
@@ -305,7 +304,7 @@
 
             </form>
         </div>
-    </div>
+    </div> -->
       
     </div>
   </main>
