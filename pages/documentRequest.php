@@ -7,7 +7,7 @@
     <title>Document Request</title>
 
     <link rel="stylesheet" href="../Assets/css/componentsCSS/styles.css">
-    <link rel="stylesheet" href="../Assets/css/componentsCSS/mainheader.css">
+    <link rel="stylesheet" href="../Assets/css/componentsCSS/mainHeader.css">
 
     <link rel="stylesheet" href="../Assets/css/documentRequest.css">
 
