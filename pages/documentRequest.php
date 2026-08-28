@@ -172,13 +172,48 @@
                 <section class="form-section">
 
                     <h4>Verification</h4>
+                    <h5>Please upload a clear photo or scanned copy of a valid government-issued ID. Ensure that all information is legible and matches the
+                        details you provided in this form.</h5>
 
                     <div class="verification-row">
 
-                        <div class="verification-box"></div>
+                        <!-- front id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Front)<span>*</span></p>
 
-                        <div class="verification-box"></div>
+                            <label class="verification-box" for="id-front">
+                                <img src="../Assets/src/front-id-icon.png" alt="ID front">
 
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input
+                                type="file"
+                                id="id-front"
+                                name="id_front"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
+
+                        <!-- back id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Front)<span>*</span></p>
+
+                            <label class="verification-box" for="id-front">
+                                <img src="../Assets/src/back-id-icon.png" alt="ID front">
+
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input
+                                type="file"
+                                id="id-front"
+                                name="id_front"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
                     </div>
                 </section>
 
