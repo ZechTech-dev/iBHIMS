@@ -183,37 +183,109 @@
     width: 40%;
 }
 
+.form-section h5{
+   font-size: 14px;
+    color: rgb(69, 69, 69);
+    font-weight: 400;
+    line-height: 1.4;
+    margin: 0;
+}
+
 .verification-row {
-    display: flex;
-    gap: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
     margin-top: 25px;
 }
 
+.verification-item{
+     margin-left: 20px;
+}
+
+.verification-item p {
+    font-size: 12px;
+    color: #555;
+    margin: 0 0 6px 0;
+}
+
+.verification-item p span {
+    color: #e53935;
+}
+
 .verification-box {
-    width: 170px;
-    height: 95px;
+    width: 100%;
+    max-width: 260px;
+    height: 145px;
+
     background-color: #e4e7ea;
-    border-radius: 7px;
+    border: 1px solid #d1d1d1;
+    border-radius: 9px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    box-sizing: border-box;
+
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.verification-box img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    margin-bottom: 7px;
+}
+
+.verification-box strong {
+    font-size: 11px;
+    font-weight: 600;
+    color: #294b76;
+}
+
+.verification-box small {
+    font-size: 8px;
+    color: #777;
+    margin-top: 2px;
+}
+
+.verification-item input[type="file"] {
+    display: none;
+}
+
+.verification-box:hover {
+    background-color: #dce1e5;
+    border-color: #b9bec3;
 }
 
 .form-submit button {
-    padding: 10px 25px;
+    display: block;
+    margin-bottom: 20px;
+
+    width: 70%;
+    max-width: 410px;
+
+    margin: 35px auto 0;
+
+    padding: 12px 20px;
 
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
 
-    background-color: #2E8B57;
+    background-color: #4075dc;
     color: white;
 
-    font-family: "Inter", sans-serif;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
 
     cursor: pointer;
 
-    transition: 0.2s ease;
+    transition: background-color 0.2s ease;
 }
 
 .form-submit button:hover {
-    background-color: #246b43;
+    background-color: #3568c8;
 }

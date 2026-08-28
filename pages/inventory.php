@@ -210,6 +210,7 @@
           </thead>
           <tbody id="inventory-body">
             <!-- rows injected by script -->
+
           </tbody>
         </table>
       </div>

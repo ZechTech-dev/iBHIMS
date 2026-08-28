@@ -16,7 +16,6 @@
                 <a href="">Patients</a>
                 <a href="">Services</a>
                 <a href="inventory.php">Inventory</a>
-                <a href="">Contact Us</a>
             </nav>
             <div class="nav-actions">
                 <!-- notif bell -->
