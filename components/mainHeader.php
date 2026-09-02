@@ -12,10 +12,10 @@
             </div>
 
             <nav>
-                <a href="dashboard.php">Home</a>
-                <a href="">Patients</a>
-                <a href="">Services</a>
-                <a href="inventory.php">Inventory</a>
+                <a href="../pages/dashboard.php">Home</a>
+                <a href="../pages/patients.php">Patients</a>
+                <a href="../pages/employees.php">Employees</a>
+                <a href="../pages/inventory.php">Inventory</a>
             </nav>
             <div class="nav-actions">
                 <!-- notif bell -->

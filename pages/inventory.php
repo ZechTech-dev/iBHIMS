@@ -18,7 +18,7 @@
 </head>
 
 <body>
-  <?php include("../components/mainHeader.php") ?>
+  <?php require_once("../components/mainHeader.php") ?>
   <main class="page">
 
     <!-- stats -->
@@ -131,7 +131,10 @@
         <h2 class="inventory-title">Medical Inventory</h2>
         <div class="toolbar-controls">
           <div class="search-box">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
             <input type="text" placeholder="Search medicine...">
           </div>
           <select class="category-select">
@@ -140,22 +143,30 @@
             <option>Antibiotic</option>
             <option>Paracetamol</option>
           </select>
-          <button class="btn btn-outline">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <button class="btn btn-outline" id="add-medicine-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
             Add Medicine
           </button>
           <button class="btn btn-solid">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 3v18h18M7 15l4-4 3 3 5-6" />
+            </svg>
             View Stock Count
           </button>
         </div>
       </div>
- 
+
       <!-- Stat cards -->
       <div class="stat-grid">
         <div class="stat-card stat-green">
           <div class="stat-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
           </div>
           <div class="stat-info">
             <p class="stat-value">37</p>
@@ -165,7 +176,11 @@
         </div>
         <div class="stat-card stat-blue">
           <div class="stat-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
           </div>
           <div class="stat-info">
             <p class="stat-value">2,467</p>
@@ -175,7 +190,11 @@
         </div>
         <div class="stat-card stat-orange">
           <div class="stat-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
           </div>
           <div class="stat-info">
             <p class="stat-value">10</p>
@@ -185,7 +204,10 @@
         </div>
         <div class="stat-card stat-red">
           <div class="stat-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
           </div>
           <div class="stat-info">
             <p class="stat-value">03</p>
@@ -194,7 +216,7 @@
           </div>
         </div>
       </div>
- 
+
 
       <div class="table-wrap">
         <table class="inventory-table">
@@ -214,7 +236,7 @@
           </tbody>
         </table>
       </div>
- 
+
       <div class="table-footer">
         <p class="showing-text">Showing 1 to 10 of 37 items</p>
         <div class="pagination">
@@ -228,88 +250,55 @@
       </div>
     </section>
 
-    <!-- <div class="modal-overlay">
-        <div class="add-medicine-modal">
+    <!-- for modal of addmed -->
+    <div class="modal-overlay" id="add-medicine-overlay">
+      <div class="modal-box">
 
-            <h2 class="modal-title">Add Medicine</h2>
-
-            <form id="medicineForm">
-
-                name
-                <div class="form-group">
-                    <label class="form-label" for="medicineName">
-                        Medicine Name:
-                    </label>
-
-                    <input
-                        type="text"
-                        id="medicineName"
-                        class="form-input"
-                    >
-                </div>
-
-                
-                <div class="form-group category-group">
-                    <label class="form-label" for="category">
-                        Category:
-                    </label>
-
-                    <select id="category" class="form-select">
-                        <option value="" selected disabled></option>
-                        <option value="tablet">Tablet</option>
-                        <option value="capsule">Capsule</option>
-                        <option value="syrup">Syrup</option>
-                        <option value="injection">Injection</option>
-                        <option value="cream">Cream</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-
-                 quantity and expiration 
-                <div class="form-row">
-
-                    <div class="form-group">
-                        <label class="form-label" for="quantity">
-                            Quantity:
-                        </label>
-
-                        <input
-                            type="number"
-                            id="quantity"
-                            class="form-input"
-                            min="1"
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="expiration">
-                            Expiration Date:
-                        </label>
-
-                        <div class="date-wrapper">
-                            <input
-                                type="date"
-                                id="expiration"
-                                class="form-input date-input"
-                            >
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="button-container">
-                    <button type="submit" class="enter-button">
-                        Enter
-                    </button>
-                </div>
-
-            </form>
+        <div class="modal-header">
+          <h3>Add Medicine</h3>
+          <button class="modal-close" id="add-medicine-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
         </div>
-    </div> -->
-      
+
+        <form class="modal-form" id="add-medicine-form">
+          <!-- name -->
+          <label class="field">
+            <span class="field-label">Medicine Name:</span>
+            <input type="text" name="medicineName" placeholder="e.g. Amlodipine 5mg" required>
+          </label>
+          <!-- category -->
+          <label class="field">
+            <span class="field-label">Category:</span>
+            <select name="category" required>
+              <option value="" disabled selected>Select category</option>
+              <option>High Blood Pressure</option>
+              <option>Antibiotic</option>
+              <option>Paracetamol</option>
+            </select>
+          </label>
+          <!-- quantity and expiration -->
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Quantity:</span>
+              <input type="number" name="quantity" min="0" placeholder="0" required>
+            </label>
+            <label class="field">
+              <span class="field-label">Expiration Date:</span>
+              <input type="date" name="expirationDate" required>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-solid modal-submit">Enter</button>
+        </form>
+      </div>
+
     </div>
   </main>
-    <?php include("../components/footer.php") ?>
+  <?php require_once("../components/mainfooter.php") ?>
 </body>
+<script src="../Assets/js/inventory.js"></script>
 
 </html>
