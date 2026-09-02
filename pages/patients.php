@@ -15,12 +15,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <?php require_once("../components/mainHeader.php") ?>
+        <?php require_once("../components/mainHeader.php") ?>
+        <main>
 
-    <h1 style= "margin-bottom: 485px">Patient page content goes here.</h1>
+            <h1>Patient page contents.</h1>
 
+        </main>
+         <?php require_once("../components/mainfooter.php") ?>
+    </body>
 
-    
-<?php require_once("../components/mainfooter.php") ?>
-</body>
 </html>

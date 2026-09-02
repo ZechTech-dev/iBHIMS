@@ -297,8 +297,9 @@
 
     </div>
   </main>
+  
   <?php require_once("../components/mainfooter.php") ?>
 </body>
-<script src="../Assets/js/inventory.js"></script>
+  <script src="../Assets/js/inventory.js"></script>
 
 </html>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,12 +15,15 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 </head>
-<body>
-    <?php require_once("../components/mainHeader.php") ?>
 
-    <h1 style= "margin-bottom: 485px">Dashboardrd contents</h1>
+    <body>
+        <?php require_once("../components/mainHeader.php") ?>
+        <main>
 
+            <h1>Dashboard contents</h1>
 
-    <?php require_once("../components/mainfooter.php") ?>
-</body>
+        </main>
+         <?php require_once("../components/mainfooter.php") ?>
+    </body>
+
 </html>
