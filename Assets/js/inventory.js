@@ -38,12 +38,11 @@ function setupAddMedicineModal() {
   openBtn.addEventListener("click", openModal);
   closeBtn.addEventListener("click", closeModal);
 
-  // Close when clicking the dark backdrop (but not the box itself)
+
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) closeModal();
   });
 
-  // Close on Escape key
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && overlay.classList.contains("open")) closeModal();
   });
@@ -74,6 +73,6 @@ function setupAddMedicineModal() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  renderTable();
+  // renderTable();
   setupAddMedicineModal();
 });
