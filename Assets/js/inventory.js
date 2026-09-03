@@ -19,6 +19,7 @@
 //     </tr>
 //   `).join("");
 // }
+// Removed old renderTable() because medicines are now handled by PHP/MySQL.
 
 function setupAddMedicineModal() {
   const openBtn = document.getElementById("add-medicine-btn");
@@ -38,41 +39,19 @@ function setupAddMedicineModal() {
   openBtn.addEventListener("click", openModal);
   closeBtn.addEventListener("click", closeModal);
 
-
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) closeModal();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && overlay.classList.contains("open")) closeModal();
+    if (e.key === "Escape" && overlay.classList.contains("open")) {
+      closeModal();
+    }
   });
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const name = data.get("medicineName").trim();
-    const category = data.get("category");
-    const quantity = parseInt(data.get("quantity"), 10) || 0;
-    const rawDate = data.get("expirationDate");
-    const exp = rawDate
-      ? new Date(rawDate).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })
-      : "";
-
-    medicines.unshift({
-      name: name.toUpperCase(),
-      form: "Tablet",
-      category,
-      status: quantity <= 50 ? "Low Stock" : "In Stock",
-      stock: quantity,
-      exp,
-    });
-
-    renderTable();
-    closeModal();
-  });
+  // Removed submit event handler so the form can submit to PHP.
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // renderTable();
   setupAddMedicineModal();
 });

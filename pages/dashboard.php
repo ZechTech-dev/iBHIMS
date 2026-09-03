@@ -13,17 +13,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap"
+        rel="stylesheet">
 </head>
 
-    <body>
-        <?php require_once("../components/mainHeader.php") ?>
-        <main>
+<body>
+    <?php include("../components/mainHeader.php") ?>
 
-            <h1>Dashboard contents</h1>
+    <h1>Dashboard contents</h1>
 
-        </main>
-         <?php require_once("../components/mainfooter.php") ?>
-    </body>
+    </main>
+    <?php require_once("../components/mainfooter.php") ?>
+</body>
 
 </html>
