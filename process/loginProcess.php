@@ -1,9 +1,13 @@
 <?php
 session_start();
-require_once "../config/db.php";
+
+    include("../classes/inventory-information.php");
+
+$db = new Database();
+
+$connection = $db->getConnection();
 
 // Get user input
-$connection = mysqli_connect($host, $user, $password, $dbname);
 $login = trim($_POST["username"] ?? "");
 $password = trim($_POST["password"] ?? "");
 
