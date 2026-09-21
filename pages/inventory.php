@@ -842,7 +842,7 @@
 
     <?php
     // Load footer.
-    require_once("../components/footer.php");
+    require_once("../components/mainfooter.php");
     ?>
 
     <script src="../Assets/js/inventory.js"></script>
