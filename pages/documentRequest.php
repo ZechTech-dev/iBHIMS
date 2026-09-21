@@ -38,8 +38,8 @@
         <!-- tab pill     -->
         <div class="pill">
 
-            <button class="personal-btn"> Personal</button>
-            <button class="immediateFam-btn"> For Immediate Family</button>
+            <button type="button" id="personal-btn" class="personal-btn active"> Personal</button>
+            <button type="button" id="immediate-family-btn" class="immediateFam-btn"> For Immediate Family</button>
 
         </div>
 
@@ -184,7 +184,7 @@
                         <div class="verification-item">
                             <p>Valid ID (Front)<span>*</span></p>
 
-                            <label class="verification-box" for="id-front">
+                            <label class="verification-box" for="personal-id-front">
                                 <img src="../Assets/src/front-id-icon.png" alt="ID front">
 
                                 <strong>Drag or click to upload file</strong>
@@ -194,8 +194,8 @@
 
                             <input
                                 type="file"
-                                id="id-front"
-                                name="id_front"
+                                id="personal-id-front"
+                                name="personal_id_front"
                                 accept=".jpg,.jpeg,.png">
                         </div>
 
@@ -203,7 +203,7 @@
                         <div class="verification-item">
                             <p>Valid ID (Front)<span>*</span></p>
 
-                            <label class="verification-box" for="id-front">
+                            <label class="verification-box" for="personal-id-back">
                                 <img src="../Assets/src/back-id-icon.png" alt="ID front">
 
                                 <strong>Drag or click to upload file</strong>
@@ -213,11 +213,53 @@
 
                             <input
                                 type="file"
-                                id="id-front"
-                                name="id_front"
+                                id="personal-id-back"
+                                name="personal_id_back"
                                 accept=".jpg,.jpeg,.png">
                         </div>
                     </div>
+
+                    <div id="immediate-family-row" class="verification-row hidden">
+
+                        <!-- front id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Front)<span>*</span></p>
+
+                            <label class="verification-box" for="family-id-front">
+                                <img src="../Assets/src/front-id-icon.png" alt="ID front">
+
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input
+                                type="file"
+                                id="family-id-front"
+                                name="family_id_front"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
+
+                        <!-- back id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Front)<span>*</span></p>
+
+                            <label class="verification-box" for="family-id-back">
+                                <img src="../Assets/src/back-id-icon.png" alt="ID front">
+
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input
+                                type="file"
+                                id="family-id-back"
+                                name="family_id_back"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
+                    </div>
+                    
                 </section>
 
                 <div class="form-submit">
@@ -227,5 +269,5 @@
         </form>
     </main>
 </body>
-
+<script src="../Assets/js/documentReq.js"></script>
 </html>

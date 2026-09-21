@@ -57,7 +57,7 @@ class Medical_Information
                 m.stock_units,
                 m.expiration_date
             FROM medicines m
-            INNER JOIN categories c
+            INNER JOIN medicine_categories c
                 ON m.category_id = c.category_id
             WHERE 1=1";
 
