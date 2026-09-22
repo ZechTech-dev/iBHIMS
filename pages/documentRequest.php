@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -19,10 +20,7 @@
 
 <body>
 
-    <?php session_start(); include '../components/header.php'; 
-    
-    require_once __DIR__ . '/../process/access-control.php';
-    ?>
+    <?php include '../components/header.php'; ?>
 
 
     <section class="title-cont">

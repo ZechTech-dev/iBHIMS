@@ -1,3 +1,8 @@
+<?php
+/*session_start();
+require_once __DIR__ . '/../process/access-control.php';
+requireManagement(); */
+?>
 <!DOCTYPE html>
 <html lang="en">
 
