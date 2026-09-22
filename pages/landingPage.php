@@ -6,12 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Barangay Magtanggol</title>
 
-    <!-- global style para sa font -->
+    
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/header.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/landingPage.css">
-
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +42,6 @@
                     <img src="/iBHIMS/Assets/src/magtanggol.jpg" alt="">
                 </div>
             </div>
-
 
         </section>
 
@@ -256,7 +254,6 @@
             <?php include '../components/footer.php'; ?>
         </section>
     </main>
-
 
 </body>
 

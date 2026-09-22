@@ -12,8 +12,6 @@ body {
     scroll-behavior: smooth;
 }
 
-
-
 header {
     width: 100%;
     background: #fff;
@@ -134,5 +132,3 @@ nav a:not(.login-btn):hover::after {
     box-shadow:
         0 8px 18px rgba(46, 139, 87, 0.35);
 }
-
-

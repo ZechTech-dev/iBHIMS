@@ -22,7 +22,6 @@
 
     <?php include '../components/header.php'; ?>
 
-
     <section class="title-cont">
         <div class="logoSm-cont">
             <img class="logoSm" src="../Assets/src/ibhims-logo-docreq.png" alt="">
@@ -32,8 +31,7 @@
             <p>Request your Health Documents in Baranggay Magtanggol online. Anytime, anywhere!</p>
         </div>
 
-
-        <!-- tab pill     -->
+        
         <div class="pill">
 
             <button type="button" id="personal-btn" class="personal-btn active"> Personal</button>
@@ -43,7 +41,7 @@
 
     </section>
 
-    <!-- main content -->
+    
     <main class="docreq-Main">
 
         <?php
@@ -56,7 +54,7 @@
         <form action="../process/document-request.php" method="POST" enctype="multipart/form-data">
 
             <div class="form-card">
-                <!-- icon -->
+                
                 <div class="form-title-cont">
                     <div>
                         <svg height="36" width="36" fill="#000000" viewBox="0 0 36 36" version="1.1" preserveAspectRatio="xMidYMid meet"
@@ -162,6 +160,12 @@
 
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
+                            
+                            <select>
+                                <option>Select </option>
+                                <option value="">Ako</option>
+                                <option value="">Brent</option>
+                                <option value="">Stanley</option>
                             <!-- insert options -->
                             <select name="document_type_id" required>
                                 <option value="">Select</option>
@@ -172,7 +176,6 @@
 
                         <input type="hidden" id="nature_id" name="nature_id" value="1">
                     </div>
-
 
                     <div class="form-row">
 
@@ -191,7 +194,7 @@
 
                     <div class="verification-row">
 
-                        <!-- front id -->
+                        
                         <div class="verification-item">
                             <p>Valid ID (Front)<span>*</span></p>
 
@@ -210,7 +213,7 @@
                                 accept=".jpg,.jpeg,.png">
                         </div>
 
-                        <!-- back id -->
+                        
                         <div class="verification-item">
                             <p>Valid ID (Back)<span>*</span></p>
 

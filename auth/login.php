@@ -107,7 +107,7 @@ session_start();
                     </div>
 
                     <!-- Forgot Password idk how yet -->
-                    <a href="/iBHIMS/pages/forgotPassword.php">Forgot Password?</a>
+                    <a href="/iBHIMS/auth/forgotPassword.php">Forgot Password?</a>
 
                     <!-- Error Message -->
                     <?php
