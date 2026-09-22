@@ -61,7 +61,7 @@ const TABLES = {
   },
 };
 
-/* ---------- Rendering ---------- */
+/* Rendering the requests */
 
 function renderTable(key) {
   const t = TABLES[key];
@@ -163,7 +163,7 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  // show confirm modal for approve/reject
+  // show confirm modal for approve nd reject
   const actionBtn = e.target.closest("[data-action]");
   if (actionBtn) {
     const { action, table, id } = actionBtn.dataset;
@@ -179,7 +179,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-/*  Approve / reject confirmation */
+/*  confirmation boxes */
 
 const CONFIRM = {
   reject: {
@@ -284,7 +284,7 @@ function submitConfirm() {
 
 confirmOk.addEventListener("click", submitConfirm);
 
-// Backdrop, X button and Cancel all carry data-confirm-close
+
 confirmModal.addEventListener("click", (e) => {
   if (e.target.closest("[data-confirm-close]")) closeConfirm();
 });

@@ -1,6 +1,7 @@
 const personalButton = document.getElementById("personal-btn");
 const immediateFamilyButton = document.getElementById("immediate-family-btn");
 const immediateFamilyRow = document.getElementById("immediate-family-row");
+const natureInput = document.getElementById("nature_id");
 const familyProxyFields = document.getElementById("family-proxy-fields");
 const proxyInputs = [
     document.getElementById("proxy_first_name"),
@@ -16,6 +17,7 @@ const familyIdInputs = [
 ];
 
 function setVerificationMode(showImmediateFamily) {
+    natureInput.value = showImmediateFamily ? "2" : "1";
     immediateFamilyRow.classList.toggle("hidden", !showImmediateFamily);
     familyProxyFields.classList.toggle("hidden", !showImmediateFamily);
     personalButton.classList.toggle("active", !showImmediateFamily);
