@@ -4,6 +4,18 @@ session_start();
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/access-control.php';
+
+// if (!isRole('superAdmin') &&
+//     !isRole('superadmin') &&
+//     !isRole('admin') &&
+//     !isRole('nurse') &&
+//     !isRole('baranggayCaptain') &&
+//     !isRole('BHW')) {
+//     http_response_code(401);
+//     echo json_encode(['error' => 'Staff login required.']);
+//     exit;
+// }
 
 $connection = (new Database())->getConnection();
 
