@@ -65,6 +65,7 @@ CREATE TABLE medicines (
         'Out of Stock',
         'Expired',
         'Inactive'
+        'Expired'
     ) NOT NULL DEFAULT 'In Stock',
     dosage VARCHAR(100),
     unit VARCHAR(50) NOT NULL DEFAULT 'tablet',
@@ -189,6 +190,17 @@ CREATE TABLE document_requests (
         'Approved',
         'Declined'
     ) NOT NULL DEFAULT 'Pending',
+    requester_first_name VARCHAR(100) NOT NULL,
+    requester_last_name VARCHAR(100) NOT NULL,
+    requester_middle_name VARCHAR(100),
+    requester_address TEXT NOT NULL,
+    requester_contact VARCHAR(30),
+    requester_email VARCHAR(100),
+    proxy_first_name VARCHAR(100),
+    proxy_last_name VARCHAR(100),
+    copies INT NOT NULL DEFAULT 1,
+    id_front_path VARCHAR(255),
+    id_back_path VARCHAR(255),
     processed_by INT NULL,
     processed_date DATETIME NULL,
     remarks TEXT,
@@ -496,6 +508,9 @@ VALUES
 INSERT INTO document_requests
 (patient_id, document_type_id, nature_id, request_date, status,
  processed_by, processed_date, remarks)
+ requester_first_name, requester_last_name, requester_middle_name,
+ requester_address, requester_contact, requester_email, copies,
+ id_front_path, id_back_path)
 VALUES
 (
     1,
@@ -547,6 +562,21 @@ VALUES
     NOW(),
     'Approved for immediate family request'
 );
+
+    NOW(),
+    'Pending',
+    'Juan',
+    'Dela Cruz',
+    'M.',
+    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
+    '09171234567',
+    'juan.delacruz@example.test',
+    1,
+    'uploads/request-ids/test-front.png',
+    'uploads/request-ids/test-back.png'
+);
+
+
 
 INSERT INTO audit_logs
 (user_id, activity, timestamp)
