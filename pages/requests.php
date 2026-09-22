@@ -20,6 +20,7 @@
 <body>
     <?php require_once("../components/mainHeader.php") ?>
     <main class="page">
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
         <!-- Summary row -->
         <section class="stats" aria-label="Request summary">

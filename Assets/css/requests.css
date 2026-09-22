@@ -261,23 +261,28 @@ body {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: center;
     gap: var(--space-2) var(--space-3);
     margin-bottom: var(--space-4);
 }
  
 .panel-head h2 {
+    margin: 0;
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.01em;
+}
+
+.panel-head .pill {
+    margin-bottom: 0;
 }
 
 .panel-search {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    align-self: flex-end;
+    align-self: center;
     width: min(100%, 240px);
     min-width: 0;
     margin-left: auto;
@@ -319,6 +324,7 @@ body {
 }
  
 .table-wrap {
+    flex: 1;
     overflow-x: auto;
     border: 1px solid var(--r-grid);
     border-radius: 8px;
@@ -368,6 +374,12 @@ table {
 
 .panels .panel:nth-of-type(2) th:nth-child(5) {
     width: 17%;
+}
+
+.panels .panel:nth-of-type(1) th:first-child,
+.panels .panel:nth-of-type(2) th:nth-child(-n + 2) {
+    text-align: left;
+    padding-left: 20px;
 }
 
 th {
@@ -445,6 +457,12 @@ td.name {
     padding-left: 14px;
 }
 
+.panels .panel td.empty {
+    height: 100%;
+    padding: 40px 8px;
+    vertical-align: middle;
+}
+
 .panels .panel:nth-of-type(2) .file-link {
     font-size: 12px;
 }
@@ -458,10 +476,14 @@ td.empty {
 }
 
 .file-link {
+    display: inline-block;
+    max-width: 100%;
     font-size: 13px;
     color: var(--r-link);
     text-decoration: underline;
     text-underline-offset: 2px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     border-radius: 3px;
 }
 
