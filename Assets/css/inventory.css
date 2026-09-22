@@ -22,10 +22,15 @@
   --shadow: 0 1px 3px rgba(20, 30, 45, 0.06), 0 1px 2px rgba(20, 30, 45, 0.04);
 }
 
+body {
+  background-color: var(--bg);
+}
+
 .page {
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 18px;
+  padding: 20px 30px;
 }
 
 .card {
@@ -72,6 +77,7 @@
   border-bottom: none;
   padding-bottom: 0;
 }
+
 .stock-count-list li:first-child {
   padding-top: 0;
 }
@@ -118,10 +124,12 @@
   background: var(--green-bg);
   color: var(--green-text);
 }
+
 .pill-yellow {
   background: var(--yellow-bg);
   color: var(--yellow-text);
 }
+
 .pill-red {
   background: var(--red-bg);
   color: var(--red-text);
@@ -157,6 +165,7 @@
   border-bottom: none;
   padding-bottom: 0;
 }
+
 .expiring-list li:first-child {
   padding-top: 0;
 }
@@ -226,12 +235,15 @@
 .dot-green {
   background: var(--green);
 }
+
 .dot-yellow {
   background: var(--orange);
 }
+
 .dot-red {
   background: var(--red);
 }
+
 .dot-darkred {
   background: var(--red-dark);
 }
@@ -301,21 +313,21 @@
   font-weight: 600;
   border: 1px solid transparent;
   white-space: nowrap;
-   cursor: pointer;
+  cursor: pointer;
 }
 
 .btn-outline {
   background: #fff;
   border-color: var(--green);
-color: var(--green);
+  color: var(--green);
   transition: background 0.3s ease;
-  
+
 }
 
-.btn-outline:hover{
-   background: #fff;
-   background: var(--green);
-   color: #fff;
+.btn-outline:hover {
+  background: #fff;
+  background: var(--green);
+  color: #fff;
 }
 
 .btn-solid {
@@ -354,12 +366,15 @@ color: var(--green);
 .stat-green {
   background: linear-gradient(135deg, #2fa968, #1f7a49);
 }
+
 .stat-blue {
   background: linear-gradient(135deg, #3b82e6, #2158b0);
 }
+
 .stat-orange {
   background: linear-gradient(135deg, #f2b34a, #e08a1f);
 }
+
 .stat-red {
   background: linear-gradient(135deg, #ea6a6a, #c23c3c);
 }
@@ -398,7 +413,7 @@ color: var(--green);
   text-align: left;
   font-size: 12px;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--ink);
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
@@ -435,6 +450,7 @@ color: var(--green);
   background: var(--green-bg);
   color: var(--green-text);
 }
+
 .status-lowstock {
   background: var(--yellow-bg);
   color: var(--yellow-text);
@@ -446,6 +462,7 @@ color: var(--green);
 }
 
 .action-btn {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -509,206 +526,130 @@ color: var(--green);
   font-weight: 700;
 }
 
-.hidden{
-    display: none;
+.hidden {
+  display: none;
 }
 
-/* for modal */
- /* .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.15);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding-top: 28px;
-            z-index: 1000;
-        }
+/*add medicine modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 28, 38, 0.45);
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+ 
+.modal-overlay.open {
+  display: flex;
+}
+ 
+.modal-box {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 380px;
+  padding: 20px 22px 22px;
+  box-shadow: 0 20px 50px rgba(15, 25, 40, 0.25);
+  animation: modal-in 0.15s ease;
+}
+ 
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+ 
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+ 
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+ 
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #f2f4f6;
+  color: #5a636e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+ 
+.modal-close:hover {
+  background: #e7eaee;
+}
+ 
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+ 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+ 
+.field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+ 
+.field input,
+.field select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #fff;
+  width: 100%;
+}
+ 
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--green);
+}
+ 
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+ 
+.modal-submit {
+  width: 100%;
+  justify-content: center;
+  padding: 10px;
+  font-size: 13.5px;
+  margin-top: 4px;
+}
 
-        .medicine-modal {
-            width: 760px;
-            min-height: 510px;
-            background: #ffffff;
-            border-radius: 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-            padding: 36px 47px 50px;
-        }
+@media (max-width: 600px) {
+  .top-row {
+    grid-template-columns: 1fr;
+  }
 
-        .modal-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: #111111;
-            margin-bottom: 50px;
-        }
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 18px;
-            font-weight: 400;
-            color: #111111;
-            margin-bottom: 14px;
-        }
-
-        .form-input,
-        .form-select {
-            width: 100%;
-            height: 50px;
-            border: 1px solid #c8c8c8;
-            border-radius: 11px;
-            background: #e5e8eb;
-            padding: 0 16px;
-            font-size: 16px;
-            outline: none;
-            color: #222;
-        }
-
-        .form-input:focus,
-        .form-select:focus {
-            border-color: #29945c;
-            box-shadow: 0 0 0 2px rgba(41, 148, 92, 0.12);
-        }
-
-        .category-group {
-            width: 340px;
-            margin-bottom: 15px;
-        }
-
-        .form-select {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-
-            background-image:
-                linear-gradient(45deg, transparent 50%, #555 50%),
-                linear-gradient(135deg, #555 50%, transparent 50%);
-            background-position:
-                calc(100% - 18px) 21px,
-                calc(100% - 13px) 21px;
-            background-size: 5px 5px, 5px 5px;
-            background-repeat: no-repeat;
-            cursor: pointer;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-top: 3px;
-        }
-
-        .date-wrapper {
-            position: relative;
-        }
-
-        .date-input {
-            padding-right: 55px;
-        }
-
-        .calendar-icon {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 25px;
-            height: 25px;
-            pointer-events: none;
-        }
-
-        .calendar-icon::before {
-            content: "";
-            position: absolute;
-            width: 18px;
-            height: 16px;
-            left: 3px;
-            top: 5px;
-            border: 2px solid #15915b;
-            border-radius: 2px;
-        }
-
-        .calendar-icon::after {
-            content: "";
-            position: absolute;
-            width: 18px;
-            height: 2px;
-            background: #15915b;
-            left: 3px;
-            top: 10px;
-        }
-
-        .calendar-top {
-            position: absolute;
-            width: 3px;
-            height: 6px;
-            background: #15915b;
-            top: 2px;
-            left: 7px;
-            border-radius: 2px;
-            box-shadow: 9px 0 0 #15915b;
-        }
-
-        .button-container {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 43px;
-        }
-
-        .enter-button {
-            width: 161px;
-            height: 42px;
-            border: none;
-            border-radius: 5px;
-            background: #2d925b;
-            color: white;
-            font-size: 21px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-
-        .enter-button:hover {
-            background: #267e4e;
-        }
-
-        .enter-button:active {
-            transform: translateY(1px);
-        }
-
-     */
-        /* @media (max-width: 800px) {
-            .modal-overlay {
-                padding: 20px;
-            }
-
-            .medicine-modal {
-                width: 100%;
-                max-width: 760px;
-                padding: 30px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .modal-title {
-                margin-bottom: 35px;
-            }
-
-            .category-group {
-                width: 100%;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .button-container {
-                margin-top: 30px;
-            }
-
-            .enter-button {
-                width: 100%;
-            }
-        } */
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}

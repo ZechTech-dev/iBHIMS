@@ -21,7 +21,9 @@
 
 <body>
 
-    <?php include '../components/header.php'; ?>
+    <?php include '../components/header.php'; 
+    
+    require_once __DIR__ . '/../process/access-control.php';?>
 
     <main class="content">
 
