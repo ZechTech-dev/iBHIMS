@@ -1,0 +1,272 @@
+<?php
+
+require_once '../config/db.php';
+
+header('Content-Type: application/json');
+
+$db = new Database();
+$connection = $db->getConnection();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+    http_response_code(405);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Only POST requests are allowed.'
+    ]);
+
+    exit;
+
+}
+
+$medicine_id = $_POST['medicine_id'] ?? '';
+$medicine_name = trim($_POST['medicineName'] ?? '');
+$generic_name = trim($_POST['genericName'] ?? '');
+$category_id = $_POST['category'] ?? '';
+$status = trim($_POST['status'] ?? '');
+$dosage = trim($_POST['dosage'] ?? '');
+$unit = trim($_POST['unit'] ?? '');
+$quantity = $_POST['quantity'] ?? '';
+$reorder_level = $_POST['reorderLevel'] ?? '';
+$expiration_date = $_POST['expirationDate'] ?? '';
+$supplier = trim($_POST['supplier'] ?? '');
+
+// Validation
+
+if (!ctype_digit((string)$medicine_id) || (int)$medicine_id <= 0) {
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Invalid medicine ID.'
+    ]);
+
+    exit;
+
+}
+
+$medicine_id = (int)$medicine_id;
+
+
+if ($medicine_name === '') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Medicine name is required.'
+    ]);
+    exit;
+}
+
+if ($generic_name === '') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Generic name is required.'
+    ]);
+    exit;
+}
+
+if (!ctype_digit((string)$category_id) || (int)$category_id <= 0) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Please select a valid category.'
+    ]);
+    exit;
+}
+
+$category_id = (int)$category_id;
+
+$allowed_statuses = [
+    'In Stock',
+    'Low Stock',
+    'Out of Stock',
+    'Expired',
+    'Inactive'
+];
+
+if (!in_array($status, $allowed_statuses, true)) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Please select a valid medicine status.'
+    ]);
+    exit;
+}
+
+if ($dosage === '') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Dosage is required.'
+    ]);
+    exit;
+}
+
+if ($unit === '') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Unit is required.'
+    ]);
+    exit;
+}
+
+if ($quantity === '' || !is_numeric($quantity) || (int)$quantity < 0) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Quantity must be 0 or greater.'
+    ]);
+    exit;
+}
+
+$quantity = (int)$quantity;
+
+if ($reorder_level === '' || !is_numeric($reorder_level) || (int)$reorder_level < 0) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Reorder level must be 0 or greater.'
+    ]);
+    exit;
+}
+
+$reorder_level = (int)$reorder_level;
+
+if ($expiration_date === '') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Expiration date is required.'
+    ]);
+    exit;
+}
+
+$date_object = DateTime::createFromFormat('Y-m-d', $expiration_date);
+
+if (!$date_object || $date_object->format('Y-m-d') !== $expiration_date) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Please provide a valid expiration date.'
+    ]);
+    exit;
+}
+
+if ($supplier === '') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Supplier is required.'
+    ]);
+    exit;
+}
+
+
+$check_medicine = $connection->prepare(
+    'SELECT medicine_id FROM medicines WHERE medicine_id = ? LIMIT 1'
+);
+
+if (!$check_medicine) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Unable to prepare medicine check.'
+    ]);
+    exit;
+}
+
+$check_medicine->bind_param('i', $medicine_id);
+$check_medicine->execute();
+$medicine_result = $check_medicine->get_result();
+$medicine_exists = $medicine_result->fetch_assoc();
+$check_medicine->close();
+
+if (!$medicine_exists) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Medicine record not found.'
+    ]);
+    exit;
+}
+
+
+$check_category = $connection->prepare(
+    'SELECT category_id FROM medicine_categories WHERE category_id = ? LIMIT 1'
+);
+
+if (!$check_category) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Unable to prepare category check.'
+    ]);
+    exit;
+}
+
+$check_category->bind_param('i', $category_id);
+$check_category->execute();
+$category_result = $check_category->get_result();
+$category_exists = $category_result->fetch_assoc();
+$check_category->close();
+
+if (!$category_exists) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Selected medicine category does not exist.'
+    ]);
+    exit;
+}
+
+// Update medicine
+
+$query = '
+    UPDATE medicines
+    SET
+        medicine_name = ?,
+        generic_name = ?,
+        category_id = ?,
+        status = ?,
+        dosage = ?,
+        unit = ?,
+        stock_units = ?,
+        reorder_level = ?,
+        expiration_date = ?,
+        supplier = ?,
+        updated_at = CURRENT_TIMESTAMP
+    WHERE medicine_id = ?
+';
+
+$stmt = $connection->prepare($query);
+
+if (!$stmt) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Unable to prepare medicine update: ' . $connection->error
+    ]);
+    exit;
+}
+
+$stmt->bind_param(
+    'ssisssiissi',
+    $medicine_name,
+    $generic_name,
+    $category_id,
+    $status,
+    $dosage,
+    $unit,
+    $quantity,
+    $reorder_level,
+    $expiration_date,
+    $supplier,
+    $medicine_id
+);
+
+if (!$stmt->execute()) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Unable to update medicine: ' . $stmt->error
+    ]);
+    $stmt->close();
+    exit;
+}
+
+$affected_rows = $stmt->affected_rows;
+$stmt->close();
+
+echo json_encode([
+    'success' => true,
+    'message' => $affected_rows > 0
+        ? 'Medicine updated successfully.'
+        : 'Medicine information is already up to date.'
+]);
+
+exit;

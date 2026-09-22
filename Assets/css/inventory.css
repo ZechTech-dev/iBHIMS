@@ -49,6 +49,49 @@ body {
   gap: 6px;
 }
 
+/* Page header */
+.inventory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.inventory-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.inventory-header p {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  color: #fff;
+  background: var(--green);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--green-dark);
+}
+
 .title-icon {
   color: var(--ink-soft);
 }
@@ -111,7 +154,6 @@ body {
   margin: 2px 0 0;
 }
 
-/* Pills */
 .pill {
   font-size: 10.5px;
   font-weight: 700;
@@ -135,7 +177,7 @@ body {
   color: var(--red-text);
 }
 
-/* Expiring Soon */
+/* Expiring soon */
 .card-header-row {
   display: flex;
   align-items: center;
@@ -182,7 +224,7 @@ body {
   margin: 2px 0 0;
 }
 
-/* stock overview */
+/* Stock overview */
 .donut-wrap {
   display: flex;
   align-items: center;
@@ -302,7 +344,6 @@ body {
   background: #fff;
 }
 
-/* //buttons */
 .btn {
   display: flex;
   align-items: center;
@@ -335,7 +376,7 @@ body {
   color: #fff;
 }
 
-/* Stat cards */
+/* Stats */
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -386,6 +427,36 @@ body {
   line-height: 1.1;
 }
 
+.expired-stat-value-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expired-delete-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.expired-delete-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.expired-delete-btn:active {
+  transform: translateY(0);
+}
+
 .stat-label {
   font-size: 12.5px;
   font-weight: 700;
@@ -398,7 +469,7 @@ body {
   margin: 1px 0 0;
 }
 
-/* Table */
+/* Medicine table */
 .table-wrap {
   overflow-x: auto;
 }
@@ -484,7 +555,7 @@ body {
   color: #3a4048;
 }
 
-/* Table footer / pagination */
+/* Pagination */
 .table-footer {
   display: flex;
   align-items: center;
@@ -530,7 +601,7 @@ body {
   display: none;
 }
 
-/*add medicine modal */
+/* Add medicine */
 .modal-overlay {
   display: none;
   position: fixed;
@@ -641,6 +712,11 @@ body {
 }
 
 @media (max-width: 600px) {
+  .inventory-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .top-row {
     grid-template-columns: 1fr;
   }
@@ -652,4 +728,625 @@ body {
   .field-row {
     grid-template-columns: 1fr;
   }
+
+  
+
+  .inven-page {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 30px;
+}
+.inven-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.inven-header h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.inven-header p {
+    margin: 5px 0 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+}
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-btn {
+  width: 40px;
+  height: 40px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.edit-btn {
+  color: #2563eb;
+}
+
+.edit-btn:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.delete-btn {
+  color: #dc2626;
+}
+
+.delete-btn:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.modal-overlay {
+  display: none;
+
+  position: fixed;
+  inset: 0;
+
+  background: rgba(20, 28, 38, 0.45);
+
+  align-items: center;
+  justify-content: center;
+
+  z-index: 9999;
+
+  padding: 20px;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-box {
+  background: #fff;
+
+  border-radius: var(--radius-lg);
+
+  width: 100%;
+  max-width: 380px;
+
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  padding: 20px 22px 22px;
+
+  box-shadow:
+    0 20px 50px rgba(15, 25, 40, 0.25);
+
+  animation: modal-in 0.15s ease;
+}
+
+@keyframes modal-in {
+
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+.modal-header {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+
+  font-weight: 700;
+
+  margin: 0;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+
+  border-radius: 50%;
+
+  border: none;
+
+  background: #f2f4f6;
+
+  color: #5a636e;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: #e7eaee;
+}
+
+.modal-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12.5px;
+
+  font-weight: 600;
+
+  color: var(--ink);
+}
+
+.field input,
+.field select {
+  border: 1px solid var(--border);
+
+  border-radius: var(--radius-sm);
+
+  padding: 9px 12px;
+
+  font-size: 13px;
+
+  font-family: inherit;
+
+  color: var(--ink);
+
+  background: #fff;
+
+  width: 100%;
+
+  box-sizing: border-box;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+
+  border-color: var(--green);
+}
+
+.field-row {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+}
+
+.modal-submit {
+  width: 100%;
+
+  justify-content: center;
+
+  padding: 10px;
+
+  font-size: 13.5px;
+
+  margin-top: 4px;
+}
+
+.form-error {
+  margin: 0;
+
+  padding: 9px 10px;
+
+  border-radius: 6px;
+
+  background: var(--red-bg);
+
+  color: var(--red-text);
+
+  font-size: 12px;
+
+  line-height: 1.4;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+
+  .top-row {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .page {
+    padding: 20px 15px;
+  }
+
+  .toolbar-controls {
+    width: 100%;
+  }
+
+  .search-box {
+    min-width: 0;
+
+    width: 100%;
+  }
+
+  .category-select {
+    width: 100%;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-box {
+    max-width: 100%;
+
+    max-height: 92vh;
+
+    padding: 18px;
+  }
+
+}
+
+.expiring-card {
+    overflow: hidden;
+}
+
+.expiring-card .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    margin-bottom: 8px;
+}
+
+.expiring-card .card-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin: 0;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    color: var(--ink);
+}
+
+.expiring-card .card-header h3 svg {
+    flex-shrink: 0;
+}
+
+.expiring-card .view-all-btn {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: #2563eb;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.expiring-card .view-all-btn:hover {
+    text-decoration: underline;
+}
+
+.expiring-card .view-all-btn:focus {
+    outline: none;
+}
+
+.expiring-card .expiring-list {
+    list-style: none;
+
+    margin: 0;
+    padding: 0;
+}
+
+.expiring-card .expiring-list li {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    min-height: 45px;
+
+    padding: 8px 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.expiring-card .expiring-list li:last-child {
+    border-bottom: none;
+}
+
+.expiring-card .expiring-info {
+    min-width: 0;
+
+    flex: 1;
+}
+
+.expiring-card .expiring-name {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    color: var(--ink);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.expiring-card .expiring-date {
+    margin: 3px 0 0;
+
+    font-size: 12px;
+
+    color: var(--ink-soft);
+}
+
+.expiring-card .pill-yellow {
+    flex-shrink: 0;
+
+    padding: 5px 9px;
+
+    border-radius: 999px;
+
+    background: var(--yellow-bg);
+    color: var(--yellow-text);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+#expiring-medicines-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.45);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 24px;
+}
+
+#expiring-medicines-overlay.open {
+    display: flex;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+.expiring-medicines-modal {
+    width: min(900px, 100%);
+    max-width: 900px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.20);
+}
+
+.expiring-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.expiring-modal-header h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #202832;
+}
+
+.expiring-modal-header p {
+    margin: 6px 0 0;
+    color: #6b7480;
+    font-size: 14px;
+}
+
+.expiring-modal-close {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f3f5;
+    color: #202832;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.expiring-modal-close:hover {
+    background: #e7eaee;
+}
+
+.expiring-medicine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.expiring-medicine-item {
+    border: 1px solid #e7eaee;
+    border-radius: 12px;
+    padding: 18px;
+    background: #ffffff;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+.expiring-medicine-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.expiring-medicine-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #e4f7ea;
+    color: #2f9e5f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.expiring-medicine-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.expiring-medicine-info h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #202832;
+}
+
+.expiring-medicine-date {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7480;
+}
+
+.expiring-days {
+    display: inline-flex;
+    width: fit-content;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #fdf3d8;
+    color: #a9791b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.no-expiring-medicines {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    color: #6b7480;
+}
+
+@media (max-width: 800px) {
+
+    .expiring-medicine-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 520px) {
+
+    #expiring-medicines-overlay {
+        padding: 12px;
+    }
+
+    .expiring-medicines-modal {
+        padding: 18px;
+        max-height: 90vh;
+    }
+
+    .expiring-medicine-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .expiring-modal-header h2 {
+        font-size: 19px;
+    }
+
 }

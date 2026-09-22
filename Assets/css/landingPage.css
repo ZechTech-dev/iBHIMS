@@ -30,9 +30,6 @@ body {
      overflow-x: hidden;
 }
 
-
-
-
 .services {
     background-color: white;
     margin: 0;
@@ -106,7 +103,6 @@ body {
 
     text-decoration: none;
 
-
     border: none;
     outline: none;          
     box-shadow: none; 
@@ -177,7 +173,6 @@ body {
 
     filter: brightness(1.05);
 }
-
 
 .welcome {
     position: relative;
@@ -260,9 +255,6 @@ background-color: #ebf3eb;
         box-shadow 0.3s ease;
 }
 
-/* hiniwalay ko lang kasi marami mashado 
-    walang MAGREREKLAMO
-*/
 .login-left {
     background-color: #2E8B57;
     color: white;
@@ -343,9 +335,7 @@ background-color: #ebf3eb;
     text-align: center;
 }
 
-
-
-/* TABLET VIEW WOW MODE*/
+/* Responsive */
 @media (max-width: 1024px) {
 
     .services-document {
@@ -376,8 +366,6 @@ background-color: #ebf3eb;
     }
 }
 
-
-/* PHONE WOW MODE*/
 @media (max-width: 600px) {
 
     .services-document {
@@ -386,11 +374,9 @@ background-color: #ebf3eb;
         gap: 20px;
     }
 
-
     .welcome {
         height: auto;
     }
-
 
     .home {
         flex-direction: column;
@@ -398,46 +384,37 @@ background-color: #ebf3eb;
         gap: 20px;
     }
 
-
     .home-left h1 {
         font-size: 35px;
         padding-top: 0;
         margin-top: 0;
     }
 
-
     .home-left h4 {
         font-size: 20px;
     }
-
 
     .home-right {
         padding-top: 0;
         margin-left: 0;
     }
 
-
     .home-right img {
         width: 280px;
         height: auto;
     }
 
-
     .kuya {
         padding: 8px 30px;
     }
-
 
     .image-proof img {
         width: 180px;
         height: 260px;
     }
 
-
     .login-left {
         padding: 12px 40px;
     }
 
 }
-
-

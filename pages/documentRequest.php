@@ -24,7 +24,6 @@
     require_once __DIR__ . '/../process/access-control.php';
     ?>
 
-
     <section class="title-cont">
         <div class="logoSm-cont">
             <img class="logoSm" src="../Assets/src/ibhims-logo-docreq.png" alt="">
@@ -34,8 +33,7 @@
             <p>Request your Health Documents in Baranggay Magtanggol online. Anytime, anywhere!</p>
         </div>
 
-
-        <!-- tab pill     -->
+        
         <div class="pill">
 
             <button class="personal-btn"> Personal</button>
@@ -45,13 +43,13 @@
 
     </section>
 
-    <!-- main content -->
+    
     <main class="docreq-Main">
 
         <form action="">
 
             <div class="form-card">
-                <!-- icon -->
+                
                 <div class="form-title-cont">
                     <div>
                         <svg height="36" width="36" fill="#000000" viewBox="0 0 36 36" version="1.1" preserveAspectRatio="xMidYMid meet"
@@ -143,7 +141,7 @@
 
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
-                            <!-- insert options -->
+                            
                             <select>
                                 <option>Select </option>
                                 <option value="">Ako</option>
@@ -162,7 +160,6 @@
 
                     </div>
 
-
                     <div class="form-row">
 
                         <div class="input-group copies-input">
@@ -180,7 +177,7 @@
 
                     <div class="verification-row">
 
-                        <!-- front id -->
+                        
                         <div class="verification-item">
                             <p>Valid ID (Front)<span>*</span></p>
 
@@ -199,7 +196,7 @@
                                 accept=".jpg,.jpeg,.png">
                         </div>
 
-                        <!-- back id -->
+                        
                         <div class="verification-item">
                             <p>Valid ID (Front)<span>*</span></p>
 
