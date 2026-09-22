@@ -284,6 +284,7 @@ function submitConfirm() {
 
 confirmOk.addEventListener("click", submitConfirm);
 
+// Backdrop, X button and Cancel all carry data-confirm-close
 confirmModal.addEventListener("click", (e) => {
   if (e.target.closest("[data-confirm-close]")) closeConfirm();
 });
