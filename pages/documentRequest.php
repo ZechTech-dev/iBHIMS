@@ -165,21 +165,12 @@
                             <!-- insert options -->
                             <select name="document_type_id" required>
                                 <option value="">Select</option>
-                                <option value="1">Medical Certificate</option>
-                                <option value="2">Health Clearance</option>
+                                <option value="1">Child Immunization Record</option>
 
                             </select>
                         </div>
 
-                        <div class="input-group">
-                            <label>Nature of Request <span>*</span></label>
-                            <select name="nature_id" required>
-                                <option value="">Select</option>
-                                <option value="1">Personal</option>
-                                <option value="2">Immediate Family</option>
-                            </select>
-                        </div>
-
+                        <input type="hidden" id="nature_id" name="nature_id" value="1">
                     </div>
 
 
@@ -221,10 +212,10 @@
 
                         <!-- back id -->
                         <div class="verification-item">
-                            <p>Valid ID (Front)<span>*</span></p>
+                            <p>Valid ID (Back)<span>*</span></p>
 
                             <label class="verification-box" for="personal-id-back">
-                                <img src="../Assets/src/back-id-icon.png" alt="ID front">
+                                <img src="../Assets/src/back-id-icon.png" alt="ID back">
 
                                 <strong>Drag or click to upload file</strong>
 
@@ -262,10 +253,10 @@
 
                         <!-- back id -->
                         <div class="verification-item">
-                            <p>Valid ID (Front)<span>*</span></p>
+                            <p>Valid ID (Back)<span>*</span></p>
 
                             <label class="verification-box" for="family-id-back">
-                                <img src="../Assets/src/back-id-icon.png" alt="ID front">
+                                <img src="../Assets/src/back-id-icon.png" alt="ID back">
 
                                 <strong>Drag or click to upload file</strong>
 
