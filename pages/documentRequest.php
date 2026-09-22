@@ -1,3 +1,4 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -35,8 +36,8 @@
         <!-- tab pill     -->
         <div class="pill">
 
-            <button class="personal-btn"> Personal</button>
-            <button class="immediateFam-btn"> For Immediate Family</button>
+            <button type="button" id="personal-btn" class="personal-btn active"> Personal</button>
+            <button type="button" id="immediate-family-btn" class="immediateFam-btn"> For Immediate Family</button>
 
         </div>
 
@@ -45,7 +46,14 @@
     <!-- main content -->
     <main class="docreq-Main">
 
-        <form action="">
+        <?php
+        $requestToast = $_SESSION['request_success'] ?? $_SESSION['request_error'] ?? '';
+        unset($_SESSION['request_success'], $_SESSION['request_error']);
+        ?>
+        <div id="toast" class="toast" role="status" aria-live="polite"
+            <?php echo $requestToast !== '' ? 'data-message="' . htmlspecialchars($requestToast, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>></div>
+
+        <form action="../process/document-request.php" method="POST" enctype="multipart/form-data">
 
             <div class="form-card">
                 <!-- icon -->
@@ -86,6 +94,7 @@
                         <div class="input-group">
                             <label for="last_name">Last Name</label>
                             <input type="text"
+                                required
                                 placeholder="Enter your name"
                                 id="last_name"
                                 name="last_name">
@@ -94,6 +103,7 @@
                         <div class="input-group">
                             <label for="first_name">First Name</label>
                             <input type="text"
+                                required
                                 placeholder="Enter your address"
                                 id="first_name"
                                 name="first_name">
@@ -107,10 +117,22 @@
                         </div>
                     </div>
 
+                    <div id="family-proxy-fields" class="form-row hidden">
+                        <div class="input-group">
+                            <label for="proxy_first_name">Proxy First Name</label>
+                            <input type="text" id="proxy_first_name" name="proxy_first_name">
+                        </div>
+                        <div class="input-group">
+                            <label for="proxy_last_name">Proxy Last Name</label>
+                            <input type="text" id="proxy_last_name" name="proxy_last_name">
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         <div class="input-group full-width">
                             <label>Complete Address <span>*</span></label>
                             <input type="text"
+                                required
                                 id="address"
                                 name="address">
                         </div>
@@ -141,22 +163,14 @@
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
                             <!-- insert options -->
-                            <select>
-                                <option>Select </option>
-                                <option value="">Ako</option>
-                                <option value="">Brent</option>
-                                <option value="">Stanley</option>
+                            <select name="document_type_id" required>
+                                <option value="">Select</option>
+                                <option value="1">Child Immunization Record</option>
 
                             </select>
                         </div>
 
-                        <div class="input-group">
-                            <label>Nature of Request <span>*</span></label>
-                            <select>
-                                <option>Others (Please Specify)</option>
-                            </select>
-                        </div>
-
+                        <input type="hidden" id="nature_id" name="nature_id" value="1">
                     </div>
 
 
@@ -164,7 +178,7 @@
 
                         <div class="input-group copies-input">
                             <label>No. of Copies <span>*</span></label>
-                            <input type="number" min="1">
+                            <input type="number" name="copies" min="1" value="1" required>
                         </div>
                     </div>
                 </section>
@@ -172,22 +186,99 @@
                 <section class="form-section">
 
                     <h4>Verification</h4>
+                    <h5>Please upload a clear photo or scanned copy of a valid government-issued ID. Ensure that all information is legible and matches the
+                        details you provided in this form.</h5>
 
                     <div class="verification-row">
 
-                        <div class="verification-box"></div>
+                        <!-- front id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Front)<span>*</span></p>
 
-                        <div class="verification-box"></div>
+                            <label class="verification-box" for="personal-id-front">
+                                <img src="../Assets/src/front-id-icon.png" alt="ID front">
 
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input required
+                                type="file"
+                                id="personal-id-front"
+                                name="personal_id_front"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
+
+                        <!-- back id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Back)<span>*</span></p>
+
+                            <label class="verification-box" for="personal-id-back">
+                                <img src="../Assets/src/back-id-icon.png" alt="ID back">
+
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input required
+                                type="file"
+                                id="personal-id-back"
+                                name="personal_id_back"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
                     </div>
+
+                    <div id="immediate-family-row" class="verification-row hidden">
+
+                        <!-- front id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Front)<span>*</span></p>
+
+                            <label class="verification-box" for="family-id-front">
+                                <img src="../Assets/src/front-id-icon.png" alt="ID front">
+
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input required
+                                type="file"
+                                id="family-id-front"
+                                name="family_id_front"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
+
+                        <!-- back id -->
+                        <div class="verification-item">
+                            <p>Valid ID (Back)<span>*</span></p>
+
+                            <label class="verification-box" for="family-id-back">
+                                <img src="../Assets/src/back-id-icon.png" alt="ID back">
+
+                                <strong>Drag or click to upload file</strong>
+
+                                <small>JPG or PNG Format</small>
+                            </label>
+
+                            <input required
+                                type="file"
+                                id="family-id-back"
+                                name="family_id_back"
+                                accept=".jpg,.jpeg,.png">
+                        </div>
+                    </div>
+                    
                 </section>
 
                 <div class="form-submit">
-                    <button class="submit-btn" name="submit">Sumbit Request</button>
+                    <button type="submit" class="submit-btn" name="submit">Submit Request</button>
                 </div>
             </div>
         </form>
     </main>
 </body>
-
+<script src="../Assets/js/documentReq.js"></script>
 </html>
