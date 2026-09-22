@@ -22,6 +22,20 @@ CREATE TABLE users (
     FOREIGN KEY (role_id) REFERENCES roles(role_id)
 );
 
+CREATE TABLE security_questions (
+    security_question_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    question_type ENUM(
+        'favorite_color',
+        'pet_name',
+        'birth_city',
+        'mother_maiden'
+    ) NOT NULL,
+    question VARCHAR(255) NOT NULL,
+    answer_hash VARCHAR(255) NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
 CREATE TABLE patients (
     patient_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL UNIQUE,
@@ -49,6 +63,8 @@ CREATE TABLE medicines (
         'In Stock',
         'Low Stock',
         'Out of Stock',
+        'Expired',
+        'Inactive'
         'Expired'
     ) NOT NULL DEFAULT 'In Stock',
     dosage VARCHAR(100),
@@ -163,7 +179,6 @@ CREATE TABLE request_natures (
     nature_name VARCHAR(100) NOT NULL UNIQUE
 );
 
-drop table if exists document_requests;
 CREATE TABLE document_requests (
     request_id INT AUTO_INCREMENT PRIMARY KEY,
     patient_id INT NULL,
@@ -210,14 +225,34 @@ INSERT INTO users
 (role_id, username, password_hash, first_name, last_name,
  email, contact_no, status)
 VALUES
-(1, 'superadmin', 'temporary_hash', 'Ana', 'Reyes',
+(1, 'superadmin', '$2y$12$sJtQWXLY3VeZdkY7d1AzkeE047LE1YWCYFHchqE5DSD9bovcMOCcy', 'Ana', 'Reyes',
  'ana@example.test', '09170000001', 'Active'),
-(2, 'admin1', 'temporary_hash', 'Marco', 'Santos',
+(2, 'admin1', '$2y$12$wwEgKo8ANJx7VLxx70NuXu8JBrAAgp2SEGoDqzq8pWwss864E.Z22', 'Marco', 'Santos',
  'marco@example.test', '09170000002', 'Active'),
-(3, 'nurse1', 'temporary_hash', 'Liza', 'Cruz',
+(3, 'nurse1', '$2y$12$HxYii4nNbROxUow05KPEHOe.oLb2/5SZ6j/An5A/Uaapan7mEOAQm', 'Liza', 'Cruz',
  'liza@example.test', '09170000003', 'Active'),
-(4, 'bhw1', 'temporary_hash', 'Ramon', 'Garcia',
+(4, 'bhw1', '$2y$12$Y979VYIx2WZuhI7s5iaAaOEgXGzIA0kEwqPYFsp8EA5m8X4XWPzRO', 'Ramon', 'Garcia',
  'ramon@example.test', '09170000004', 'Active');
+
+INSERT INTO security_questions
+(user_id, question_type, question, answer_hash)
+VALUES
+(1, 'favorite_color', 'What is your favorite color?', '$2y$12$mZ65e.RbY.cVqZTrimJPNuHTtMmmiAGj4Tpd1SfZSDXFtoCx6NMke'),
+(1, 'pet_name', 'What is your pet''s name?', '$2y$12$dyt6B5OA0L6fAZsLsddKBeokuLayGvi1Nnmo.TPaxjPoKeTZxhYke'),
+(1, 'birth_city', 'What city were you born in?', '$2y$12$qTxqm9KU2p7ET/xJO.j93.Z25BrBpnkw7Zuq78uRYxlxXouKeU.hi'),
+(1, 'mother_maiden', 'What is your mother''s maiden name?', '$2y$12$t1Sz.BFhH1Ci7VETihuxPuZWv6mmupsh/O5TCz08qzeNjjmDBQVmu'),
+(2, 'favorite_color', 'What is your favorite color?', '$2y$12$jvRzp1MStx0ovzjiTF6kS.zEpiIa6/QflYTjxrSUGIy6ggrN2lXta'),
+(2, 'pet_name', 'What is your pet''s name?', '$2y$12$Z9esXYNF2hy4Skss22gAUujLzJfFi4G5lNFOwP70mwqpDxZa1wuOi'),
+(2, 'birth_city', 'What city were you born in?', '$2y$12$kKADVP2AJ3B0ZkyEs4735.C7TwOw2fAueb3quZ7ratPbkvGRjRvD.'),
+(2, 'mother_maiden', 'What is your mother''s maiden name?', '$2y$12$xwfAk6dUpHhY1VAZk.9UYecZdwSaaIwhkBXjB8IAdKkZW3GAICB3m'),
+(3, 'favorite_color', 'What is your favorite color?', '$2y$12$Wlju9L5RFD9cqMuHthGLTuBSc3mmtu3KUwx26yfqyS6kmEJURxPES'),
+(3, 'pet_name', 'What is your pet''s name?', '$2y$12$5UzyHZbSbTyL5w.z2zQ6QeGHV4p8R3zts6.uxM/uBrigibjV4MQC.'),
+(3, 'birth_city', 'What city were you born in?', '$2y$12$i86MOcdnBb8mdrBNlNLfI.LwlYh/FZ8jZjH5UmD3xpVS/D1mSkqri'),
+(3, 'mother_maiden', 'What is your mother''s maiden name?', '$2y$12$g/WSjg/BOhi9HlCZVtQ72uTP0l3rJX3eOs3NFnEBLdHTGfOiz.bWi'),
+(4, 'favorite_color', 'What is your favorite color?', '$2y$12$IHU6S/p4keuRIWJfKOsEfuZNBqAb5UVO5pUYy5DNrh7uSTdqKDH7e'),
+(4, 'pet_name', 'What is your pet''s name?', '$2y$12$8wHDEXUQeR93h9bBnoIHN.K1YE3XD5aRozdPkQgEDznOO/CWZ/YWi'),
+(4, 'birth_city', 'What city were you born in?', '$2y$12$LyupIN7fM4YzAAKxKewbT.U98jUnTlAwUEQvz6gsimRCQLxSey.wG'),
+(4, 'mother_maiden', 'What is your mother''s maiden name?', '$2y$12$Xc.SUfnbSlgAQ8Nf0gxX0.Bpe839wlkyTzTDJzHA9gVtk.4OqD9JW');
 
 INSERT INTO patients
 (user_id, middle_name, birth_date, sex, address,
@@ -472,6 +507,7 @@ VALUES
 
 INSERT INTO document_requests
 (patient_id, document_type_id, nature_id, request_date, status,
+ processed_by, processed_date, remarks)
  requester_first_name, requester_last_name, requester_middle_name,
  requester_address, requester_contact, requester_email, copies,
  id_front_path, id_back_path)
@@ -480,6 +516,53 @@ VALUES
     1,
     1,
     1,
+    DATE_SUB(NOW(), INTERVAL 5 DAY),
+    'Approved',
+    2,
+    DATE_SUB(NOW(), INTERVAL 4 DAY),
+    'Ready for release'
+),
+(
+    2,
+    2,
+    1,
+    DATE_SUB(NOW(), INTERVAL 2 DAY),
+    'Pending',
+    NULL,
+    NULL,
+    NULL
+),
+(
+    3,
+    1,
+    2,
+    NOW(),
+    'Pending',
+    NULL,
+    NULL,
+    NULL
+),
+(
+    4,
+    2,
+    1,
+    DATE_SUB(NOW(), INTERVAL 12 DAY),
+    'Declined',
+    2,
+    DATE_SUB(NOW(), INTERVAL 11 DAY),
+    'Incomplete requirements'
+),
+(
+    1,
+    2,
+    2,
+    DATE_SUB(NOW(), INTERVAL 1 DAY),
+    'Approved',
+    2,
+    NOW(),
+    'Approved for immediate family request'
+);
+
     NOW(),
     'Pending',
     'Juan',

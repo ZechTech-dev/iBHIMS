@@ -1,18 +1,19 @@
 <?php
 
-//get username
+// Role check
+// get username
 function getUsername(): ?string
 {
     return $_SESSION["username"] ?? null;
 }
 
-//get user_role
+// get role
 function getRole()
 {
     return $_SESSION["role"] ?? null;
 }
 
-//check role
+// is role
 function isRole($role)
 {
     return isset($_SESSION["role"])
@@ -20,8 +21,7 @@ function isRole($role)
 }
 
 
-//admin access
-
+// require admin
 function requireAdmin()
 {
 
@@ -34,11 +34,9 @@ function requireAdmin()
 }
 
 
-//admin and manager
-
+// require management
 function requireManagement()
 {
-
 
     if (
         !isRole("superAdmin") &&
@@ -52,6 +50,5 @@ function requireManagement()
         exit();
     }
 }
-
 
 ?>
