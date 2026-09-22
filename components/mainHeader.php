@@ -17,6 +17,7 @@
             <a href="../pages/employees.php">Employees</a>
             <a href="../pages/inventory.php">Inventory</a>
             <a href="../pages/reports.php">Reports</a>
+            <a href="../pages/requests.php">Requests</a>
         </nav>
         <div class="nav-actions">
             <!-- notif bell -->
