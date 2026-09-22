@@ -1,0 +1,68 @@
+<?php
+session_start();
+
+if (
+    !isset($_SESSION["reset_user_id"]) ||
+    !isset($_SESSION["reset_verified"]) ||
+    $_SESSION["reset_verified"] !== true
+) {
+    $_SESSION["forgot_error"] = "Please verify your security question first.";
+    header("Location: ../auth/forgotPassword.php");
+    exit();
+}
+
+$new_password = $_POST["new_password"] ?? "";
+$confirm_password = $_POST["confirm_password"] ?? "";
+
+if (strlen($new_password) < 8) {
+    $_SESSION["reset_error"] = "Password must be at least 8 characters.";
+    header("Location: ../auth/resetPassword.php");
+    exit();
+}
+
+if ($new_password !== $confirm_password) {
+    $_SESSION["reset_error"] = "Passwords do not match.";
+    header("Location: ../auth/resetPassword.php");
+    exit();
+}
+
+require_once "../config/db.php";
+require_once "../classes/PasswordReset.php";
+
+$db = new Database();
+$connection = $db->getConnection();
+$passwordReset = new PasswordReset($connection);
+
+if (
+    !$passwordReset->isReady()
+) {
+    $_SESSION["forgot_error"] = "Password reset is not available.";
+    unset(
+        $_SESSION["reset_user_id"],
+        $_SESSION["reset_attempts"],
+        $_SESSION["reset_verified"]
+    );
+    header("Location: ../auth/forgotPassword.php");
+    exit();
+}
+
+$user_id = (int)$_SESSION["reset_user_id"];
+
+if (!$passwordReset->updatePassword($user_id, $new_password)) {
+    $_SESSION["reset_error"] = "Unable to update the password. Please try again.";
+    header("Location: ../auth/resetPassword.php");
+    exit();
+}
+
+unset(
+    $_SESSION["reset_user_id"],
+    $_SESSION["reset_attempts"],
+    $_SESSION["reset_verified"],
+    $_SESSION["security_error"],
+    $_SESSION["reset_error"]
+);
+
+$_SESSION["reset_success"] = "Password successfully updated.";
+
+header("Location: ../auth/resetSuccess.php");
+exit();

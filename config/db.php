@@ -10,6 +10,7 @@ class Database
 
     private $connection;
 
+    // construct
     public function __construct()
     {
 
@@ -30,6 +31,7 @@ class Database
 
     }
 
+    // get connection
     public function getConnection()
     {
 

@@ -15,10 +15,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $unit          = $_POST['unit'];
     $quantity      = (int)$_POST['quantity'];
     $reorder_level = (int)$_POST['reorderLevel'];
-    $expiration    = $_POST['expirationDate']; // HTML date is already YYYY-MM-DD.
+    $expiration    = $_POST['expirationDate']; 
     $supplier      = $_POST['supplier'];
 
-    $batch_number = "BATCH-" . time() . "-" . mt_rand(1000, 9999); // Generate unique batch number.
+    // Generate unique batch number.
+
+    $batch_number = "BATCH-" . time() . "-" . mt_rand(1000, 9999); 
 
     $stmt = $connection->prepare("
         INSERT INTO medicines
@@ -39,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     ");
 
     if (!$stmt) {
-        die("Prepare failed: " . $connection->error); // Show SQL preparation errors.
+        die("Prepare failed: " . $connection->error); 
     }
 
     $stmt->bind_param(
@@ -64,9 +66,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "Error: " . $stmt->error;
     }
 
-    $stmt->close(); // Close the prepared statement.
+    $stmt->close(); 
 }
 
-$connection->close(); // Close the database connection.
+$connection->close(); 
 
 ?>
