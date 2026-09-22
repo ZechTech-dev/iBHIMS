@@ -1,52 +1,7 @@
-/* =========================================================
-   Requests page – mock data + rendering
-   Swap the generators below with a fetch() to your backend
-   when you're ready; the render functions won't need to change.
-   ========================================================= */
 
 const PAGE_SIZE = 10;
-const TOTAL_ITEMS = 37;
-
-/* ---------- Mock data ---------- */
-
-// The first ten names match the design; the rest are generated.
-const FIXED_NAMES = [
-  "Joseph Meman", "Arthur Pendelton", "Maya Lin", "Julian Vance", "Chloe Bennett",
-  "Charley Dukee", "Gracelyn Sherman", "Adan Chandler", "Viviana Sparks", "Drake Lindsey",
-];
-const EXTRA_FIRST = ["Lorna", "Miguel", "Ana", "Paolo", "Rica", "Jomar", "Bea", "Carlo", "Liza", "Nathan"];
-const EXTRA_LAST = ["Santos", "Reyes", "Cruz", "Bautista", "Ocampo", "Garcia", "Mendoza", "Aquino", "Flores", "Ramos"];
-
-const pad = (n, size = 2) => String(n).padStart(size, "0");
-
-function mockName(i) {
-  if (i < FIXED_NAMES.length) return FIXED_NAMES[i];
-  return `${EXTRA_FIRST[i % EXTRA_FIRST.length]} ${EXTRA_LAST[(i * 3) % EXTRA_LAST.length]}`;
-}
-
-function mockDate(i) {
-  const day = 2 + Math.floor(i / 3); // spreads requests across September
-  return `09-${pad(day)}-2026`;      // MM-DD-YYYY
-}
-
-const personalRequests = Array.from({ length: TOTAL_ITEMS }, (_, i) => ({
-  id: i + 1,
-  requester: mockName(i),
-  date: mockDate(i),
-  file: `IMG_${pad(i + 1, 5)}.png`,
-}));
-
-const familyRequests = Array.from({ length: TOTAL_ITEMS }, (_, i) => ({
-  id: i + 1,
-  proxy: mockName(i),
-  requester: mockName(i),
-  date: mockDate(i),
-  file: `IMG${pad(i + 9, 6)}.png`,
-}));
-
-// Numbers for the "Request Overview" donut
-// Mock values copied from the design (the percentages are shown as written there)
-const OVERVIEW = { personal: 79, personalPct: 50, family: 40, familyPct: 25, total: 160 };
+const personalRequests = [];
+const familyRequests = [];
 
 /* ---------- Icons ---------- */
 
@@ -142,7 +97,11 @@ function renderPager(key, pages) {
 }
 
 function renderOverview() {
-  const { personal, personalPct, family, familyPct, total } = OVERVIEW;
+  const personal = personalRequests.length;
+  const family = familyRequests.length;
+  const total = personal + family;
+  const personalPct = total ? Math.round((personal / total) * 100) : 0;
+  const familyPct = total ? Math.round((family / total) * 100) : 0;
 
 
   const slices = [
@@ -182,11 +141,12 @@ function renderOverview() {
     `<div class="legend-total"><span class="label">Total Requests</span><span class="value">${total}</span></div>`;
 }
 
-/* ---------- Events ---------- */
+/*  Events */
 
 let toastTimer;
 function showToast(message) {
   const el = document.getElementById("toast");
+  if (!el) return;
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -275,7 +235,7 @@ function openConfirm(action, table, id, trigger) {
   confirmModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("confirm-open");
 
-  // Start on Cancel so a stray Enter key never deletes anything
+  
   confirmCancel.focus();
 }
 
@@ -300,22 +260,30 @@ function submitConfirm() {
     return;
   }
 
-  // TODO: when you have a backend, send the request here first, e.g.
-  // await fetch("/iBHIMS/...", { method: "POST", body: JSON.stringify({ id, action }) });
-  // and only remove the row below once it succeeds.
-  const [item] = t.data.splice(index, 1);
+  const item = t.data[index];
+  confirmOk.disabled = true;
 
-  closeConfirm(false);
-  renderTable(table);
-  showToast(CONFIRM[action].toast(item.requester));
-
-  const next = t.body.querySelector(".icon-btn");
-  if (next) next.focus();
+  fetch("../process/request-api.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ id: String(id), action }),
+  })
+    .then((response) => response.ok ? response.json() : response.json().then((data) => Promise.reject(new Error(data.error))))
+    .then(() => {
+      t.data.splice(index, 1);
+      closeConfirm(false);
+      renderTable(table);
+      renderOverview();
+      showToast(CONFIRM[action].toast(item.requester));
+      const next = t.body.querySelector(".icon-btn");
+      if (next) next.focus();
+    })
+    .catch((error) => showToast(error.message || "Unable to update request"))
+    .finally(() => { confirmOk.disabled = false; });
 }
 
 confirmOk.addEventListener("click", submitConfirm);
 
-// Backdrop, X button and Cancel all carry data-confirm-close
 confirmModal.addEventListener("click", (e) => {
   if (e.target.closest("[data-confirm-close]")) closeConfirm();
 });
@@ -345,6 +313,20 @@ document.addEventListener("keydown", (e) => {
 });
 
 
-renderTable("personal");
-renderTable("family");
-renderOverview();
+async function loadRequests() {
+  try {
+    const response = await fetch("../process/request-api.php");
+    if (!response.ok) throw new Error("Unable to load requests");
+    const data = await response.json();
+    personalRequests.push(...(data.personal || []));
+    familyRequests.push(...(data.family || []));
+  } catch (error) {
+    showToast(error.message);
+  }
+
+  renderTable("personal");
+  renderTable("family");
+  renderOverview();
+}
+
+loadRequests();

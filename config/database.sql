@@ -163,6 +163,7 @@ CREATE TABLE request_natures (
     nature_name VARCHAR(100) NOT NULL UNIQUE
 );
 
+drop table if exists document_requests;
 CREATE TABLE document_requests (
     request_id INT AUTO_INCREMENT PRIMARY KEY,
     patient_id INT NULL,
@@ -174,6 +175,17 @@ CREATE TABLE document_requests (
         'Approved',
         'Declined'
     ) NOT NULL DEFAULT 'Pending',
+    requester_first_name VARCHAR(100) NOT NULL,
+    requester_last_name VARCHAR(100) NOT NULL,
+    requester_middle_name VARCHAR(100),
+    requester_address TEXT NOT NULL,
+    requester_contact VARCHAR(30),
+    requester_email VARCHAR(100),
+    proxy_first_name VARCHAR(100),
+    proxy_last_name VARCHAR(100),
+    copies INT NOT NULL DEFAULT 1,
+    id_front_path VARCHAR(255),
+    id_back_path VARCHAR(255),
     processed_by INT NULL,
     processed_date DATETIME NULL,
     remarks TEXT,
@@ -460,58 +472,28 @@ VALUES
 
 INSERT INTO document_requests
 (patient_id, document_type_id, nature_id, request_date, status,
- processed_by, processed_date, remarks)
+ requester_first_name, requester_last_name, requester_middle_name,
+ requester_address, requester_contact, requester_email, copies,
+ id_front_path, id_back_path)
 VALUES
 (
     1,
     1,
     1,
-    DATE_SUB(NOW(), INTERVAL 5 DAY),
-    'Approved',
-    2,
-    DATE_SUB(NOW(), INTERVAL 4 DAY),
-    'Ready for release'
-),
-(
-    2,
-    2,
-    1,
-    DATE_SUB(NOW(), INTERVAL 2 DAY),
-    'Pending',
-    NULL,
-    NULL,
-    NULL
-),
-(
-    3,
-    1,
-    2,
     NOW(),
     'Pending',
-    NULL,
-    NULL,
-    NULL
-),
-(
-    4,
-    2,
+    'Juan',
+    'Dela Cruz',
+    'M.',
+    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
+    '09171234567',
+    'juan.delacruz@example.test',
     1,
-    DATE_SUB(NOW(), INTERVAL 12 DAY),
-    'Declined',
-    2,
-    DATE_SUB(NOW(), INTERVAL 11 DAY),
-    'Incomplete requirements'
-),
-(
-    1,
-    2,
-    2,
-    DATE_SUB(NOW(), INTERVAL 1 DAY),
-    'Approved',
-    2,
-    NOW(),
-    'Approved for immediate family request'
+    'uploads/request-ids/test-front.png',
+    'uploads/request-ids/test-back.png'
 );
+
+
 
 INSERT INTO audit_logs
 (user_id, activity, timestamp)

@@ -19,7 +19,7 @@
 
 <body>
 
-    <?php include '../components/header.php'; 
+    <?php session_start(); include '../components/header.php'; 
     
     require_once __DIR__ . '/../process/access-control.php';
     ?>
@@ -48,7 +48,14 @@
     <!-- main content -->
     <main class="docreq-Main">
 
-        <form action="">
+        <?php
+        $requestToast = $_SESSION['request_success'] ?? $_SESSION['request_error'] ?? '';
+        unset($_SESSION['request_success'], $_SESSION['request_error']);
+        ?>
+        <div id="toast" class="toast" role="status" aria-live="polite"
+            <?php echo $requestToast !== '' ? 'data-message="' . htmlspecialchars($requestToast, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>></div>
+
+        <form action="../process/document-request.php" method="POST" enctype="multipart/form-data">
 
             <div class="form-card">
                 <!-- icon -->
@@ -89,6 +96,7 @@
                         <div class="input-group">
                             <label for="last_name">Last Name</label>
                             <input type="text"
+                                required
                                 placeholder="Enter your name"
                                 id="last_name"
                                 name="last_name">
@@ -97,6 +105,7 @@
                         <div class="input-group">
                             <label for="first_name">First Name</label>
                             <input type="text"
+                                required
                                 placeholder="Enter your address"
                                 id="first_name"
                                 name="first_name">
@@ -110,10 +119,22 @@
                         </div>
                     </div>
 
+                    <div id="family-proxy-fields" class="form-row hidden">
+                        <div class="input-group">
+                            <label for="proxy_first_name">Proxy First Name</label>
+                            <input type="text" id="proxy_first_name" name="proxy_first_name">
+                        </div>
+                        <div class="input-group">
+                            <label for="proxy_last_name">Proxy Last Name</label>
+                            <input type="text" id="proxy_last_name" name="proxy_last_name">
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         <div class="input-group full-width">
                             <label>Complete Address <span>*</span></label>
                             <input type="text"
+                                required
                                 id="address"
                                 name="address">
                         </div>
@@ -144,19 +165,20 @@
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
                             <!-- insert options -->
-                            <select>
-                                <option>Select </option>
-                                <option value="">Ako</option>
-                                <option value="">Brent</option>
-                                <option value="">Stanley</option>
+                            <select name="document_type_id" required>
+                                <option value="">Select</option>
+                                <option value="1">Medical Certificate</option>
+                                <option value="2">Health Clearance</option>
 
                             </select>
                         </div>
 
                         <div class="input-group">
                             <label>Nature of Request <span>*</span></label>
-                            <select>
-                                <option>Others (Please Specify)</option>
+                            <select name="nature_id" required>
+                                <option value="">Select</option>
+                                <option value="1">Personal</option>
+                                <option value="2">Immediate Family</option>
                             </select>
                         </div>
 
@@ -167,7 +189,7 @@
 
                         <div class="input-group copies-input">
                             <label>No. of Copies <span>*</span></label>
-                            <input type="number" min="1">
+                            <input type="number" name="copies" min="1" value="1" required>
                         </div>
                     </div>
                 </section>
@@ -192,7 +214,7 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input
+                            <input required
                                 type="file"
                                 id="personal-id-front"
                                 name="personal_id_front"
@@ -211,7 +233,7 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input
+                            <input required
                                 type="file"
                                 id="personal-id-back"
                                 name="personal_id_back"
@@ -233,7 +255,7 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input
+                            <input required
                                 type="file"
                                 id="family-id-front"
                                 name="family_id_front"
@@ -252,7 +274,7 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input
+                            <input required
                                 type="file"
                                 id="family-id-back"
                                 name="family_id_back"
@@ -263,7 +285,7 @@
                 </section>
 
                 <div class="form-submit">
-                    <button class="submit-btn" name="submit">Sumbit Request</button>
+                    <button type="submit" class="submit-btn" name="submit">Submit Request</button>
                 </div>
             </div>
         </form>
