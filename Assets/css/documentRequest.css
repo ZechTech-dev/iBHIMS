@@ -131,6 +131,7 @@
    background-color: #ffffff;
    border-radius: 24px;
    box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.3);
+   border: 1px solid rgba(46, 139, 87, 0.12);
 }
 
 .form-title-cont{
@@ -153,6 +154,7 @@
 
 .form-section {
    margin-bottom: 20px;
+   padding: 4px 0 2px;
 }
 
 .form-section h4{
@@ -189,17 +191,27 @@
 .input-group select,
 .input-group input {
    width: 100%;
-   padding: 5px 10px;
-   border: none;
-   border-radius: 5px;
+   min-height: 42px;
+   padding: 9px 12px;
+   border: 1px solid #d3d9de;
+   border-radius: 7px;
    background-color: #E5E8EB;
-   outline: none;
-   font-size: 16px;
+   outline: 2px solid transparent;
+   outline-offset: 1px;
+   font-size: .87rem;
+   transition: border-color 0.18s ease, background-color 0.18s ease, outline-color 0.18s ease;
 }
 
 .input-group input:focus,
 .input-group select:focus {
-    box-shadow: 0 0 0 2px rgba(23, 74, 45, 0.3);
+    border-color: #2e8b57;
+    background-color: #ffffff;
+    outline-color: rgba(46, 139, 87, 0.2);
+}
+
+.input-group input:hover,
+.input-group select:hover {
+    border-color: #aeb8c1;
 }
 
 .full-width {
@@ -228,6 +240,7 @@
 }
 
 .verification-item{
+     position: relative;
      margin-left: 20px;
 }
 
@@ -259,7 +272,9 @@
     box-sizing: border-box;
 
     transition: background-color 0.2s ease,
-                border-color 0.2s ease;
+                border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
 }
 
 .verification-box img {
@@ -282,12 +297,64 @@
 }
 
 .verification-item input[type="file"] {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.verification-box:has(+ input[type="file"]:focus-visible) {
+    outline: 3px solid rgba(46, 139, 87, 0.35);
+    outline-offset: 3px;
 }
 
 .verification-box:hover {
     background-color: #dce1e5;
     border-color: #b9bec3;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(32, 40, 50, 0.12);
+}
+
+.verification-box:focus-within {
+    outline: 3px solid rgba(46, 139, 87, 0.22);
+    outline-offset: 2px;
+}
+
+.verification-box.has-preview {
+    position: relative;
+    overflow: hidden;
+    background-color: #202832;
+    border-color: #2e8b57;
+}
+
+.verification-box.has-preview img {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 7px 7px 30px;
+    object-fit: contain;
+}
+
+.verification-box.has-preview strong {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    padding: 7px 9px;
+    background: rgba(32, 40, 50, 0.88);
+    color: #ffffff;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.verification-box.has-preview small {
+    display: none;
 }
 
 .form-submit button {
@@ -317,8 +384,95 @@
 
 .form-submit button:hover {
     background-color: #3568c8;
+    box-shadow: 0 4px 10px rgba(53, 104, 200, 0.22);
+    transform: translateY(-1px);
+}
+
+.form-submit button:focus-visible,
+.personal-btn:focus-visible,
+.immediateFam-btn:focus-visible {
+    outline: 3px solid rgba(46, 139, 87, 0.35);
+    outline-offset: 3px;
+}
+
+.form-submit button {
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .hidden{
     display: none;
+}
+
+@media (max-width: 640px) {
+    .docreq-Main {
+        padding: 22px 12px;
+    }
+
+    .form-card {
+        width: 100%;
+        min-height: 0;
+        padding: 20px 18px;
+        border-radius: 18px;
+    }
+
+    .form-title-cont {
+        align-items: flex-start;
+        padding: 8px 0 14px;
+    }
+
+    .form-card h3 {
+        font-size: 20px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .full-width,
+    .copies-input {
+        width: 100%;
+    }
+
+    .verification-row {
+        gap: 14px;
+        margin-top: 18px;
+    }
+
+    .verification-item {
+        min-width: 0;
+        margin-left: 0;
+    }
+
+    .verification-box {
+        height: 125px;
+    }
+
+    .form-submit button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .verification-row {
+        grid-template-columns: 1fr;
+    }
+
+    .title-cont {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .pill {
+        width: calc(100% - 24px);
+    }
+
+    .personal-btn,
+    .immediateFam-btn {
+        width: 50%;
+        margin-right: 0;
+        padding-right: 5px;
+        padding-left: 5px;
+    }
 }
