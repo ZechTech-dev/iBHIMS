@@ -16,6 +16,44 @@ const familyIdInputs = [
     document.getElementById("family-id-back")
 ];
 
+const idFileInputs = [...personalIdInputs, ...familyIdInputs];
+
+idFileInputs.forEach((input) => {
+    const box = document.querySelector(`label[for="${input.id}"]`);
+    const preview = box.querySelector("img");
+    const instruction = box.querySelector("strong");
+    const helper = box.querySelector("small");
+    const defaultImage = preview.src;
+    const defaultInstruction = instruction.textContent;
+    const defaultHelper = helper.textContent;
+
+    input.addEventListener("change", () => {
+        const file = input.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/") || !["image/jpeg", "image/png"].includes(file.type)) {
+            input.value = "";
+            showToast("Choose a JPG or PNG image.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            input.value = "";
+            showToast("The image must be 5 MB or smaller.");
+            return;
+        }
+
+        if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+        preview.dataset.objectUrl = URL.createObjectURL(file);
+        preview.src = preview.dataset.objectUrl;
+        preview.alt = `Preview of ${file.name}`;
+        instruction.textContent = file.name;
+        helper.textContent = "Click to change photo";
+        box.classList.add("has-preview");
+    });
+
+});
+
 function setVerificationMode(showImmediateFamily) {
     natureInput.value = showImmediateFamily ? "2" : "1";
     immediateFamilyRow.classList.toggle("hidden", !showImmediateFamily);

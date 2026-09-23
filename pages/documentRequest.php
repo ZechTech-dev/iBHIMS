@@ -160,8 +160,6 @@
 
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
-                            
-                                <option>Select </option>
                             <!-- insert options -->
                             <select name="document_type_id" required>
                                 <option value="">Select</option>
