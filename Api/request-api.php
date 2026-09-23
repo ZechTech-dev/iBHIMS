@@ -4,7 +4,7 @@ session_start();
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../config/db.php';
-require_once __DIR__ . '/access-control.php';
+require_once __DIR__ . '/../process/access-control.php';
 
 // if (!isRole('superAdmin') &&
 //     !isRole('superadmin') &&

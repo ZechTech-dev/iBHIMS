@@ -491,12 +491,8 @@ INSERT INTO document_types
 (document_name, description)
 VALUES
 (
-    'Medical Certificate',
-    'Health-related medical certification'
-),
-(
-    'Health Clearance',
-    'Barangay health clearance'
+    'Child Immunization Record',
+    'Child immunization record'
 );
 
 INSERT INTO request_natures
