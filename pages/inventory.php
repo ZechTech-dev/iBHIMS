@@ -1522,10 +1522,6 @@ require_once __DIR__ . '/../process/access-control.php';
 
 </div>
 
-<?php
-
-require_once("../components/footer.php");
-
     <?php
     // Load footer.
     require_once("../components/mainfooter.php");

@@ -122,6 +122,7 @@ function renderOverview() {
   });
   document.getElementById("donut").innerHTML = svg;
 
+  // donut graph
   const rows = [
     { label: "Personal Request", value: personal, pct: personalPct, color: "#2e8b57" },
     { label: "Immediate Family Request", value: family, pct: familyPct, color: "#ffb042" },
@@ -263,7 +264,7 @@ function submitConfirm() {
   const item = t.data[index];
   confirmOk.disabled = true;
 
-  fetch("../process/request-api.php", {
+  fetch("../Api/request-api.php", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ id: String(id), action }),
@@ -316,9 +317,17 @@ document.addEventListener("keydown", (e) => {
 
 async function loadRequests() {
   try {
-    const response = await fetch("../process/request-api.php");
-    if (!response.ok) throw new Error("Unable to load requests");
-    const data = await response.json();
+    const response = await fetch("../Api/request-api.php");
+    const responseText = await response.text();
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error(`Request API returned an invalid response (HTTP ${response.status}).`);
+    }
+    if (!response.ok) {
+      throw new Error(data.error || `Unable to load requests (HTTP ${response.status}).`);
+    }
     personalRequests.push(...(data.personal || []));
     familyRequests.push(...(data.family || []));
   } catch (error) {

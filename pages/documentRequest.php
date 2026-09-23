@@ -161,11 +161,7 @@
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
                             
-                            <select>
                                 <option>Select </option>
-                                <option value="">Ako</option>
-                                <option value="">Brent</option>
-                                <option value="">Stanley</option>
                             <!-- insert options -->
                             <select name="document_type_id" required>
                                 <option value="">Select</option>
