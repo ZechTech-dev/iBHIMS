@@ -1,51 +1,66 @@
 <?php
 
-// Role check
-// get username
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+
+// Get username
 function getUsername(): ?string
 {
     return $_SESSION["username"] ?? null;
 }
 
-// get role
-function getRole()
+
+// Get role
+function getRole(): ?string
 {
     return $_SESSION["role"] ?? null;
 }
 
-// is role
+
+// Check if user has a specific role
+
+
 function isRole($role)
 {
-    return isset($_SESSION["role"])
-        && $_SESSION["role"] === $role;
+    if (!isset($_SESSION["role"])) {
+        return false;
+    }
+
+    return strtoupper($_SESSION["role"]) == strtoupper($role);
 }
 
 
-// require admin
-function requireAdmin()
+
+// Require Admin or Super Admin
+function requireAdmin(): void
 {
-
-    if (!isRole("admin") &&
-        !isRole("superadmin")) {
-
+    if (
+        !isRole("ADMIN") &&
+        !isRole("SUPER ADMIN")
+    ) {
         header("Location: ../pages/dashboard.php");
         exit();
     }
 }
 
 
-// require management
-function requireManagement()
+// Require Management access
+function requireManagement(): void
 {
+    $allowedRoles = [
+        "SUPER ADMIN",
+        "ADMIN",
+        "NURSE",
+        "BHW",
+        "BARANGAY CAPTAIN"
+    ];
 
     if (
-        !isRole("superAdmin") &&
-        !isRole("admin") &&
-        !isRole("nurse") &&
-        !isRole("baranggayCaptain") &&
-        !isRole("BHW")
+        !isset($_SESSION["role"]) ||
+        !in_array($_SESSION["role"], $allowedRoles, true)
     ) {
-
         header("Location: ../pages/dashboard.php");
         exit();
     }

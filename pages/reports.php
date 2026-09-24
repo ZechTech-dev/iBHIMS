@@ -43,6 +43,16 @@
     require_once("../components/mainHeader.php");
     require_once("../classes/reports.php");
     require_once __DIR__ . '/../process/access-control.php';
+    
+    
+    $db = new Database();
+    $connection = $db->getConnection();
+  
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }
 
     
     $reports = new Reports($connection);

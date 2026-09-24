@@ -15,12 +15,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap"
+        rel="stylesheet">
 </head>
 
 <body>
 
-    <?php include '../components/header.php'; ?>
+    <?php include '../components/header.php';
+
+    include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    
+
+
+    if (!isset($_SESSION['user_id'])) {
+        header("Location: ../auth/login.php");
+    } ?>
 
     <section class="title-cont">
         <div class="logoSm-cont">
@@ -31,7 +43,7 @@
             <p>Request your Health Documents in Baranggay Magtanggol online. Anytime, anywhere!</p>
         </div>
 
-        
+
         <div class="pill">
 
             <button type="button" id="personal-btn" class="personal-btn active"> Personal</button>
@@ -41,36 +53,39 @@
 
     </section>
 
-    
+
     <main class="docreq-Main">
 
         <?php
         $requestToast = $_SESSION['request_success'] ?? $_SESSION['request_error'] ?? '';
         unset($_SESSION['request_success'], $_SESSION['request_error']);
         ?>
-        <div id="toast" class="toast" role="status" aria-live="polite"
-            <?php echo $requestToast !== '' ? 'data-message="' . htmlspecialchars($requestToast, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>></div>
+        <div id="toast" class="toast" role="status" aria-live="polite" <?php echo $requestToast !== '' ? 'data-message="' . htmlspecialchars($requestToast, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>></div>
 
         <form action="../process/document-request.php" method="POST" enctype="multipart/form-data">
 
             <div class="form-card">
-                
+
                 <div class="form-title-cont">
                     <div>
-                        <svg height="36" width="36" fill="#000000" viewBox="0 0 36 36" version="1.1" preserveAspectRatio="xMidYMid meet"
-                            xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                        <svg height="36" width="36" fill="#000000" viewBox="0 0 36 36" version="1.1"
+                            preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
+                            xmlns:xlink="http://www.w3.org/1999/xlink">
                             <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
                             <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
                             <g id="SVGRepo_iconCarrier">
                                 <title>form-line</title>
-                                <path d="M21,12H7a1,1,0,0,1-1-1V7A1,1,0,0,1,7,6H21a1,1,0,0,1,1,1v4A1,1,0,0,1,21,12ZM8,10H20V7.94H8Z"
+                                <path
+                                    d="M21,12H7a1,1,0,0,1-1-1V7A1,1,0,0,1,7,6H21a1,1,0,0,1,1,1v4A1,1,0,0,1,21,12ZM8,10H20V7.94H8Z"
                                     class="clr-i-outline clr-i-outline-path-1"></path>
-                                <path d="M21,14.08H7a1,1,0,0,0-1,1V19a1,1,0,0,0,1,1H18.36L22,16.3V15.08A1,1,0,0,0,21,14.08ZM20,18H8V16H20Z"
+                                <path
+                                    d="M21,14.08H7a1,1,0,0,0-1,1V19a1,1,0,0,0,1,1H18.36L22,16.3V15.08A1,1,0,0,0,21,14.08ZM20,18H8V16H20Z"
                                     class="clr-i-outline clr-i-outline-path-2"></path>
                                 <path
                                     d="M11.06,31.51v-.06l.32-1.39H4V4h20V14.25L26,12.36V3a1,1,0,0,0-1-1H3A1,1,0,0,0,2,3V31a1,1,0,0,0,1,1h8A3.44,3.44,0,0,1,11.06,31.51Z"
                                     class="clr-i-outline clr-i-outline-path-3"></path>
-                                <path d="M22,19.17l-.78.79A1,1,0,0,0,22,19.17Z" class="clr-i-outline clr-i-outline-path-4"></path>
+                                <path d="M22,19.17l-.78.79A1,1,0,0,0,22,19.17Z"
+                                    class="clr-i-outline clr-i-outline-path-4"></path>
                                 <path d="M6,26.94a1,1,0,0,0,1,1h4.84l.3-1.3.13-.55,0-.05H8V24h6.34l2-2H7a1,1,0,0,0-1,1Z"
                                     class="clr-i-outline clr-i-outline-path-5"></path>
                                 <path
@@ -91,27 +106,18 @@
                     <div class="form-row">
                         <div class="input-group">
                             <label for="last_name">Last Name</label>
-                            <input type="text"
-                                required
-                                placeholder="Enter your name"
-                                id="last_name"
-                                name="last_name">
+                            <input type="text" required placeholder="Enter your name" id="last_name" name="last_name">
                         </div>
 
                         <div class="input-group">
                             <label for="first_name">First Name</label>
-                            <input type="text"
-                                required
-                                placeholder="Enter your address"
-                                id="first_name"
+                            <input type="text" required placeholder="Enter your address" id="first_name"
                                 name="first_name">
                         </div>
 
                         <div class="input-group">
                             <label>Middle Name</label>
-                            <input type="text"
-                                id="middle_name"
-                                name="middle_name">
+                            <input type="text" id="middle_name" name="middle_name">
                         </div>
                     </div>
 
@@ -129,27 +135,19 @@
                     <div class="form-row">
                         <div class="input-group full-width">
                             <label>Complete Address <span>*</span></label>
-                            <input type="text"
-                                required
-                                id="address"
-                                name="address">
+                            <input type="text" required id="address" name="address">
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="input-group">
                             <label>Contact No.</label>
-                            <input type="text" placeholder="+63"
-                                id="contact"
-                                name="contact">
+                            <input type="text" placeholder="+63" id="contact" name="contact">
                         </div>
 
                         <div class="input-group">
                             <label>Email Address (Optional)</label>
-                            <input type="email"
-                                placeholder="example@gmail.com"
-                                id="email"
-                                name="email">
+                            <input type="email" placeholder="example@gmail.com" id="email" name="email">
                         </div>
                     </div>
                 </section>
@@ -171,7 +169,17 @@
                                 <option value="">Select</option>
                                 <option value="1">Child Immunization Record</option>
 
-                            </select>
+                            <select>
+                                <option>Select </option>
+                                <option value="">Ako</option>
+                                <option value="">Brent</option>
+                                <option value="">Stanley</option>
+                                <!-- insert options -->
+                                <select name="document_type_id" required>
+                                    <option value="">Select</option>
+                                    <option value="1">Child Immunization Record</option>
+
+                                </select>
                         </div>
 
                         <input type="hidden" id="nature_id" name="nature_id" value="1">
@@ -189,12 +197,13 @@
                 <section class="form-section">
 
                     <h4>Verification</h4>
-                    <h5>Please upload a clear photo or scanned copy of a valid government-issued ID. Ensure that all information is legible and matches the
+                    <h5>Please upload a clear photo or scanned copy of a valid government-issued ID. Ensure that all
+                        information is legible and matches the
                         details you provided in this form.</h5>
 
                     <div class="verification-row">
 
-                        
+
                         <div class="verification-item">
                             <p>Valid ID (Front)<span>*</span></p>
 
@@ -206,14 +215,11 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input required
-                                type="file"
-                                id="personal-id-front"
-                                name="personal_id_front"
+                            <input required type="file" id="personal-id-front" name="personal_id_front"
                                 accept=".jpg,.jpeg,.png">
                         </div>
 
-                        
+
                         <div class="verification-item">
                             <p>Valid ID (Back)<span>*</span></p>
 
@@ -225,10 +231,7 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input required
-                                type="file"
-                                id="personal-id-back"
-                                name="personal_id_back"
+                            <input required type="file" id="personal-id-back" name="personal_id_back"
                                 accept=".jpg,.jpeg,.png">
                         </div>
                     </div>
@@ -247,10 +250,7 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input required
-                                type="file"
-                                id="family-id-front"
-                                name="family_id_front"
+                            <input required type="file" id="family-id-front" name="family_id_front"
                                 accept=".jpg,.jpeg,.png">
                         </div>
 
@@ -266,14 +266,11 @@
                                 <small>JPG or PNG Format</small>
                             </label>
 
-                            <input required
-                                type="file"
-                                id="family-id-back"
-                                name="family_id_back"
+                            <input required type="file" id="family-id-back" name="family_id_back"
                                 accept=".jpg,.jpeg,.png">
                         </div>
                     </div>
-                    
+
                 </section>
 
                 <div class="form-submit">

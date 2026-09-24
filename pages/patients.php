@@ -15,7 +15,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-        <?php require_once("../components/mainHeader.php") ?>
+        <?php require_once("../components/mainHeader.php") ;
+        
+        include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    session_start();
+    
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }?>
         <main>
 
             <h1>Patient page contents.</h1>

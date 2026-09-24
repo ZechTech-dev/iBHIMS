@@ -5,7 +5,7 @@ class Database
 
     private $host = 'localhost';
     private $user = 'root';
-    private $password = '!bootsNcats1';
+    private $password = '123';
     private $db = 'iBHIMS';
 
     private $connection;
