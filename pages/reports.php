@@ -485,7 +485,7 @@ if ($result_categories) {
 
     <?php
 
-    require_once("../components/footer.php");
+    require_once("../components/mainFooter.php");
 
     ?>
 
