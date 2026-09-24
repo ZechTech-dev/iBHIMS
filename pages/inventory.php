@@ -1,3 +1,20 @@
+<?php
+
+session_start();
+
+
+
+if (!isset($_SESSION["user_id"])) {
+    header("Location: ../auth/login.php");
+    exit();
+}
+
+$userRole = strtoupper($_SESSION["role"] ?? "");
+
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -55,6 +72,18 @@ require_once("../components/mainHeader.php");
 
 require_once __DIR__ . '/../process/access-control.php';
 
+include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    
+    
+    
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }
+
 ?>
 
 <main class="page">
@@ -74,6 +103,7 @@ require_once __DIR__ . '/../process/access-control.php';
             </p>
 
         </div>
+        <?php if(!isRole("BHW")): ?>
 
         <button
             class="btn btn-primary"
@@ -96,6 +126,8 @@ require_once __DIR__ . '/../process/access-control.php';
             Add Medicine
 
         </button>
+
+        <?php endif; ?>
 
     </section>
 
@@ -1529,9 +1561,15 @@ require_once("../components/footer.php");
     <?php
     // Load footer.
     require_once("../components/mainfooter.php");
-    ?>
+?>
+
+<script>
+    const userRole = <?php echo json_encode($userRole); ?>;
+</script>
 
 <script src="../Assets/js/inventory.js"></script>
+
+
 
 </body>
 

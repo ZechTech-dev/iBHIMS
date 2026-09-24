@@ -994,14 +994,14 @@ function renderMedicineTable(records) {
 
             <tr>
 
-                <td
-                    colspan="6"
-                    style="text-align:center;"
-                >
+                    <td
+                        colspan="6"
+                        style="text-align:center;"
+                    >
 
-                    No medicines found.
+                        No medicines found.
 
-                </td>
+                    </td>
 
             </tr>
 
@@ -1060,90 +1060,47 @@ function renderMedicineTable(records) {
 
             <td>
 
-                <div class="action-buttons">
+    <div class="action-buttons">
 
-                    
+        ${
+            userRole === "BHW"
+            ? `
+                <button
+                    type="button"
+                    class="action-btn stock-btn"
+                    title="Update Stock"
+                    aria-label="Update Stock"
+                    data-id="${medicine.medicine_id ?? ''}"
+                >
+                    Edit
+                </button>
+            `
+            : `
+                <button
+                    type="button"
+                    class="action-btn edit-btn"
+                    title="Edit Medicine"
+                    aria-label="Edit Medicine"
+                    data-id="${medicine.medicine_id ?? ''}"
+                >
+                    Edit
+                </button>
 
-                    <button
-                        type="button"
-                        class="action-btn edit-btn"
-                        title="Edit Medicine"
-                        aria-label="Edit Medicine"
-                        data-id="${medicine.medicine_id ?? ''}"
-                    >
+                <button
+                    type="button"
+                    class="action-btn delete-btn"
+                    title="Delete Medicine"
+                    aria-label="Delete Medicine"
+                    data-id="${medicine.medicine_id ?? ''}"
+                >
+                    Delete
+                </button>
+            `
+        }
 
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
+    </div>
 
-                            <path
-                                d="M12 20h9"
-                            />
-
-                            <path
-                                d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
-                            />
-
-                        </svg>
-
-                    </button>
-
-                    
-
-                    <button
-                        type="button"
-                        class="action-btn delete-btn"
-                        title="Delete Medicine"
-                        aria-label="Delete Medicine"
-                        data-id="${medicine.medicine_id ?? ''}"
-                    >
-
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-
-                            <polyline
-                                points="3 6 5 6 21 6"
-                            />
-
-                            <path
-                                d="M19 6l-1 14H6L5 6"
-                            />
-
-                            <path
-                                d="M10 11v6"
-                            />
-
-                            <path
-                                d="M14 11v6"
-                            />
-
-                            <path
-                                d="M9 6V4h6v2"
-                            />
-
-                        </svg>
-
-                    </button>
-
-                </div>
-
-            </td>
-
+</td>
         `;
 
         const editButton =

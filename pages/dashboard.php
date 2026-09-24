@@ -19,9 +19,24 @@
 </head>
 
 <body>
-    <?php include("../components/mainHeader.php") ?>
+    <?php 
+    session_start();
+    
+    include("../components/mainHeader.php") ;
+    include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }
+    
+    ?>
 
     <h1>Dashboard contents</h1>
+<a href="../process/logout.php" class="logout-btn">Logout</a>
+
 
     </main>
     <?php require_once("../components/mainfooter.php") ?>
