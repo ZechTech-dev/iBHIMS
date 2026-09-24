@@ -11,7 +11,7 @@
 
         </div>
         <?php include "../process/access-control.php"; ?>
-        <nav>
+        <nav id="main-navigation">
             <a href="../pages/dashboard.php">Home</a>
             <a href="../pages/patients.php">Patients</a>
             <a href="../pages/employees.php">Employees</a>
@@ -21,14 +21,14 @@
         </nav>
         <div class="nav-actions">
             <!-- notif bell -->
-            <div class="icon-btn" aria-label="Notifications">
+            <button class="icon-btn notification-toggle" id="notification-toggle" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifs">
                 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24">
                     <path
                         d="M19 12.59V10c0-3.22-2.18-5.93-5.14-6.74C13.57 2.52 12.85 2 12 2s-1.56.52-1.86 1.26C7.18 4.08 5 6.79 5 10v2.59L3.29 14.3a1 1 0 0 0-.29.71v2c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-2c0-.27-.11-.52-.29-.71zM19 16H5v-.59l1.71-1.71a1 1 0 0 0 .29-.71v-3c0-2.76 2.24-5 5-5s5 2.24 5 5v3c0 .27.11.52.29.71L19 15.41zm-4.18 4H9.18c.41 1.17 1.51 2 2.82 2s2.41-.83 2.82-2">
                     </path>
                 </svg>
-                <span class="badge">2</span>
-            </div>
+                <span class="badge" id="notification-badge" hidden>0</span>
+            </button>
             <!-- account icon -->
             <div class="icon-btn avatar" aria-label="Account">
                 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24">
@@ -40,6 +40,63 @@
                     </path>
                 </svg>
             </div>
+            <div>
+                <button class="navbar-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
         </div>
     </div>
 </header>
+
+ <!-- notif-->
+        <div class="notif-wrap" id="notifs" aria-hidden="true">
+
+            <div class="notifs">
+
+                <div class="notif-panel-header">
+
+                    <h4>
+                        <span>Notifications</span>
+                        <button class="notif-refresh" id="notif-refresh" type="button">Refresh</button>
+                    </h4>
+
+                </div>
+
+                <hr>
+
+                <div
+                    class="notif-list"
+                    id="notif-list">
+                </div>
+
+            </div>
+
+        </div>
+
+<script>
+    (() => {
+        const navbarToggle = document.querySelector('.navbar-toggle');
+        const nav = document.querySelector('#main-navigation');
+
+        if (navbarToggle && nav) navbarToggle.addEventListener('click', () => {
+            const isOpen = navbarToggle.getAttribute('aria-expanded') !== 'true';
+            navbarToggle.setAttribute('aria-expanded', String(isOpen));
+            navbarToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+            navbarToggle.classList.toggle('active', isOpen);
+            nav.classList.toggle('active', isOpen);
+        });
+
+        nav?.addEventListener('click', (event) => {
+            if (event.target.closest('a')) {
+                navbarToggle?.setAttribute('aria-expanded', 'false');
+                navbarToggle?.setAttribute('aria-label', 'Open navigation');
+                navbarToggle?.classList.remove('active');
+                nav.classList.remove('active');
+            }
+        });
+    })();
+</script>    
+<script src="/iBHIMS/Assets/js/notifications.js" defer></script>
