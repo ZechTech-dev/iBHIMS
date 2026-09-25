@@ -1,87 +1,80 @@
-
-let profileData = {
-    shortName: 'User 01',
-    role: 'SuperAdmin',
-    employeeId: 'BMS-001',
-    username: 'usertest',
-    accountCreated: 'April 17, 2026',
-    lastLogin: 'September 21, 2026 · 17:12:00',
-    avatarUrl: '',
-
-    fullName: 'User test 1',
-    age: 20,
-    sex: 'Male',
-    dob: '2005-09-16',
-    dobDisplay: 'September 16, 2005',
-    address: 'Magtanggol, Science City of Muñoz',
-    contactNumber: '09 11111 111',
-    email: 'sample@email.com'
-};
-
 const PROFILE_API_URL = '/iBHIMS/Api/get-profile.php';
 const UPDATE_PROFILE_API_URL = '/iBHIMS/Api/update-profile.php';
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+const AVATAR_PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>';
 
 const overlay = document.getElementById('editOverlay');
-const openBtn = document.getElementById('openEdit');
-const closeBtn = document.getElementById('closeEdit');
-const cancelBtn = document.getElementById('cancelEdit');
+const form = document.getElementById('editForm');
 const saveBtn = document.getElementById('saveEdit');
 const toast = document.getElementById('toast');
 const uploadBox = document.getElementById('uploadBox');
 const uploadPreview = document.getElementById('uploadPreview');
 const uploadPlaceholder = document.getElementById('uploadPlaceholder');
 const avatarDisplay = document.getElementById('avatarDisplay');
-const avatarBadge = document.getElementById('avatarBadge');
 const avatarInput = document.getElementById('avatarInput');
-const logoutBtn = document.getElementById('logoutBtn');
-const AVATAR_PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z"/></svg>';
-
-const formFields = {
+const passwordOverlay = document.getElementById('passwordOverlay');
+const passwordForm = document.getElementById('passwordForm');
+const savePasswordBtn = document.getElementById('savePassword');
+const fields = {
     fullName: document.getElementById('fullName'),
     username: document.getElementById('username'),
     dob: document.getElementById('dob'),
+    sex: document.getElementById('sex'),
     address: document.getElementById('address'),
     email: document.getElementById('email'),
     contact: document.getElementById('contact')
 };
 
-// Paints the current profileData onto the page (profile card + info panel + form)
-function renderProfile() {
-    document.getElementById('displayFullShortName').textContent = profileData.shortName;
-    document.getElementById('displayRole').textContent = profileData.role;
-    document.getElementById('displayId').textContent = profileData.employeeId;
-    document.getElementById('acctUsername').textContent = profileData.username;
-    document.getElementById('acctCreated').textContent = profileData.accountCreated;
-    document.getElementById('acctLastLogin').textContent = profileData.lastLogin;
+let profile = null;
+let selectedPhoto = null;
+let previewDataUrl = null;
+let toastTimer;
 
-    document.getElementById('infoFullName').textContent = profileData.fullName;
-    document.getElementById('infoAge').textContent = profileData.age;
-    document.getElementById('infoSex').textContent = profileData.sex;
-    document.getElementById('infoUsername').textContent = profileData.username;
-    document.getElementById('infoDob').textContent = profileData.dobDisplay;
-    document.getElementById('infoAddress').textContent = profileData.address;
-    document.getElementById('infoContact').textContent = profileData.contactNumber;
-    document.getElementById('infoEmail').textContent = profileData.email;
-
-    formFields.fullName.value = profileData.fullName;
-    formFields.username.value = profileData.username;
-    formFields.dob.value = profileData.dob;
-    formFields.address.value = profileData.address;
-    formFields.email.value = profileData.email;
-    formFields.contact.value = profileData.contactNumber;
-
-    renderAvatar();
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
 }
 
-// Reflects profileData.avatarUrl on both the profile card circle and the modal's upload box
+function displayValue(id, value) {
+    document.getElementById(id).textContent = value === null || value === undefined || value === '' ? '—' : value;
+}
+
+function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(`${value.slice(0, 10)}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-US', {
+        year: 'numeric', month: 'long', day: 'numeric'
+    });
+}
+
+function calculateAge(value) {
+    if (!value) return '—';
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    const today = new Date();
+    return today.getFullYear() - year - (
+        today.getMonth() + 1 < month ||
+        (today.getMonth() + 1 === month && today.getDate() < day) ? 1 : 0
+    );
+}
+
+function fullName() {
+    return [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(' ');
+}
+
 function renderAvatar() {
-    if (profileData.avatarUrl) {
-        avatarDisplay.replaceChildren();
-        const avatarImage = document.createElement('img');
-        avatarImage.src = profileData.avatarUrl;
-        avatarImage.alt = profileData.fullName;
-        avatarDisplay.appendChild(avatarImage);
-        uploadPreview.src = profileData.avatarUrl;
+    const source = previewDataUrl || profile?.avatar_url;
+    if (source) {
+        let image = avatarDisplay.querySelector('img');
+        if (!image) {
+            image = document.createElement('img');
+            avatarDisplay.replaceChildren(image);
+        }
+        image.src = source;
+        image.alt = fullName();
+        uploadPreview.src = source;
         uploadPreview.hidden = false;
         uploadPlaceholder.hidden = true;
     } else {
@@ -92,175 +85,213 @@ function renderAvatar() {
     }
 }
 
-function mapApiProfile(data) {
-    const fullName = data.full_name || `${data.first_name || ''} ${data.last_name || ''}`.trim();
-    const nameParts = fullName.split(' ').filter(Boolean);
-    return {
-        ...profileData,
-        fullName,
-        shortName: nameParts.slice(0, 1).concat(nameParts.slice(-1)).join(' '),
-        role: data.role_name || profileData.role,
-        employeeId: data.user_id ? `BMS-${String(data.user_id).padStart(3, '0')}` : profileData.employeeId,
-        username: data.username || profileData.username,
-        accountCreated: data.created_at ? new Date(data.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : profileData.accountCreated,
-        lastLogin: data.last_login ? new Date(data.last_login).toLocaleString('en-US') : profileData.lastLogin,
-        avatarUrl: data.avatar_data_url || '',
-        age: data.date_of_birth ? calculateAge(data.date_of_birth) : profileData.age,
-        sex: data.sex || profileData.sex,
-        dob: data.date_of_birth || profileData.dob,
-        dobDisplay: data.date_of_birth ? formatDobDisplay(data.date_of_birth) : profileData.dobDisplay,
-        address: data.address || profileData.address,
-        contactNumber: data.contact_no || profileData.contactNumber,
-        email: data.email || profileData.email
-    };
+function renderProfile() {
+    if (!profile) return;
+    const name = fullName();
+    displayValue('displayFullShortName', [profile.first_name, profile.last_name].filter(Boolean).join(' '));
+    displayValue('displayRole', profile.role_name);
+    displayValue('displayId', `BMS-${String(profile.user_id).padStart(3, '0')}`);
+    displayValue('acctUsername', profile.username);
+    displayValue('acctCreated', formatDate(profile.created_at));
+    displayValue('infoFullName', name);
+    displayValue('infoAge', calculateAge(profile.birth_date));
+    displayValue('infoSex', profile.sex);
+    displayValue('infoUsername', profile.username);
+    displayValue('infoDob', formatDate(profile.birth_date));
+    displayValue('infoAddress', profile.address);
+    displayValue('infoContact', profile.contact_no);
+    displayValue('infoEmail', profile.email);
+    renderAvatar();
 }
 
-function calculateAge(isoDate) {
-    const birthDate = new Date(`${isoDate}T00:00:00`);
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const birthdayHasPassed = today.getMonth() > birthDate.getMonth()
-        || (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
-    return birthdayHasPassed ? age : age - 1;
+function fillForm() {
+    fields.fullName.value = fullName();
+    fields.username.value = profile.username || '';
+    fields.dob.value = profile.birth_date || '';
+    fields.sex.value = profile.sex || '';
+    fields.address.value = profile.address || '';
+    fields.email.value = profile.email || '';
+    fields.contact.value = profile.contact_no || '';
 }
 
 async function loadProfile() {
-    try {
-        const response = await fetch(PROFILE_API_URL, { headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error('Unable to load profile.');
-        profileData = mapApiProfile(await response.json());
-    } catch (error) {
-        showToast(error.message);
-    }
+    const response = await fetch(PROFILE_API_URL, {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store'
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Unable to load profile.');
+    profile = result;
     renderProfile();
-}
-
-// Opens the OS file picker; reused by both the "+" badge and the modal's upload box
-function pickAvatarFile() {
-    avatarInput.click();
-}
-
-function handleAvatarFile(file) {
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-        showToast('Please choose an image file.');
-        return;
-    }
-    const maxBytes = 5 * 1024 * 1024; // 5MB
-    if (file.size > maxBytes) {
-        showToast('Image is too large — please choose one under 5MB.');
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-        profileData.avatarUrl = reader.result;
-        renderAvatar();
-        showToast('Profile photo updated.');
-    };
-    reader.onerror = () => showToast('Could not read that image — please try again.');
-    reader.readAsDataURL(file);
-}
-
-function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2200);
+    fillForm();
 }
 
 function openModal() {
+    if (!profile) return;
+    if (!overlay.classList.contains('open')) fillForm();
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
 }
+
 function closeModal() {
     overlay.classList.remove('open');
     document.body.style.overflow = '';
+    selectedPhoto = null;
+    previewDataUrl = null;
+    renderAvatar();
 }
 
-openBtn.addEventListener('click', openModal);
-closeBtn.addEventListener('click', closeModal);
-cancelBtn.addEventListener('click', closeModal);
-
-overlay.addEventListener('click', (e) => {
-     if (e.target === overlay) closeModal(); 
-    });
-document.addEventListener('keydown', (e) => { 
-    if (e.key === 'Escape' && overlay.classList.contains('open'))
-        closeModal(); 
-    });
-
-function formatDobDisplay(isoDate) {
-    if (!isoDate) return '';
-    const [year, month, day] = isoDate.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+function handlePhoto(file) {
+    if (!file || !profile) return;
+    if (!IMAGE_TYPES.has(file.type)) {
+        showToast('Choose a JPG, PNG, GIF, or WebP image.');
+        return;
+    }
+    if (file.size <= 0 || file.size >= MAX_PHOTO_BYTES) {
+        showToast('Choose an image under 5 MB.');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+            showToast('Unable to read this image.');
+            return;
+        }
+        const image = new Image();
+        image.onload = () => {
+            selectedPhoto = file;
+            previewDataUrl = reader.result;
+            renderAvatar();
+            openModal();
+        };
+        image.onerror = () => showToast('Choose a valid image file.');
+        image.src = reader.result;
+    };
+    reader.onerror = () => showToast('Unable to read this image.');
+    reader.readAsDataURL(file);
 }
 
-saveBtn.addEventListener('click', async () => {
-    const fullName = formFields.fullName.value.trim();
-    const dob = formFields.dob.value;
-    const address = formFields.address.value.trim();
-    const email = formFields.email.value.trim();
-    const contact = formFields.contact.value.trim();
-
-    if (!fullName || !address || !email || !contact) {
-        showToast('Please fill in all required fields.');
+async function saveProfile() {
+    if (!profile || saveBtn.disabled) return;
+    const name = fields.fullName.value.trim();
+    const address = fields.address.value.trim();
+    const email = fields.email.value.trim();
+    const contact = fields.contact.value.trim();
+    if (name.split(/\s+/).length < 2 || !address || !email || !contact) {
+        showToast('Enter a full name, address, email, and contact number.');
+        return;
+    }
+    if (!fields.email.checkValidity()) {
+        showToast('Enter a valid email address.');
         return;
     }
 
-    profileData.fullName = fullName;
-    profileData.address = address;
-    profileData.email = email;
-    profileData.contactNumber = contact;
-    if (dob) {
-        profileData.dob = dob;
-        profileData.dobDisplay = formatDobDisplay(dob);
-    }
-    profileData.shortName = fullName.split(' ').slice(0, 1).concat(fullName.split(' ').slice(-1)).join(' ');
+    const body = new FormData();
+    body.set('fullName', name);
+    body.set('dob', fields.dob.value);
+    body.set('sex', fields.sex.value);
+    body.set('address', address);
+    body.set('email', email);
+    body.set('contactNumber', contact);
+    if (selectedPhoto) body.set('avatar', selectedPhoto);
 
+    saveBtn.disabled = true;
     try {
         const response = await fetch(UPDATE_PROFILE_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-                fullName,
-                dob,
-                address,
-                email,
-                contactNumber: contact,
-                avatarUrl: profileData.avatarUrl
-            })
+            method: 'POST', body, headers: { Accept: 'application/json' }, credentials: 'same-origin'
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Unable to update profile.');
-        renderProfile();
+        await loadProfile();
         closeModal();
-        showToast(result.message);
+        showToast(result.message || 'Profile updated.');
     } catch (error) {
-        showToast(error.message);
+        showToast(error.message || 'Unable to update profile.');
+    } finally {
+        saveBtn.disabled = false;
+    }
+}
+
+document.getElementById('openEdit').addEventListener('click', openModal);
+document.getElementById('closeEdit').addEventListener('click', closeModal);
+document.getElementById('cancelEdit').addEventListener('click', closeModal);
+document.getElementById('avatarBadge').addEventListener('click', () => avatarInput.click());
+uploadBox.addEventListener('click', () => avatarInput.click());
+uploadBox.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        avatarInput.click();
     }
 });
-
-avatarBadge.addEventListener('click', pickAvatarFile);
-uploadBox.addEventListener('click', pickAvatarFile);
 avatarInput.addEventListener('change', () => {
-    handleAvatarFile(avatarInput.files[0]);
-    avatarInput.value = ''; // allow re-selecting the same file later
+    handlePhoto(avatarInput.files[0]);
+    avatarInput.value = '';
 });
-
-
-uploadBox.addEventListener('dragover', (e) => {
-    e.preventDefault();
+uploadBox.addEventListener('dragover', event => {
+    event.preventDefault();
     uploadBox.classList.add('drag-over');
 });
 uploadBox.addEventListener('dragleave', () => uploadBox.classList.remove('drag-over'));
-uploadBox.addEventListener('drop', (e) => {
-    e.preventDefault();
+uploadBox.addEventListener('drop', event => {
+    event.preventDefault();
     uploadBox.classList.remove('drag-over');
-    handleAvatarFile(e.dataTransfer.files[0]);
+    handlePhoto(event.dataTransfer.files[0]);
+});
+overlay.addEventListener('click', event => {
+    if (event.target === overlay) closeModal();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+    if (event.key === 'Escape' && passwordOverlay.classList.contains('open')) closePasswordModal();
+});
+saveBtn.addEventListener('click', saveProfile);
+form.addEventListener('submit', event => {
+    event.preventDefault();
+    saveProfile();
 });
 
-logoutBtn.addEventListener('click', () => showToast('Logged out.'));
+function closePasswordModal() {
+    passwordOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+    passwordForm.reset();
+}
 
-loadProfile();
+document.getElementById('changePasswordBtn').addEventListener('click', () => {
+    passwordOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('currentPassword').focus();
+});
+document.getElementById('closePassword').addEventListener('click', closePasswordModal);
+document.getElementById('cancelPassword').addEventListener('click', closePasswordModal);
+passwordOverlay.addEventListener('click', event => {
+    if (event.target === passwordOverlay) closePasswordModal();
+});
+passwordForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (savePasswordBtn.disabled) return;
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmation = document.getElementById('confirmPassword').value;
+    if (newPassword !== confirmation) {
+        showToast('New passwords do not match.');
+        return;
+    }
+    savePasswordBtn.disabled = true;
+    try {
+        const response = await fetch('/iBHIMS/Api/change-password.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ currentPassword, newPassword })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Unable to change password.');
+        closePasswordModal();
+        showToast(result.message || 'Password changed.');
+    } catch (error) {
+        showToast(error.message || 'Unable to change password.');
+    } finally {
+        savePasswordBtn.disabled = false;
+    }
+});
+
+loadProfile().catch(error => showToast(error.message || 'Unable to load profile.'));

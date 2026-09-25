@@ -1,7 +1,9 @@
 <?php
-// session_start();
-// require_once __DIR__ . '/../process/access-control.php';
-// requireManagement();
+session_start();
+if (empty($_SESSION['user_id'])) {
+    header('Location: ../auth/login.php');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -9,7 +11,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>Profile</title>
 
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
@@ -38,7 +40,7 @@
                 </div>
                 <button class="avatar-badge" id="avatarBadge" title="Change photo">+</button>
             </div>
-            <input type="file" id="avatarInput" accept="image/*" hidden>
+            <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
             <h2 id="displayFullShortName"></h2>
             <div class="role-pill" id="displayRole"></div>
             <div class="id-tag" id="displayId"></div>
@@ -53,7 +55,7 @@
                     <div class="label">Password</div>
                     <div class="pw-wrap">
                         <span class="value">••••••••</span>
-                        <button class="change-pw-btn">Change</button>
+                        <button class="change-pw-btn" id="changePasswordBtn" type="button">Change</button>
                     </div>
                 </div>
             </div>
@@ -62,13 +64,11 @@
                     <div class="label">Account Created</div>
                     <div class="value" id="acctCreated"></div>
                 </div>
-                <div>
-                    <div class="label">Last Login</div>
-                    <div class="value" id="acctLastLogin"></div>
-                </div>
             </div>
 
-            <button class="logout-btn" id="logoutBtn">Logout</button>
+            <form class="logout-form" action="../process/logout.php" method="post">
+                <button class="logout-btn" type="submit">Logout</button>
+            </form>
         </section>
 
         <!--  Personal info and quick actions -->
@@ -123,36 +123,36 @@
             <div class="card quick-actions">
                 <h3>Quick Actions</h3>
                 <div class="actions-grid">
-                    <div class="action-tile">
+                    <a class="action-tile" href="patients.php">
                         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M6 3h9l5 5v13H6z" />
                                 <path d="M14 3v5h5" />
                                 <path d="M9 13h6M9 17h6" />
                             </svg></div>
                         <div class="label">View<br>Patients</div>
-                    </div>
-                    <div class="action-tile">
+                    </a>
+                    <a class="action-tile" href="inventory.php">
                         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="3" y="7" width="18" height="13" rx="2" />
                                 <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                             </svg></div>
                         <div class="label">View<br>Inventory</div>
-                    </div>
-                    <div class="action-tile">
+                    </a>
+                    <a class="action-tile" href="reports.php">
                         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="12" cy="8" r="4" />
                                 <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
                             </svg></div>
                         <div class="label">View<br>Reports</div>
-                    </div>
-                    <div class="action-tile">
+                    </a>
+                    <a class="action-tile" href="requests.php">
                         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M6 3h9l5 5v13H6z" />
                                 <path d="M14 3v5h5" />
                                 <path d="M9 12l2 2 4-4" />
                             </svg></div>
                         <div class="label">View Document<br>Requests</div>
-                    </div>
+                    </a>
                 </div>
             </div>
         </section>
@@ -165,14 +165,14 @@
             <h2>Edit Information</h2>
             <p class="sub">Fill in the details below to edit your information</p>
             <div class="modal-body">
-                <div class="upload-box" id="uploadBox">
+                <div class="upload-box" id="uploadBox" role="button" tabindex="0" aria-label="Choose profile photo">
                     <img class="upload-preview" id="uploadPreview" alt="Profile preview" hidden>
                     <div class="upload-placeholder" id="uploadPlaceholder">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
                             <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
                         </svg>
-                        Profile Picture *
+                        Profile Picture
                         <small>Drag or click to upload photo</small>
                     </div>
                 </div>
@@ -188,6 +188,15 @@
                     <div class="form-field">
                         <label for="dob">Date of Birth</label>
                         <input type="date" id="dob">
+                    </div>
+                    <div class="form-field">
+                        <label for="sex">Sex</label>
+                        <select id="sex">
+                            <option value="">Select sex</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
                     </div>
                     <div class="form-field full">
                         <label for="address">Address *</label>
@@ -207,6 +216,31 @@
                 <button class="btn btn-outline" id="cancelEdit">Cancel</button>
                 <button class="btn btn-solid" id="saveEdit">Save Edit</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="passwordOverlay">
+        <div class="modal password-modal" role="dialog" aria-modal="true" aria-labelledby="passwordTitle">
+            <button class="modal-close" id="closePassword" type="button" aria-label="Close">&times;</button>
+            <h2 id="passwordTitle">Change Password</h2>
+            <form id="passwordForm" class="password-form">
+                <div class="form-field">
+                    <label for="currentPassword">Current Password</label>
+                    <input id="currentPassword" type="password" autocomplete="current-password" required>
+                </div>
+                <div class="form-field">
+                    <label for="newPassword">New Password</label>
+                    <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="form-field">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-outline" id="cancelPassword" type="button">Cancel</button>
+                    <button class="btn btn-solid" id="savePassword" type="submit">Change Password</button>
+                </div>
+            </form>
         </div>
     </div>
 
