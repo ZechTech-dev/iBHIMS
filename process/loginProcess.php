@@ -40,7 +40,8 @@ if ($result->num_rows === 0) {
 
 $user = $result->fetch_assoc();
 
-if (md5($password) != $user["password_hash"]) {
+if (!password_verify($password, $user['password_hash']) &&
+    !(strlen($user['password_hash']) === 32 && hash_equals($user['password_hash'], md5($password)))) {
     $_SESSION["error"] = "Invalid username or password.";
     header("Location: ../auth/login.php");
     exit();

@@ -9,9 +9,11 @@ CREATE TABLE roles (
     role_name VARCHAR(50) NOT NULL UNIQUE
 );
 
+-- new users table drop and run again
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     role_id INT NOT NULL,
+    purok_id INT NULL,
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     first_name VARCHAR(100) NOT NULL,
@@ -28,6 +30,7 @@ CREATE TABLE users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (role_id) REFERENCES roles (role_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
+
 
 CREATE TABLE security_questions (
     security_question_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -72,7 +75,6 @@ CREATE TABLE medicines (
         'Out of Stock',
         'Expired',
         'Inactive'
-        'Expired'
     ) NOT NULL DEFAULT 'In Stock',
     dosage VARCHAR(100),
     unit VARCHAR(50) NOT NULL DEFAULT 'tablet',
@@ -228,18 +230,100 @@ INSERT INTO roles (role_name) VALUES
 ('BHW'),
 ('Barangay Captain');
 
-INSERT INTO users
-(role_id, username, password_hash, first_name, last_name,
- email, contact_no, status)
-VALUES
-(1, 'superadmin', '$2y$12$sJtQWXLY3VeZdkY7d1AzkeE047LE1YWCYFHchqE5DSD9bovcMOCcy', 'Ana', 'Reyes',
- 'ana@example.test', '09170000001', 'Active'),
-(2, 'admin1', '$2y$12$wwEgKo8ANJx7VLxx70NuXu8JBrAAgp2SEGoDqzq8pWwss864E.Z22', 'Marco', 'Santos',
- 'marco@example.test', '09170000002', 'Active'),
-(3, 'nurse1', '$2y$12$HxYii4nNbROxUow05KPEHOe.oLb2/5SZ6j/An5A/Uaapan7mEOAQm', 'Liza', 'Cruz',
- 'liza@example.test', '09170000003', 'Active'),
-(4, 'bhw1', '$2y$12$Y979VYIx2WZuhI7s5iaAaOEgXGzIA0kEwqPYFsp8EA5m8X4XWPzRO', 'Ramon', 'Garcia',
- 'ramon@example.test', '09170000004', 'Active');
+-- INSERT INTO users
+-- (role_id, username, password_hash, first_name, last_name,
+--  email, contact_no, status)
+-- VALUES
+-- (1, 'superadmin', '$2y$12$sJtQWXLY3VeZdkY7d1AzkeE047LE1YWCYFHchqE5DSD9bovcMOCcy', 'Ana', 'Reyes',
+--  'ana@example.test', '09170000001', 'Active'),
+-- (2, 'admin1', '$2y$12$wwEgKo8ANJx7VLxx70NuXu8JBrAAgp2SEGoDqzq8pWwss864E.Z22', 'Marco', 'Santos',
+--  'marco@example.test', '09170000002', 'Active'),
+-- (3, 'nurse1', '$2y$12$HxYii4nNbROxUow05KPEHOe.oLb2/5SZ6j/An5A/Uaapan7mEOAQm', 'Liza', 'Cruz',
+--  'liza@example.test', '09170000003', 'Active'),
+-- (4, 'bhw1', '$2y$12$Y979VYIx2WZuhI7s5iaAaOEgXGzIA0kEwqPYFsp8EA5m8X4XWPzRO', 'Ramon', 'Garcia',
+--  'ramon@example.test', '09170000004', 'Active');
+
+INSERT INTO
+    users (
+        role_id,
+        purok_id,
+        username,
+        password_hash,
+        first_name,
+        middle_name,
+        last_name,
+        birth_date,
+        sex,
+        email,
+        contact_no,
+        address,
+        profile_picture,
+        status
+    )
+VALUES (
+        1,
+        1,
+        'superadmin',
+        '$2y$10$BIQmb1FGvlGd86P7lAuN4.LHGTiHtes.r7EmW/8wRT9JIr4inmo2C',
+        'Ana',
+        'M.',
+        'Reyes',
+        '1988-05-14',
+        'Female',
+        'ana@example.test',
+        '09170000001',
+        'Purok 1, Barangay Magtanggol',
+        NULL,
+        'Active'
+    ),
+    (
+        2,
+        2,
+        'admin1',
+        '$2y$10$BIQmb1FGvlGd86P7lAuN4.LHGTiHtes.r7EmW/8wRT9JIr4inmo2C',
+        'Marco',
+        'D.',
+        'Santos',
+        '1990-09-21',
+        'Male',
+        'marco@example.test',
+        '09170000002',
+        'Purok 2, Barangay Magtanggol',
+        NULL,
+        'Active'
+    ),
+    (
+        3,
+        3,
+        'nurse1',
+        '$2y$10$BIQmb1FGvlGd86P7lAuN4.LHGTiHtes.r7EmW/8wRT9JIr4inmo2C',
+        'Liza',
+        'R.',
+        'Cruz',
+        '1995-02-08',
+        'Female',
+        'liza@example.test',
+        '09170000003',
+        'Purok 3, Barangay Magtanggol',
+        NULL,
+        'Active'
+    ),
+    (
+        4,
+        4,
+        'bhw1',
+        '$2y$10$BIQmb1FGvlGd86P7lAuN4.LHGTiHtes.r7EmW/8wRT9JIr4inmo2C',
+        'Ramon',
+        'L.',
+        'Garcia',
+        '1984-11-30',
+        'Male',
+        'ramon@example.test',
+        '09170000004',
+        'Purok 4, Barangay Magtanggol',
+        NULL,
+        'Active'
+    );
 
 INSERT INTO security_questions
 (user_id, question_type, question, answer_hash)
@@ -604,3 +688,4 @@ VALUES
     'Generated reports',
     NOW()
 );
+
