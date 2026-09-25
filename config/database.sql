@@ -15,11 +15,18 @@ CREATE TABLE users (
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     first_name VARCHAR(100) NOT NULL,
+    middle_name VARCHAR(100) NULL,
     last_name VARCHAR(100) NOT NULL,
+    birth_date DATE NULL,
+    sex ENUM('Male', 'Female', 'Other') NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    contact_no VARCHAR(30),
+    contact_no VARCHAR(30) NULL,
+    address TEXT NULL,
+    profile_picture VARCHAR(255) NULL,
     status ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
-    FOREIGN KEY (role_id) REFERENCES roles(role_id)
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (role_id) REFERENCES roles (role_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 CREATE TABLE security_questions (
