@@ -1,0 +1,455 @@
+.dashboard-page {
+    width: min(100%, 1280px);
+    margin: 0 auto;
+    padding: 24px 28px 0;
+    background: #e9f4ee;
+}
+
+body {
+    background: #e9f4ee;
+    color: #202832;
+}
+
+.dashboard-breadcrumb {
+    margin: 0 0 10px;
+    color: #a0aaa5;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .72fr) minmax(0, 1.25fr);
+    grid-template-areas:
+        "welcome stats date"
+        "welcome stats consultations"
+        "inventory inventory service"
+        "inventory inventory employees";
+    gap: 16px;
+}
+
+.dashboard-card {
+    min-width: 0;
+    border: 1px solid #e0e9e3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 3px rgba(31, 61, 42, .12);
+}
+
+.welcome-card {
+    position: relative;
+    grid-area: welcome;
+    min-height: 142px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 22px;
+}
+
+.profile-circle {
+    flex: 0 0 104px;
+    width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #2e8b57;
+    border-radius: 50%;
+    background: #e7e7e7;
+    color: #6b756f;
+}
+
+.profile-circle svg {
+    width: 52px;
+    height: 52px;
+}
+
+.welcome-copy {
+    min-width: 0;
+}
+
+.welcome-small {
+    display: block;
+    margin-bottom: 2px;
+    color: #7c8881;
+    font-size: 11px;
+}
+
+.welcome-copy h1 {
+    margin: 0;
+    color: #26754b;
+    font-size: 19px;
+    line-height: 1.25;
+}
+
+.welcome-copy p {
+    margin: 6px 0 0;
+    color: #68736d;
+    font-size: 12px;
+}
+
+.see-more,
+.card-heading a {
+    color: #26754b;
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.see-more {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+}
+
+.stats-stack {
+    grid-area: stats;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+}
+
+.card-label {
+    display: block;
+    color: #4e5953;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.stat-card strong {
+    display: block;
+    margin-top: 3px;
+    color: #294a73;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.stat-icon {
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: #edf6ef;
+    color: #2e8b57;
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.date-card {
+    grid-area: date;
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+}
+
+.date-main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.date-main svg {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+}
+
+.date-main strong,
+.live-time {
+    color: #294a73;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.consultations-card {
+    grid-area: consultations;
+    min-height: 98px;
+    padding: 12px 14px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.card-heading h2 {
+    margin: 0;
+    color: #202832;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.consultation-list {
+    display: grid;
+    gap: 5px;
+}
+
+.consultation-row {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.calendar-mini {
+    color: #2e8b57;
+    font-size: 12px;
+}
+
+.consultation-info {
+    min-width: 0;
+}
+
+.consultation-info strong,
+.consultation-info span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.consultation-info strong {
+    color: #505b55;
+    font-size: 8px;
+}
+
+.consultation-info span {
+    color: #8a938e;
+    font-size: 7px;
+}
+
+.today-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #b9f1c1;
+    color: #23743c;
+    font-size: 7px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.empty-state {
+    color: #8a938e;
+    text-align: center;
+    font-size: 11px;
+}
+
+.empty-state.compact {
+    padding: 16px 8px;
+}
+
+.inventory-card {
+    grid-area: inventory;
+    min-height: 347px;
+    padding: 14px 18px 16px;
+}
+
+.inventory-heading {
+    margin: 0 0 9px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid #d9dfdb;
+    border-radius: 6px;
+    table-layout: fixed;
+}
+
+.dashboard-table th {
+    padding: 9px 12px;
+    background: #2e8b57;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.dashboard-table td {
+    padding: 7px 12px;
+    border-top: 1px solid #e4e8e5;
+    color: #424b46;
+    font-size: 8px;
+    line-height: 1.2;
+}
+
+.dashboard-table th + th,
+.dashboard-table td + td {
+    border-left: 1px solid #dfe5e1;
+}
+
+.dashboard-table th:nth-child(1) { width: 65%; }
+.dashboard-table th:nth-child(2) { width: 35%; }
+
+.employee-table th:nth-child(1) { width: 33%; }
+.employee-table th:nth-child(2) { width: 34%; }
+.employee-table th:nth-child(3) { width: 33%; }
+
+.status-pill {
+    display: inline-block;
+    min-width: 56px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 7px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.status-pill.in-stock,
+.status-pill.active {
+    background: #c9f3ce;
+    color: #28783f;
+}
+
+.status-pill.low-stock {
+    background: #fff1bb;
+    color: #a2760f;
+}
+
+.status-pill.out-of-stock,
+.status-pill.expired,
+.status-pill.inactive {
+    background: #f8d7d7;
+    color: #ad3b3b;
+}
+
+.status-pill.out-of-stock,
+.status-pill.inactive {
+    background: #f5e3c5;
+    color: #9b6a20;
+}
+
+.table-empty {
+    padding: 18px !important;
+    color: #8a938e !important;
+    text-align: center;
+}
+
+.service-card {
+    grid-area: service;
+    min-height: 139px;
+    padding: 14px 16px;
+}
+
+.service-empty {
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 10px;
+}
+
+.empty-ring {
+    width: 82px;
+    height: 82px;
+    flex: 0 0 auto;
+    border: 15px solid #dfe9e3;
+    border-right-color: #2e8b57;
+    border-radius: 50%;
+}
+
+.service-empty p {
+    margin: 0;
+    color: #4d5952;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.service-empty span {
+    max-width: 150px;
+    color: #8a938e;
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.employees-card {
+    grid-area: employees;
+    min-height: 193px;
+    padding: 14px 10px 12px;
+}
+
+.employees-card .card-heading {
+    padding: 0 2px;
+}
+
+@media (max-width: 1000px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "welcome stats"
+            "date consultations"
+            "inventory inventory"
+            "service employees";
+    }
+}
+
+@media (max-width: 680px) {
+    .dashboard-page {
+        padding: 18px 14px 0;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "welcome"
+            "stats"
+            "date"
+            "consultations"
+            "inventory"
+            "service"
+            "employees";
+    }
+
+    .welcome-card {
+        min-height: 128px;
+        padding: 18px 16px;
+    }
+
+    .profile-circle {
+        flex-basis: 82px;
+        width: 82px;
+        height: 82px;
+    }
+
+    .profile-circle svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .stats-stack {
+        grid-template-rows: auto auto;
+    }
+
+    .inventory-card,
+    .employees-card {
+        min-height: auto;
+    }
+
+    .dashboard-table {
+        min-width: 420px;
+    }
+
+    .employee-table {
+        min-width: 520px;
+    }
+}

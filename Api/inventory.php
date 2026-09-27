@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . "/../process/access-control.php";
+requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
 
 include '../config/db.php';
 
@@ -505,9 +509,7 @@ if (isset($_GET['medicine_id'])) {
             m.unit,
             m.stock_units,
             m.reorder_level,
-            m.expiration_date,
-            m.batch_number,
-            m.supplier
+            m.expiration_date
         FROM medicines m
         LEFT JOIN medicine_categories mc
             ON mc.category_id = m.category_id

@@ -1,4 +1,9 @@
 <?php
+// Manage reports-table.
+require_once __DIR__ . "/../process/access-control.php";
+requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
 
 include '../config/db.php';
 

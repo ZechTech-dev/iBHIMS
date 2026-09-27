@@ -158,6 +158,15 @@ class PasswordReset
 
         $stmt->bind_param("si", $password_hash, $user_id);
 
-        return $stmt->execute();
+        if (!$stmt->execute()) {
+            $stmt->close();
+            return false;
+        }
+
+        // A successful password reset must update exactly one existing user.
+        $updated = $stmt->affected_rows === 1;
+        $stmt->close();
+
+        return $updated;
     }
 }

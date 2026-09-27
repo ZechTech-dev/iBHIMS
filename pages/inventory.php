@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . "/../process/access-control.php";
+requireRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
 
 session_start();
 
@@ -485,27 +489,27 @@ include '../config/db.php';
                     </option>
 
                     <option value="1">
-                        Analgesics
+                        Pain Relief & Fever
                     </option>
 
                     <option value="2">
-                        Antibiotic
+                        Antibiotics
                     </option>
 
                     <option value="3">
-                        Antihypertensives
+                        High Blood Pressure
                     </option>
 
                     <option value="4">
-                        Antidiabetics
+                        Diabetes
                     </option>
 
                     <option value="5">
-                        Antihistamines
+                        Allergy
                     </option>
 
                     <option value="6">
-                        Gastrointestinal
+                        Stomach & Digestion
                     </option>
 
                     <option value="7">
@@ -513,7 +517,7 @@ include '../config/db.php';
                     </option>
 
                     <option value="8">
-                        Respiratory
+                        Cough, Cold & Breathing
                     </option>
 
                     <option value="9">
@@ -979,27 +983,27 @@ include '../config/db.php';
                         </option>
 
                         <option value="1">
-                            Analgesics
+                            Pain Relief & Fever
                         </option>
 
                         <option value="2">
-                            Antibiotic
+                            Antibiotics
                         </option>
 
                         <option value="3">
-                            Antihypertensives
+                            High Blood Pressure
                         </option>
 
                         <option value="4">
-                            Antidiabetics
+                            Diabetes
                         </option>
 
                         <option value="5">
-                            Antihistamines
+                            Allergy
                         </option>
 
                         <option value="6">
-                            Gastrointestinal
+                            Stomach & Digestion
                         </option>
 
                         <option value="7">
@@ -1007,7 +1011,7 @@ include '../config/db.php';
                         </option>
 
                         <option value="8">
-                            Respiratory
+                            Cough, Cold & Breathing
                         </option>
 
                         <option value="9">
@@ -1151,25 +1155,7 @@ include '../config/db.php';
                         >
 
                     </label>
-
-                    
-
-                    <label class="field">
-
-                        <span class="field-label">
-                            Supplier:
-                        </span>
-
-                        <input
-                            type="text"
-                            name="supplier"
-                            id="edit-supplier"
-                            required
-                        >
-
-                    </label>
-
-                </div>
+</div>
 
                 
 
@@ -1304,27 +1290,27 @@ include '../config/db.php';
                         </option>
 
                         <option value="1">
-                            Analgesics
+                            Pain Relief & Fever
                         </option>
 
                         <option value="2">
-                            Antibiotic
+                            Antibiotics
                         </option>
 
                         <option value="3">
-                            Antihypertensives
+                            High Blood Pressure
                         </option>
 
                         <option value="4">
-                            Antidiabetics
+                            Diabetes
                         </option>
 
                         <option value="5">
-                            Antihistamines
+                            Allergy
                         </option>
 
                         <option value="6">
-                            Gastrointestinal
+                            Stomach & Digestion
                         </option>
 
                         <option value="7">
@@ -1332,7 +1318,7 @@ include '../config/db.php';
                         </option>
 
                         <option value="8">
-                            Respiratory
+                            Cough, Cold & Breathing
                         </option>
 
                         <option value="9">
@@ -1473,24 +1459,7 @@ include '../config/db.php';
                         >
 
                     </label>
-
-                    
-
-                    <label class="field">
-
-                        <span class="field-label">
-                            Supplier:
-                        </span>
-
-                        <input
-                            type="text"
-                            name="supplier"
-                            required
-                        >
-
-                    </label>
-
-                </div>
+</div>
 
                 
 
@@ -1553,10 +1522,6 @@ include '../config/db.php';
     </div>
 
 </div>
-
-<?php
-
-require_once("../components/footer.php");
 
     <?php
     // Load footer.

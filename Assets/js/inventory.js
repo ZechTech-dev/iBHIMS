@@ -1127,6 +1127,23 @@ function renderMedicineTable(records) {
 
         }
 
+        const stockButton =
+            row.querySelector(
+                '.stock-btn'
+            );
+
+        if (stockButton) {
+
+            stockButton.addEventListener(
+                'click',
+                function () {
+                    const medicineId = this.dataset.id;
+                    editMedicine(medicineId);
+                }
+            );
+
+        }
+
         const deleteButton =
             row.querySelector(
                 '.delete-btn'
@@ -1277,87 +1294,6 @@ async function editMedicine(medicineId) {
                 'edit-expiration-date'
             );
 
-        const supplierField =
-            document.getElementById(
-                'edit-supplier'
-            );
-
-        if (medicineIdField) {
-
-            medicineIdField.value =
-                medicine.medicine_id ?? '';
-
-        }
-
-        if (medicineNameField) {
-
-            medicineNameField.value =
-                medicine.medicine_name ?? '';
-
-        }
-
-        if (genericNameField) {
-
-            genericNameField.value =
-                medicine.generic_name ?? '';
-
-        }
-
-        if (categoryField) {
-
-            categoryField.value =
-                medicine.category_id ?? '';
-
-        }
-
-        if (statusField) {
-
-            statusField.value =
-                medicine.status ?? '';
-
-        }
-
-        if (dosageField) {
-
-            dosageField.value =
-                medicine.dosage ?? '';
-
-        }
-
-        if (unitField) {
-
-            unitField.value =
-                medicine.unit ?? '';
-
-        }
-
-        if (quantityField) {
-
-            quantityField.value =
-                medicine.stock_units ?? 0;
-
-        }
-
-        if (reorderLevelField) {
-
-            reorderLevelField.value =
-                medicine.reorder_level ?? 0;
-
-        }
-
-        if (expirationDateField) {
-
-            expirationDateField.value =
-                medicine.expiration_date ?? '';
-
-        }
-
-        if (supplierField) {
-
-            supplierField.value =
-                medicine.supplier ?? '';
-
-        }
 
         showEditMedicineError('');
 
@@ -1991,6 +1927,31 @@ function setupEditMedicineModal() {
 
     }
 
+    if (userRole === 'BHW') {
+        const fieldsToHide = [
+            'edit-medicine-name',
+            'edit-generic-name',
+            'edit-category',
+            'edit-status',
+            'edit-dosage',
+            'edit-unit',
+            'edit-reorder-level',
+            'edit-expiration-date'
+        ];
+
+        fieldsToHide.forEach(function (id) {
+            const field = document.getElementById(id);
+            if (field && field.closest('.field')) {
+                field.closest('.field').style.display = 'none';
+            }
+        });
+
+        const title = overlay.querySelector('.modal-header h3');
+        if (title) title.textContent = 'Update Stock Level';
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.textContent = 'Update Stock';
+    }
 
     // close modal
     function closeModal() {
@@ -2146,168 +2107,45 @@ function setupEditMedicineModal() {
 // validate edit medicine form
 function validateEditMedicineForm() {
 
-    const medicineName =
-        document.getElementById(
-            'edit-medicine-name'
-        ).value.trim();
+    const quantityField =
+        document.getElementById('edit-quantity');
 
-    const genericName =
-        document.getElementById(
-            'edit-generic-name'
-        ).value.trim();
+    const quantity = quantityField
+        ? quantityField.value
+        : '';
 
-    const category =
-        document.getElementById(
-            'edit-category'
-        ).value;
+    if (userRole === 'BHW') {
 
-    const status =
-        document.getElementById(
-            'edit-status'
-        ).value;
+        if (quantity === '' || !Number.isInteger(Number(quantity)) || Number(quantity) < 0) {
+            showEditMedicineError('Stock count must be a whole number of 0 or greater.');
+            return false;
+        }
 
-    const dosage =
-        document.getElementById(
-            'edit-dosage'
-        ).value.trim();
-
-    const unit =
-        document.getElementById(
-            'edit-unit'
-        ).value.trim();
-
-    const quantity =
-        document.getElementById(
-            'edit-quantity'
-        ).value;
-
-    const reorderLevel =
-        document.getElementById(
-            'edit-reorder-level'
-        ).value;
-
-    const expirationDate =
-        document.getElementById(
-            'edit-expiration-date'
-        ).value;
-
-    const supplier =
-        document.getElementById(
-            'edit-supplier'
-        ).value.trim();
-
-    if (!medicineName) {
-
-        showEditMedicineError(
-            'Medicine name is required.'
-        );
-
-        return false;
-
+        showEditMedicineError('');
+        return true;
     }
 
-    if (!genericName) {
+    const medicineName = document.getElementById('edit-medicine-name').value.trim();
+    const genericName = document.getElementById('edit-generic-name').value.trim();
+    const category = document.getElementById('edit-category').value;
+    const status = document.getElementById('edit-status').value;
+    const dosage = document.getElementById('edit-dosage').value.trim();
+    const unit = document.getElementById('edit-unit').value.trim();
+    const reorderLevel = document.getElementById('edit-reorder-level').value;
+    const expirationDate = document.getElementById('edit-expiration-date').value;
 
-        showEditMedicineError(
-            'Generic name is required.'
-        );
+    if (!medicineName) { showEditMedicineError('Medicine name is required.'); return false; }
+    if (!genericName) { showEditMedicineError('Generic name is required.'); return false; }
+    if (!category) { showEditMedicineError('Please select a category.'); return false; }
+    if (!status) { showEditMedicineError('Please select a status.'); return false; }
+    if (!dosage) { showEditMedicineError('Dosage is required.'); return false; }
+    if (!unit) { showEditMedicineError('Unit is required.'); return false; }
+    if (quantity === '' || Number(quantity) < 0) { showEditMedicineError('Quantity must be 0 or greater.'); return false; }
+    if (reorderLevel === '' || Number(reorderLevel) < 0) { showEditMedicineError('Reorder level must be 0 or greater.'); return false; }
+    if (!expirationDate) { showEditMedicineError('Expiration date is required.'); return false; }
 
-        return false;
-
-    }
-
-    if (!category) {
-
-        showEditMedicineError(
-            'Please select a category.'
-        );
-
-        return false;
-
-    }
-
-    if (!status) {
-
-        showEditMedicineError(
-            'Please select a status.'
-        );
-
-        return false;
-
-    }
-
-    if (!dosage) {
-
-        showEditMedicineError(
-            'Dosage is required.'
-        );
-
-        return false;
-
-    }
-
-    if (!unit) {
-
-        showEditMedicineError(
-            'Unit is required.'
-        );
-
-        return false;
-
-    }
-
-    if (
-        quantity === '' ||
-        Number(quantity) < 0
-    ) {
-
-        showEditMedicineError(
-            'Quantity must be 0 or greater.'
-        );
-
-        return false;
-
-    }
-
-    if (
-        reorderLevel === '' ||
-        Number(reorderLevel) < 0
-    ) {
-
-        showEditMedicineError(
-            'Reorder level must be 0 or greater.'
-        );
-
-        return false;
-
-    }
-
-    if (!expirationDate) {
-
-        showEditMedicineError(
-            'Expiration date is required.'
-        );
-
-        return false;
-
-    }
-
-    if (!supplier) {
-
-        showEditMedicineError(
-            'Supplier is required.'
-        );
-
-        return false;
-
-    }
-
-    showEditMedicineError(
-        ''
-    );
-
+    showEditMedicineError('');
     return true;
-
 }
 
 
