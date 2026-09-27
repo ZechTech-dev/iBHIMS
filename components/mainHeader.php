@@ -1,3 +1,8 @@
+<?php
+// Get the current page that is opened
+$current_page = basename($_SERVER['PHP_SELF']);
+?>
+
 <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
 <header class="topnav">
     <div class="navigation">
@@ -14,18 +19,18 @@
 // Manage main header.
  require_once "../process/access-control.php"; ?>
         <nav id="main-navigation">
-            <a href="../pages/dashboard.php">Home</a>
+            <a href="../pages/dashboard.php" class="<?= $current_page === 'dashboard.php' ? 'active' : '' ?>" <?= $current_page === 'dashboard.php' ? 'aria-current="page"' : '' ?>>Home</a>
             <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
-                <a href="../pages/patients.php">Patients</a>
+                <a href="../pages/patients.php" class="<?= $current_page === 'patients.php' ? 'active' : '' ?>" <?= $current_page === 'patients.php' ? 'aria-current="page"' : '' ?>>Patients</a>
             <?php endif; ?>
             <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
-                <a href="../pages/employees.php">Employees</a>
+                <a href="../pages/employees.php" class="<?= $current_page === 'employees.php' ? 'active' : '' ?>" <?= $current_page === 'employees.php' ? 'aria-current="page"' : '' ?>>Employees</a>
             <?php endif; ?>
             <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
-                <a href="../pages/inventory.php">Inventory</a>
+                <a href="../pages/inventory.php" class="<?= $current_page === 'inventory.php' ? 'active' : '' ?>" <?= $current_page === 'inventory.php' ? 'aria-current="page"' : '' ?>>Inventory</a>
             <?php endif; ?>
             <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
-                <a href="../pages/reports.php">Reports</a>
+                <a href="../pages/reports.php" class="<?= $current_page === 'reports.php' ? 'active' : '' ?>" <?= $current_page === 'reports.php' ? 'aria-current="page"' : '' ?>>Reports</a>
             <?php endif; ?>
         </nav>
         <div class="nav-actions">
@@ -39,7 +44,7 @@
                 <span class="badge" id="notification-badge" hidden>0</span>
             </button>
             <!-- account icon -->
-            <a class="icon-btn avatar" href="/iBHIMS/pages/profile.php" aria-label="Profile">
+            <a class="icon-btn avatar<?= $current_page === 'profile.php' ? ' active' : '' ?>" href="/iBHIMS/pages/profile.php" aria-label="Profile" <?= $current_page === 'profile.php' ? 'aria-current="page"' : '' ?>>
                 <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24">
                     <path
                         d="M8.5 10.5c0 2 1.5 3.5 3.5 3.5s3.5-1.5 3.5-3.5S14 7 12 7s-3.5 1.5-3.5 3.5m5 0c0 .88-.62 1.5-1.5 1.5s-1.5-.62-1.5-1.5S11.12 9 12 9s1.5.62 1.5 1.5">
