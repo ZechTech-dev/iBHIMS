@@ -2398,3 +2398,27 @@ document.addEventListener(
 
     }
 );
+
+// Open the stock-count retention tip on click and close it with Escape or an outside click.
+function setupStockRetentionInfo() {
+    const info = document.querySelector('.stock-retention-info');
+    if (!info) return;
+    const button = info.querySelector('button');
+    button.addEventListener('click', function () {
+        info.classList.toggle('is-open');
+    });
+    document.addEventListener('click', function (event) {
+        if (!info.contains(event.target)) info.classList.remove('is-open');
+    });
+    button.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            info.classList.remove('is-open');
+            button.blur();
+        }
+    });
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupStockRetentionInfo);
+} else {
+    setupStockRetentionInfo();
+}

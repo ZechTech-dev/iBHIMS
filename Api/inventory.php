@@ -254,20 +254,24 @@ while (
     $expiring_medicines[] = $data_row;
 }
 
-$sql_delete_old_stock_counts = "
-    DELETE FROM stock_counts
-    WHERE count_date < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
-";
-
-if (!$connection->query($sql_delete_old_stock_counts)) {
-
-    echo json_encode([
-        'success' => false,
-        'message' =>
-            'Failed to delete stock counts older than 6 months: ' .
-            $connection->error
-    ]);
-
+// Delete linked items first so expired stock counts can be removed safely.
+try {
+    $connection->begin_transaction();
+    if (!$connection->query("DELETE items FROM stock_count_items items
+        INNER JOIN stock_counts counts ON counts.stock_count_id = items.stock_count_id
+        WHERE counts.count_date < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")) {
+        throw new RuntimeException('Unable to remove old stock-count items.');
+    }
+    if (!$connection->query("DELETE FROM stock_counts
+        WHERE count_date < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")) {
+        throw new RuntimeException('Unable to remove old stock counts.');
+    }
+    $connection->commit();
+} catch (Throwable $error) {
+    $connection->rollback();
+    error_log('Stock count cleanup: ' . $error->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Unable to clean up old stock counts. Please retry.']);
     exit;
 }
 

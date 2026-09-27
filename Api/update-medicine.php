@@ -6,6 +6,7 @@ requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 <?php
 
 require_once '../config/db.php';
+require_once __DIR__ . '/../process/medicine-status.php';
 
 header('Content-Type: application/json');
 
@@ -66,7 +67,7 @@ if (isRole("BHW")) {
     $stockUnits = (int)$stockUnits;
 
     $currentQuery = $connection->prepare(
-        "SELECT reorder_level, status FROM medicines WHERE medicine_id = ? LIMIT 1"
+        "SELECT reorder_level, status, expiration_date FROM medicines WHERE medicine_id = ? LIMIT 1"
     );
 
     if (!$currentQuery) {
@@ -91,17 +92,8 @@ if (isRole("BHW")) {
         exit;
     }
 
-    $newStatus = $currentMedicine["status"];
-
-    if ($newStatus !== "Expired" && $newStatus !== "Inactive") {
-        if ($stockUnits === 0) {
-            $newStatus = "Out of Stock";
-        } elseif ($stockUnits <= (int)$currentMedicine["reorder_level"]) {
-            $newStatus = "Low Stock";
-        } else {
-            $newStatus = "In Stock";
-        }
-    }
+    $newStatus = medicineStockStatus($stockUnits, (int)$currentMedicine['reorder_level'],
+        $currentMedicine['expiration_date'], $currentMedicine['status']);
 
     $stockUpdate = $connection->prepare(
         "UPDATE medicines SET stock_units = ?, status = ? WHERE medicine_id = ?"
@@ -231,7 +223,7 @@ if (!$date_object || $date_object->format('Y-m-d') !== $expiration_date) {
 }
 
 $check_medicine = $connection->prepare(
-    'SELECT medicine_id FROM medicines WHERE medicine_id = ? LIMIT 1'
+    'SELECT medicine_id, status FROM medicines WHERE medicine_id = ? LIMIT 1'
 );
 
 if (!$check_medicine) {
@@ -284,6 +276,8 @@ if (!$category_exists) {
 }
 
 // Update medicine
+
+$status = medicineStockStatus($quantity, $reorder_level, $expiration_date, $medicine_exists['status']);
 
 $query = '
     UPDATE medicines

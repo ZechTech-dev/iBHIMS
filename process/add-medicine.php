@@ -6,6 +6,7 @@ requireRole(["NURSE", "ADMIN", "SUPERADMIN"]);
 <?php
 
 include '../config/db.php';
+require_once __DIR__ . '/medicine-status.php';
 
 $db = new Database;
 $connection = $db->getConnection();
@@ -21,6 +22,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $quantity      = (int)$_POST['quantity'];
     $reorder_level = (int)$_POST['reorderLevel'];
     $expiration    = $_POST['expirationDate']; 
+
+    $status = medicineStockStatus($quantity, $reorder_level, $expiration, $status);
 
 
     $stmt = $connection->prepare("

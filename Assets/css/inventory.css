@@ -103,12 +103,36 @@ body {
   gap: 16px;
   margin-bottom: 16px;
 }
-
 .top-row .card {
   padding: 18px;
+  transition: all 0.3s ease;   
 }
 
+.top-row .card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25); 
+  transform: scale(1.03);                
+}
+
+
 /* Recent stock counts */
+.stock-count-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.stock-count-heading .card-title { margin: 0; }
+.stock-retention-info { position: relative; font-weight: 400; }
+.stock-retention-info .stock-retention-toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: 19px; height: 19px; border: 1px solid #64756a; border-radius: 50%;
+    color: #526459; background: transparent; padding: 0; font: 600 13px Georgia, serif; cursor: pointer;
+}
+.stock-retention-info .stock-retention-toggle:focus-visible { outline: 2px solid #2f9e5f; outline-offset: 3px; }
+.stock-retention-info > span {
+    display: none; position: absolute; top: 27px; right: 0; z-index: 20;
+    width: 220px; max-width: 70vw; padding: 10px 12px; border-radius: 7px;
+    color: #fff; background: #294b38; box-shadow: 0 3px 10px #0002;
+    font-family: inherit; font-weight: 400; font-size: 12px; line-height: 1.5;
+}
+.stock-retention-info.is-open > span,
+.stock-retention-info:hover > span,
+.stock-retention-info:focus-within > span { display: block; }
 .stock-count-list li {
   display: flex;
   align-items: center;
@@ -116,6 +140,7 @@ body {
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
+
 
 .stock-count-list li:last-child {
   border-bottom: none;
@@ -383,15 +408,24 @@ body {
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   margin-bottom: 20px;
+  
 }
 
 .stat-card {
   border-radius: var(--radius-md);
-  padding: 14px 16px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   color: #fff;
+  background: var(--primary-color);      
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+  transition: all 0.3s ease;             
+}
+
+.stat-card:hover {
+  transform: scale(1.03);                 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
 }
 
 .stat-icon {
