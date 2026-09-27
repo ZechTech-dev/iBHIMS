@@ -1,4 +1,5 @@
 <?php
+// Validate and save a document request.
 require_once __DIR__ . "/access-control.php";
 requireLogin();
 ?>
@@ -42,6 +43,7 @@ if (!is_dir($uploadDirectory)) {
     mkdir($uploadDirectory, 0755, true);
 }
 
+// Validate and save the uploaded ID image.
 function uploadId($field, $directory)
 {
     if (empty($_FILES[$field]) || $_FILES[$field]['error'] !== UPLOAD_ERR_OK) {

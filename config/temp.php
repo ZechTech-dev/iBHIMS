@@ -2,7 +2,9 @@
  
  
  <!-- access control -->
-                <?php if(isRole("superAdmin")): ?>
+                <?php
+// Show the saved access control example.
+if(isRole("superAdmin")): ?>
                 <a href="dashboard.php">Super Admin(Temp)</a>
                     <?php endif; ?>
                 

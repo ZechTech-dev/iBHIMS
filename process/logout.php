@@ -1,4 +1,5 @@
 <?php
+// Manage logout.
 session_start();  
 
 session_unset();  

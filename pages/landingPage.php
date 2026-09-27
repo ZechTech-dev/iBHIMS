@@ -20,7 +20,9 @@
 
 <body>
 
-    <?php include '../components/header.php'; 
+    <?php
+// Manage landing page.
+ include '../components/header.php'; 
     
     require_once __DIR__ . '/../process/access-control.php';
     

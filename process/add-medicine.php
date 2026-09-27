@@ -1,4 +1,5 @@
 <?php
+// Manage add-medicine.
 require_once __DIR__ . "/access-control.php";
 requireRole(["NURSE", "ADMIN", "SUPERADMIN"]);
 ?>

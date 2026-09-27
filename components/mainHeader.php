@@ -10,11 +10,11 @@
             </div>
 
         </div>
-        <?php require_once "../process/access-control.php"; ?>
-    
-        <?php $currentPage = basename($_SERVER['PHP_SELF']); ?>
+        <?php
+// Manage main header.
+ require_once "../process/access-control.php"; ?>
         <nav id="main-navigation">
-            <a class="<?php echo $currentPage === 'dashboard.php' ? 'active' : ''; ?>" href="../pages/dashboard.php">Home</a>
+            <a href="../pages/dashboard.php">Home</a>
             <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
                 <a href="../pages/patients.php">Patients</a>
             <?php endif; ?>

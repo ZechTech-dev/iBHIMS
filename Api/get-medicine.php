@@ -1,4 +1,5 @@
 <?php
+// Load the selected medicine for editing.
 require_once __DIR__ . "/../process/access-control.php";
 requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 ?>
@@ -38,6 +39,7 @@ $query = "
         m.medicine_name,
         m.generic_name,
         m.category_id,
+        c.category_name,
         m.status,
         m.dosage,
         m.unit,
@@ -46,6 +48,7 @@ $query = "
         m.expiration_date
 
     FROM medicines m
+    LEFT JOIN medicine_categories c ON c.category_id = m.category_id
 
     WHERE m.medicine_id = ?
 ";

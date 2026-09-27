@@ -1,4 +1,5 @@
 <?php
+// Manage requests.
 require_once __DIR__ . "/../process/access-control.php";
 requireLogin();
 ?>

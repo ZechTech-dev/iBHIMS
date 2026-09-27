@@ -1,4 +1,5 @@
 <?php
+// Manage employees.
 require_once __DIR__ . "/../process/access-control.php";
 requireAdmin();
 ?>

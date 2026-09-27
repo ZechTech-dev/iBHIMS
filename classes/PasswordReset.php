@@ -1,14 +1,17 @@
 <?php
+// Manage password reset.
 
 class PasswordReset
 {
     private $connection;
 
+    // Set up the database connection.
     public function __construct($connection)
     {
         $this->connection = $connection;
     }
 
+    // Check if password reset is available.
     public function isReady()
     {
         return $this->hasColumn("users", "username") &&
@@ -17,6 +20,7 @@ class PasswordReset
                $this->tableExists("security_questions");
     }
 
+    // Check if a database column exists.
     private function hasColumn($table, $column)
     {
         $stmt = $this->connection->prepare(
@@ -39,6 +43,7 @@ class PasswordReset
         return (int)$row["total"] > 0;
     }
 
+    // Table exists.
     private function tableExists($table)
     {
         $stmt = $this->connection->prepare(
@@ -60,6 +65,7 @@ class PasswordReset
         return (int)$row["total"] > 0;
     }
 
+    // Find user.
     public function findUser($login)
     {
         if (!$this->isReady()) {
@@ -88,6 +94,7 @@ class PasswordReset
         return $result->fetch_assoc();
     }
 
+    // Get security questions.
     public function getSecurityQuestions($user_id)
     {
         if (!$this->isReady()) {
@@ -118,6 +125,7 @@ class PasswordReset
         return $questions;
     }
 
+    // Verify answers.
     public function verifyAnswers($user_id, $answers)
     {
         $questions = $this->getSecurityQuestions($user_id);
@@ -138,6 +146,7 @@ class PasswordReset
         return true;
     }
 
+    // Update password.
     public function updatePassword($user_id, $password)
     {
         if (!$this->isReady()) {

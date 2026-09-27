@@ -1,3 +1,4 @@
+<!-- Manage footer. -->
 <footer class="footer">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <div class="footer-content">

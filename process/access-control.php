@@ -1,4 +1,5 @@
 <?php
+// Check login status and role permissions.
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

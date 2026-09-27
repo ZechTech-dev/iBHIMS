@@ -1,3 +1,4 @@
+// Manage document req.
 const personalButton = document.getElementById("personal-btn");
 const immediateFamilyButton = document.getElementById("immediate-family-btn");
 const immediateFamilyRow = document.getElementById("immediate-family-row");
@@ -54,6 +55,7 @@ idFileInputs.forEach((input) => {
 
 });
 
+// Set verification mode.
 function setVerificationMode(showImmediateFamily) {
     natureInput.value = showImmediateFamily ? "2" : "1";
     immediateFamilyRow.classList.toggle("hidden", !showImmediateFamily);
@@ -70,6 +72,7 @@ immediateFamilyButton.addEventListener("click", () => setVerificationMode(true))
 setVerificationMode(false);
 
 let toastTimer;
+// Show toast.
 function showToast(message) {
     const toast = document.getElementById("toast");
     if (!toast || !message) return;

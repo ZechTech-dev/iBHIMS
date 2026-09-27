@@ -1,3 +1,4 @@
+// Manage notifications.
 (() => {
 const notificationToggle = document.querySelector('#notification-toggle');
 const notificationPanel = document.querySelector('#notifs');
@@ -6,12 +7,14 @@ const notificationBadge = document.querySelector('#notification-badge');
 const refreshButton = document.querySelector('#notif-refresh');
 let notifications = [];
 
+// Close notifications.
 const closeNotifications = () => {
     notificationPanel?.classList.remove('is-open');
     notificationToggle?.setAttribute('aria-expanded', 'false');
     notificationPanel?.setAttribute('aria-hidden', 'true');
 };
 
+// Open notifications.
 const openNotifications = () => {
     notificationPanel?.classList.add('is-open');
     notificationToggle?.setAttribute('aria-expanded', 'true');
@@ -19,6 +22,7 @@ const openNotifications = () => {
     loadNotifications();
 };
 
+// Render notifications.
 const renderNotifications = () => {
     if (!notificationList) return;
     notificationList.replaceChildren();
@@ -42,6 +46,7 @@ const renderNotifications = () => {
     });
 };
 
+// Load notifications.
 async function loadNotifications() {
     if (!notificationList) return;
     notificationList.innerHTML = '<p class="notif-loading">Loading notifications…</p>';

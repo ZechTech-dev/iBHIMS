@@ -1,4 +1,6 @@
-<?php session_start(); ?>
+<?php
+// Manage document request.
+ session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 
