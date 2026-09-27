@@ -25,8 +25,8 @@ $contact = trim((string) ($_POST['contactNumber'] ?? ''));
 $dob = trim((string) ($_POST['dob'] ?? ''));
 $sex = trim((string) ($_POST['sex'] ?? ''));
 
-if ($fullName === '' || $address === '' || $email === '' || $contact === '') {
-    failProfileUpdate(422, 'Please fill in all required fields.');
+if ($fullName === '' || $email === '') {
+    failProfileUpdate(422, 'Enter a full name and email address.');
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 100) {
     failProfileUpdate(422, 'Enter a valid email address.');
@@ -45,9 +45,14 @@ if ($sex !== null && !in_array($sex, ['Male', 'Female', 'Other'], true)) {
     failProfileUpdate(422, 'Select a valid sex.');
 }
 $dob = $dob === '' ? null : $dob;
+$address = $address === '' ? null : $address;
+$contact = $contact === '' ? null : $contact;
 
 $photo = $_FILES['avatar'] ?? null;
 $extension = null;
+if (($_POST['avatarExpected'] ?? '') === '1' && $photo === null) {
+    failProfileUpdate(422, 'Photo was not received. Please select it again.');
+}
 if ($photo !== null) {
     if ($photo['error'] !== UPLOAD_ERR_OK) {
         failProfileUpdate(422, 'Unable to upload photo. Check the file size and try again.');

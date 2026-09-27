@@ -41,7 +41,12 @@ try {
     }
 
     $picture = $profile['profile_picture'];
-    $profile['avatar_url'] = $picture ? '/iBHIMS/' . ltrim($picture, '/') : null;
+    $profile['avatar_url'] = null;
+    if (is_string($picture)
+        && preg_match('#^uploads/profile-pictures/[a-f0-9]{32}\.(?:jpg|png|gif|webp)$#i', $picture)
+        && is_file(__DIR__ . '/../' . $picture)) {
+        $profile['avatar_url'] = '/iBHIMS/' . $picture;
+    }
     unset($profile['profile_picture']);
     echo json_encode($profile);
 } catch (Throwable $error) {
