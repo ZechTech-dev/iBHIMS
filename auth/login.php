@@ -1,5 +1,10 @@
 <?php
+// Manage login.
 session_start();
+
+if(isset($_SESSION['user_id'])){
+header("Location: ../pages/dashboard.php");
+}
 ?>
 
 <!DOCTYPE html>
@@ -89,7 +94,7 @@ session_start();
                     <label for="password">Password</label>
 
                     <div class="input-wrapper">
-                        <!-- tf iz thiz advanced shit -->
+                        <!-- Show or hide the password. -->
                         <svg height="20" width="20" viewBox="0 0 15 15">
                             <path d="M11 11H10V10H11V11Z" fill="#000000"></path>
                             <path d="M8 11H9V10H8V11Z" fill="#000000"></path>
@@ -106,7 +111,7 @@ session_start();
 
                     </div>
 
-                    <!-- Forgot Password idk how yet -->
+                    <!-- Open the password reset page. -->
                     <a href="/iBHIMS/auth/forgotPassword.php">Forgot Password?</a>
 
                     <!-- Error Message -->

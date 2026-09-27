@@ -1,4 +1,5 @@
 <?php
+// Manage reset password.
 session_start();
 
 if (

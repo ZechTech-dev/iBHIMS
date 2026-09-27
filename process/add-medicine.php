@@ -1,4 +1,9 @@
 <?php
+// Manage add-medicine.
+require_once __DIR__ . "/access-control.php";
+requireRole(["NURSE", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
 
 include '../config/db.php';
 
@@ -16,11 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $quantity      = (int)$_POST['quantity'];
     $reorder_level = (int)$_POST['reorderLevel'];
     $expiration    = $_POST['expirationDate']; 
-    $supplier      = $_POST['supplier'];
 
-    // Generate unique batch number.
-
-    $batch_number = "BATCH-" . time() . "-" . mt_rand(1000, 9999); 
 
     $stmt = $connection->prepare("
         INSERT INTO medicines
@@ -33,11 +34,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             unit,
             stock_units,
             reorder_level,
-            expiration_date,
-            batch_number,
-            supplier
+            expiration_date
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
 
     if (!$stmt) {
@@ -45,7 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $stmt->bind_param(
-        "ssisssiisss",
+        "ssisssiis",
         $medicine_name,
         $generic_name,
         $category,
@@ -54,9 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $unit,
         $quantity,
         $reorder_level,
-        $expiration,
-        $batch_number,
-        $supplier
+        $expiration
     );
 
     if ($stmt->execute()) {

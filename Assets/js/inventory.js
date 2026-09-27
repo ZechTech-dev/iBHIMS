@@ -1,3 +1,4 @@
+// Load inventory records and totals.
 
 
 let currentPage = 1;
@@ -9,6 +10,7 @@ const project_base = '/iBHIMS/';
 const API_base = project_base + 'Api/';
 
 const inventory_API = API_base + 'inventory.php';
+const get_medicine_API = API_base + 'get-medicine.php';
 const delete_medicine_API= API_base + 'delete-medicine.php';
 const delete_all_expired_API = API_base + 'delete-medicine.php';
 const update_medicine_API = API_base + 'update-medicine.php';
@@ -994,14 +996,14 @@ function renderMedicineTable(records) {
 
             <tr>
 
-                <td
-                    colspan="6"
-                    style="text-align:center;"
-                >
+                    <td
+                        colspan="6"
+                        style="text-align:center;"
+                    >
 
-                    No medicines found.
+                        No medicines found.
 
-                </td>
+                    </td>
 
             </tr>
 
@@ -1060,90 +1062,47 @@ function renderMedicineTable(records) {
 
             <td>
 
-                <div class="action-buttons">
+    <div class="action-buttons">
 
-                    
+        ${
+            userRole === "BHW"
+            ? `
+                <button
+                    type="button"
+                    class="action-btn stock-btn"
+                    title="Update Stock"
+                    aria-label="Update Stock"
+                    data-id="${medicine.medicine_id ?? ''}"
+                >
+                    Edit
+                </button>
+            `
+            : `
+                <button
+                    type="button"
+                    class="action-btn edit-btn"
+                    title="Edit Medicine"
+                    aria-label="Edit Medicine"
+                    data-id="${medicine.medicine_id ?? ''}"
+                >
+                    Edit
+                </button>
 
-                    <button
-                        type="button"
-                        class="action-btn edit-btn"
-                        title="Edit Medicine"
-                        aria-label="Edit Medicine"
-                        data-id="${medicine.medicine_id ?? ''}"
-                    >
+                <button
+                    type="button"
+                    class="action-btn delete-btn"
+                    title="Delete Medicine"
+                    aria-label="Delete Medicine"
+                    data-id="${medicine.medicine_id ?? ''}"
+                >
+                    Delete
+                </button>
+            `
+        }
 
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
+    </div>
 
-                            <path
-                                d="M12 20h9"
-                            />
-
-                            <path
-                                d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
-                            />
-
-                        </svg>
-
-                    </button>
-
-                    
-
-                    <button
-                        type="button"
-                        class="action-btn delete-btn"
-                        title="Delete Medicine"
-                        aria-label="Delete Medicine"
-                        data-id="${medicine.medicine_id ?? ''}"
-                    >
-
-                        <svg
-                            viewBox="0 0 24 24"
-                            width="16"
-                            height="16"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-
-                            <polyline
-                                points="3 6 5 6 21 6"
-                            />
-
-                            <path
-                                d="M19 6l-1 14H6L5 6"
-                            />
-
-                            <path
-                                d="M10 11v6"
-                            />
-
-                            <path
-                                d="M14 11v6"
-                            />
-
-                            <path
-                                d="M9 6V4h6v2"
-                            />
-
-                        </svg>
-
-                    </button>
-
-                </div>
-
-            </td>
-
+</td>
         `;
 
         const editButton =
@@ -1165,6 +1124,23 @@ function renderMedicineTable(records) {
                         medicineId
                     );
 
+                }
+            );
+
+        }
+
+        const stockButton =
+            row.querySelector(
+                '.stock-btn'
+            );
+
+        if (stockButton) {
+
+            stockButton.addEventListener(
+                'click',
+                function () {
+                    const medicineId = this.dataset.id;
+                    editMedicine(medicineId);
                 }
             );
 
@@ -1221,7 +1197,7 @@ async function editMedicine(medicineId) {
 
         const url =
             new URL(
-                inventory_API,
+                get_medicine_API,
                 window.location.origin
             );
 
@@ -1262,7 +1238,7 @@ async function editMedicine(medicineId) {
         const medicine =
             result.medicine;
 
-        if (!medicine) {
+        if (!medicine || String(medicine.medicine_id) !== String(medicineId)) {
 
             throw new Error(
                 'Medicine record not found.'
@@ -1320,87 +1296,24 @@ async function editMedicine(medicineId) {
                 'edit-expiration-date'
             );
 
-        const supplierField =
-            document.getElementById(
-                'edit-supplier'
-            );
 
-        if (medicineIdField) {
+        // Fill the form with the selected medicine before opening it.
+        medicineIdField.value = medicine.medicine_id;
+        medicineNameField.value = medicine.medicine_name ?? '';
+        genericNameField.value = medicine.generic_name ?? '';
 
-            medicineIdField.value =
-                medicine.medicine_id ?? '';
-
+        // Keep categories that are not in the default list.
+        const categoryId = String(medicine.category_id ?? '');
+        if (categoryId && !Array.from(categoryField.options).some(option => option.value === categoryId)) {
+            categoryField.add(new Option(medicine.category_name || 'Current category', categoryId));
         }
-
-        if (medicineNameField) {
-
-            medicineNameField.value =
-                medicine.medicine_name ?? '';
-
-        }
-
-        if (genericNameField) {
-
-            genericNameField.value =
-                medicine.generic_name ?? '';
-
-        }
-
-        if (categoryField) {
-
-            categoryField.value =
-                medicine.category_id ?? '';
-
-        }
-
-        if (statusField) {
-
-            statusField.value =
-                medicine.status ?? '';
-
-        }
-
-        if (dosageField) {
-
-            dosageField.value =
-                medicine.dosage ?? '';
-
-        }
-
-        if (unitField) {
-
-            unitField.value =
-                medicine.unit ?? '';
-
-        }
-
-        if (quantityField) {
-
-            quantityField.value =
-                medicine.stock_units ?? 0;
-
-        }
-
-        if (reorderLevelField) {
-
-            reorderLevelField.value =
-                medicine.reorder_level ?? 0;
-
-        }
-
-        if (expirationDateField) {
-
-            expirationDateField.value =
-                medicine.expiration_date ?? '';
-
-        }
-
-        if (supplierField) {
-
-            supplierField.value =
-                medicine.supplier ?? '';
-
-        }
+        categoryField.value = categoryId;
+        statusField.value = medicine.status ?? '';
+        dosageField.value = medicine.dosage ?? '';
+        unitField.value = medicine.unit ?? '';
+        quantityField.value = medicine.stock_units ?? 0;
+        reorderLevelField.value = medicine.reorder_level ?? 0;
+        expirationDateField.value = (medicine.expiration_date ?? '').slice(0, 10);
 
         showEditMedicineError('');
 
@@ -1782,93 +1695,77 @@ function setupCategoryFilter() {
 
 // Delete expired medicines
 
-// setup delete all expired
+// Confirm removal of expired medicines using the page modal.
 function setupDeleteAllExpired() {
+    const button = document.getElementById('delete-all-expired-btn');
+    const overlay = document.getElementById('delete-expired-overlay');
+    const cancel = document.getElementById('delete-expired-cancel');
+    const close = document.getElementById('delete-expired-close');
+    const confirmButton = document.getElementById('delete-expired-confirm');
+    const message = document.getElementById('delete-expired-message');
+    if (!button || !overlay) return;
+    let busy = false;
 
-    const button = document.getElementById(
-        'delete-all-expired-btn'
-    );
-
-    if (!button) {
-        return;
+    // Close the dialog when no request is running.
+    function closeModal() {
+        if (busy) return;
+        overlay.classList.remove('open');
+        button.focus();
     }
 
-    
-    button.addEventListener('click', async function () {
-
-        const expiredCount = Number(
-            document.getElementById('expired')?.textContent || 0
-        );
-
-        if (expiredCount <= 0) {
-            alert('There are no expired medicines to remove.');
-            return;
-        }
-
-        const confirmed = confirm(
-            `Remove all ${expiredCount} expired medicine(s) from inventory?` +
-            'Medicines with existing records will be marked Inactive. Medicines without existing records will be permanently deleted.'
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        button.disabled = true;
-
-        try {
-
-            const formData = new FormData();
-            formData.append('delete_all_expired', '1');
-
-            const response = await fetch(
-                delete_all_expired_API,
-                {
-                    method: 'POST',
-                    body: formData
-                }
-            );
-
-            const result = await readApiResponse(
-                response,
-                'Remove expired medicines'
-            );
-
-            if (!result.success) {
-                throw new Error(
-                    result.message ||
-                    'Unable to remove expired medicines.'
-                );
-            }
-
-            alert(
-                result.message ||
-                'Expired medicines removed successfully.'
-            );
-
-            currentPage = 1;
-            await loadInventory();
-
-        } catch (error) {
-
-            console.error(
-                'Remove Expired Medicines Error:',
-                error
-            );
-
-            alert(
-                error.message ||
-                'Unable to remove expired medicines.'
-            );
-
-        } finally {
-
-            button.disabled = false;
-
-        }
-
+    // Show the question without deleting any medicine yet.
+    button.addEventListener('click', function () {
+        message.textContent = 'Do you want to delete all expired medicines?';
+        confirmButton.hidden = false;
+        cancel.textContent = 'Cancel';
+        overlay.classList.add('open');
+        cancel.focus();
+    });
+    cancel.addEventListener('click', closeModal);
+    close.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closeModal();
     });
 
+    // Keep keyboard focus inside the open dialog.
+    document.addEventListener('keydown', function (event) {
+        if (!overlay.classList.contains('open')) return;
+        if (event.key === 'Escape') closeModal();
+        if (event.key === 'Tab') {
+            const buttons = Array.from(overlay.querySelectorAll('button')).filter(item => !item.hidden && !item.disabled);
+            if (!buttons.length) { event.preventDefault(); return; }
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    });
+
+    // Delete only after confirmation and show the result in the dialog.
+    confirmButton.addEventListener('click', async function () {
+        if (busy) return;
+        busy = true;
+        button.disabled = confirmButton.disabled = cancel.disabled = close.disabled = true;
+        message.textContent = 'Deleting expired medicines...';
+        try {
+            const formData = new FormData();
+            formData.append('delete_all_expired', '1');
+            const response = await fetch(delete_all_expired_API, { method: 'POST', body: formData });
+            const result = await readApiResponse(response, 'Remove expired medicines');
+            if (!result.success) throw new Error(result.message || 'Unable to delete expired medicines.');
+            message.textContent = result.message || 'Expired medicines deleted successfully.';
+            confirmButton.hidden = true;
+            cancel.textContent = 'Close';
+            currentPage = 1;
+            await loadInventory();
+        } catch (error) {
+            message.textContent = error.message || 'Unable to delete expired medicines.';
+        } finally {
+            busy = false;
+            button.disabled = confirmButton.disabled = cancel.disabled = close.disabled = false;
+            cancel.focus();
+        }
+    });
 }
 
 
@@ -2034,6 +1931,32 @@ function setupEditMedicineModal() {
 
     }
 
+    if (userRole === 'BHW') {
+        const fieldsToHide = [
+            'edit-medicine-name',
+            'edit-generic-name',
+            'edit-category',
+            'edit-status',
+            'edit-dosage',
+            'edit-unit',
+            'edit-reorder-level',
+            'edit-expiration-date'
+        ];
+
+        fieldsToHide.forEach(function (id) {
+            const field = document.getElementById(id);
+            if (field && field.closest('.field')) {
+                field.closest('.field').style.display = 'none';
+                field.disabled = true;
+            }
+        });
+
+        const title = overlay.querySelector('.modal-header h3');
+        if (title) title.textContent = 'Update Stock Level';
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.textContent = 'Update Stock';
+    }
 
     // close modal
     function closeModal() {
@@ -2189,168 +2112,45 @@ function setupEditMedicineModal() {
 // validate edit medicine form
 function validateEditMedicineForm() {
 
-    const medicineName =
-        document.getElementById(
-            'edit-medicine-name'
-        ).value.trim();
+    const quantityField =
+        document.getElementById('edit-quantity');
 
-    const genericName =
-        document.getElementById(
-            'edit-generic-name'
-        ).value.trim();
+    const quantity = quantityField
+        ? quantityField.value
+        : '';
 
-    const category =
-        document.getElementById(
-            'edit-category'
-        ).value;
+    if (userRole === 'BHW') {
 
-    const status =
-        document.getElementById(
-            'edit-status'
-        ).value;
+        if (quantity === '' || !Number.isInteger(Number(quantity)) || Number(quantity) < 0) {
+            showEditMedicineError('Stock count must be a whole number of 0 or greater.');
+            return false;
+        }
 
-    const dosage =
-        document.getElementById(
-            'edit-dosage'
-        ).value.trim();
-
-    const unit =
-        document.getElementById(
-            'edit-unit'
-        ).value.trim();
-
-    const quantity =
-        document.getElementById(
-            'edit-quantity'
-        ).value;
-
-    const reorderLevel =
-        document.getElementById(
-            'edit-reorder-level'
-        ).value;
-
-    const expirationDate =
-        document.getElementById(
-            'edit-expiration-date'
-        ).value;
-
-    const supplier =
-        document.getElementById(
-            'edit-supplier'
-        ).value.trim();
-
-    if (!medicineName) {
-
-        showEditMedicineError(
-            'Medicine name is required.'
-        );
-
-        return false;
-
+        showEditMedicineError('');
+        return true;
     }
 
-    if (!genericName) {
+    const medicineName = document.getElementById('edit-medicine-name').value.trim();
+    const genericName = document.getElementById('edit-generic-name').value.trim();
+    const category = document.getElementById('edit-category').value;
+    const status = document.getElementById('edit-status').value;
+    const dosage = document.getElementById('edit-dosage').value.trim();
+    const unit = document.getElementById('edit-unit').value.trim();
+    const reorderLevel = document.getElementById('edit-reorder-level').value;
+    const expirationDate = document.getElementById('edit-expiration-date').value;
 
-        showEditMedicineError(
-            'Generic name is required.'
-        );
+    if (!medicineName) { showEditMedicineError('Medicine name is required.'); return false; }
+    if (!genericName) { showEditMedicineError('Generic name is required.'); return false; }
+    if (!category) { showEditMedicineError('Please select a category.'); return false; }
+    if (!status) { showEditMedicineError('Please select a status.'); return false; }
+    if (!dosage) { showEditMedicineError('Dosage is required.'); return false; }
+    if (!unit) { showEditMedicineError('Unit is required.'); return false; }
+    if (quantity === '' || Number(quantity) < 0) { showEditMedicineError('Quantity must be 0 or greater.'); return false; }
+    if (reorderLevel === '' || Number(reorderLevel) < 0) { showEditMedicineError('Reorder level must be 0 or greater.'); return false; }
+    if (!expirationDate) { showEditMedicineError('Expiration date is required.'); return false; }
 
-        return false;
-
-    }
-
-    if (!category) {
-
-        showEditMedicineError(
-            'Please select a category.'
-        );
-
-        return false;
-
-    }
-
-    if (!status) {
-
-        showEditMedicineError(
-            'Please select a status.'
-        );
-
-        return false;
-
-    }
-
-    if (!dosage) {
-
-        showEditMedicineError(
-            'Dosage is required.'
-        );
-
-        return false;
-
-    }
-
-    if (!unit) {
-
-        showEditMedicineError(
-            'Unit is required.'
-        );
-
-        return false;
-
-    }
-
-    if (
-        quantity === '' ||
-        Number(quantity) < 0
-    ) {
-
-        showEditMedicineError(
-            'Quantity must be 0 or greater.'
-        );
-
-        return false;
-
-    }
-
-    if (
-        reorderLevel === '' ||
-        Number(reorderLevel) < 0
-    ) {
-
-        showEditMedicineError(
-            'Reorder level must be 0 or greater.'
-        );
-
-        return false;
-
-    }
-
-    if (!expirationDate) {
-
-        showEditMedicineError(
-            'Expiration date is required.'
-        );
-
-        return false;
-
-    }
-
-    if (!supplier) {
-
-        showEditMedicineError(
-            'Supplier is required.'
-        );
-
-        return false;
-
-    }
-
-    showEditMedicineError(
-        ''
-    );
-
+    showEditMedicineError('');
     return true;
-
 }
 
 

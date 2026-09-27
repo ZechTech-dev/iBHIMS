@@ -1,3 +1,8 @@
+<?php
+// Manage employees.
+require_once __DIR__ . "/../process/access-control.php";
+requireAdmin();
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -17,7 +22,17 @@
 </head>
 
 <body>
-    <?php require_once("../components/mainHeader.php") ?>
+    <?php require_once("../components/mainHeader.php") ;
+    
+    include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    session_start();
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }?>
     <main>
 
         <h1>Employee page contents</h1>

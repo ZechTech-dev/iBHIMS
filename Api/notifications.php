@@ -1,4 +1,9 @@
 <?php
+// Manage notifications.
+require_once __DIR__ . "/../process/access-control.php";
+requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../config/db.php';

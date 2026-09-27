@@ -1,4 +1,5 @@
 <?php
+// Manage reset success.
 session_start();
 
 $message = $_SESSION["reset_success"] ?? "Password successfully updated.";

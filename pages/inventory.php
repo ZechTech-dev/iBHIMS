@@ -1,3 +1,25 @@
+<?php
+// Load inventory records and totals.
+require_once __DIR__ . "/../process/access-control.php";
+requireRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
+
+session_start();
+
+
+
+if (!isset($_SESSION["user_id"])) {
+    header("Location: ../auth/login.php");
+    exit();
+}
+
+$userRole = strtoupper($_SESSION["role"] ?? "");
+
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -45,6 +67,7 @@
         rel="stylesheet"
     >
 
+<link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/modals.css">
 </head>
 
 <body>
@@ -54,6 +77,18 @@
 require_once("../components/mainHeader.php");
 
 require_once __DIR__ . '/../process/access-control.php';
+
+include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    
+    
+    
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }
 
 ?>
 
@@ -74,6 +109,7 @@ require_once __DIR__ . '/../process/access-control.php';
             </p>
 
         </div>
+        <?php if(!isRole("BHW")): ?>
 
         <button
             class="btn btn-primary"
@@ -96,6 +132,8 @@ require_once __DIR__ . '/../process/access-control.php';
             Add Medicine
 
         </button>
+
+        <?php endif; ?>
 
     </section>
 
@@ -453,27 +491,27 @@ require_once __DIR__ . '/../process/access-control.php';
                     </option>
 
                     <option value="1">
-                        Analgesics
+                        Pain Relief & Fever
                     </option>
 
                     <option value="2">
-                        Antibiotic
+                        Antibiotics
                     </option>
 
                     <option value="3">
-                        Antihypertensives
+                        High Blood Pressure
                     </option>
 
                     <option value="4">
-                        Antidiabetics
+                        Diabetes
                     </option>
 
                     <option value="5">
-                        Antihistamines
+                        Allergy
                     </option>
 
                     <option value="6">
-                        Gastrointestinal
+                        Stomach & Digestion
                     </option>
 
                     <option value="7">
@@ -481,7 +519,7 @@ require_once __DIR__ . '/../process/access-control.php';
                     </option>
 
                     <option value="8">
-                        Respiratory
+                        Cough, Cold & Breathing
                     </option>
 
                     <option value="9">
@@ -832,6 +870,23 @@ require_once __DIR__ . '/../process/access-control.php';
 
     
 
+    <!-- Confirm deletion of all expired medicines. -->
+    <div class="modal-overlay" id="delete-expired-overlay">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="delete-expired-title" aria-describedby="delete-expired-message">
+            <div class="modal-header">
+                <h3 id="delete-expired-title">Delete Expired Medicines</h3>
+                <button type="button" class="modal-close" id="delete-expired-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-form">
+                <p id="delete-expired-message" aria-live="polite">Do you want to delete all expired medicines?</p>
+                <div class="delete-expired-actions">
+                    <button type="button" class="btn modal-submit" id="delete-expired-cancel">Cancel</button>
+                    <button type="button" class="btn modal-submit" id="delete-expired-confirm">Delete All</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div
         class="modal-overlay"
         id="edit-medicine-overlay"
@@ -947,27 +1002,27 @@ require_once __DIR__ . '/../process/access-control.php';
                         </option>
 
                         <option value="1">
-                            Analgesics
+                            Pain Relief & Fever
                         </option>
 
                         <option value="2">
-                            Antibiotic
+                            Antibiotics
                         </option>
 
                         <option value="3">
-                            Antihypertensives
+                            High Blood Pressure
                         </option>
 
                         <option value="4">
-                            Antidiabetics
+                            Diabetes
                         </option>
 
                         <option value="5">
-                            Antihistamines
+                            Allergy
                         </option>
 
                         <option value="6">
-                            Gastrointestinal
+                            Stomach & Digestion
                         </option>
 
                         <option value="7">
@@ -975,7 +1030,7 @@ require_once __DIR__ . '/../process/access-control.php';
                         </option>
 
                         <option value="8">
-                            Respiratory
+                            Cough, Cold & Breathing
                         </option>
 
                         <option value="9">
@@ -1119,25 +1174,7 @@ require_once __DIR__ . '/../process/access-control.php';
                         >
 
                     </label>
-
-                    
-
-                    <label class="field">
-
-                        <span class="field-label">
-                            Supplier:
-                        </span>
-
-                        <input
-                            type="text"
-                            name="supplier"
-                            id="edit-supplier"
-                            required
-                        >
-
-                    </label>
-
-                </div>
+</div>
 
                 
 
@@ -1272,27 +1309,27 @@ require_once __DIR__ . '/../process/access-control.php';
                         </option>
 
                         <option value="1">
-                            Analgesics
+                            Pain Relief & Fever
                         </option>
 
                         <option value="2">
-                            Antibiotic
+                            Antibiotics
                         </option>
 
                         <option value="3">
-                            Antihypertensives
+                            High Blood Pressure
                         </option>
 
                         <option value="4">
-                            Antidiabetics
+                            Diabetes
                         </option>
 
                         <option value="5">
-                            Antihistamines
+                            Allergy
                         </option>
 
                         <option value="6">
-                            Gastrointestinal
+                            Stomach & Digestion
                         </option>
 
                         <option value="7">
@@ -1300,7 +1337,7 @@ require_once __DIR__ . '/../process/access-control.php';
                         </option>
 
                         <option value="8">
-                            Respiratory
+                            Cough, Cold & Breathing
                         </option>
 
                         <option value="9">
@@ -1441,24 +1478,7 @@ require_once __DIR__ . '/../process/access-control.php';
                         >
 
                     </label>
-
-                    
-
-                    <label class="field">
-
-                        <span class="field-label">
-                            Supplier:
-                        </span>
-
-                        <input
-                            type="text"
-                            name="supplier"
-                            required
-                        >
-
-                    </label>
-
-                </div>
+</div>
 
                 
 
@@ -1525,9 +1545,15 @@ require_once __DIR__ . '/../process/access-control.php';
     <?php
     // Load footer.
     require_once("../components/mainfooter.php");
-    ?>
+?>
+
+<script>
+    const userRole = <?php echo json_encode($userRole); ?>;
+</script>
 
 <script src="../Assets/js/inventory.js"></script>
+
+
 
 </body>
 
