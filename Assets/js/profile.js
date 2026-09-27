@@ -162,6 +162,7 @@ function handlePhoto(file) {
             previewDataUrl = reader.result;
             renderAvatar();
             openModal();
+            showToast('Photo ready. Select Save Edit to upload it.');
         };
         image.onerror = () => showToast('Choose a valid image file.');
         image.src = reader.result;
@@ -176,8 +177,8 @@ async function saveProfile() {
     const address = fields.address.value.trim();
     const email = fields.email.value.trim();
     const contact = fields.contact.value.trim();
-    if (name.split(/\s+/).length < 2 || !address || !email || !contact) {
-        showToast('Enter a full name, address, email, and contact number.');
+    if (name.split(/\s+/).length < 2 || !email) {
+        showToast('Enter a full name and email address.');
         return;
     }
     if (!fields.email.checkValidity()) {
@@ -192,14 +193,23 @@ async function saveProfile() {
     body.set('address', address);
     body.set('email', email);
     body.set('contactNumber', contact);
-    if (selectedPhoto) body.set('avatar', selectedPhoto);
+    if (selectedPhoto) {
+        body.set('avatar', selectedPhoto);
+        body.set('avatarExpected', '1');
+    }
 
     saveBtn.disabled = true;
     try {
         const response = await fetch(UPDATE_PROFILE_API_URL, {
             method: 'POST', body, headers: { Accept: 'application/json' }, credentials: 'same-origin'
         });
-        const result = await response.json();
+        const responseText = await response.text();
+        let result;
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            throw new Error('The server returned an invalid response. Refresh to check whether the photo saved.');
+        }
         if (!response.ok) throw new Error(result.error || 'Unable to update profile.');
         await loadProfile();
         closeModal();

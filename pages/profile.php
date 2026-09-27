@@ -199,7 +199,7 @@ if (empty($_SESSION['user_id'])) {
                         </select>
                     </div>
                     <div class="form-field full">
-                        <label for="address">Address *</label>
+                        <label for="address">Address</label>
                         <input type="text" id="address" placeholder="Enter address">
                     </div>
                     <div class="form-field">
@@ -207,7 +207,7 @@ if (empty($_SESSION['user_id'])) {
                         <input type="email" id="email" placeholder="Enter email address">
                     </div>
                     <div class="form-field">
-                        <label for="contact">Contact Number *</label>
+                        <label for="contact">Contact Number</label>
                         <input type="tel" id="contact" placeholder="Enter number">
                     </div>
                 </form>
