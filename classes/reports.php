@@ -1,4 +1,5 @@
 <?php
+// Manage reports.
 
 include '../config/db.php';
 

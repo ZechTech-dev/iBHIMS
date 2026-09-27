@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . "/../process/access-control.php";
+requireRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

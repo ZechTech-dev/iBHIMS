@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . "/../process/access-control.php";
+requireAdmin();
+?>
 <!DOCTYPE html>
 <html lang="en">
 

@@ -22,14 +22,9 @@ if (!$passwordReset->isReady()) {
     exit();
 }
 
-$user = $passwordReset->findUser($login); 
+$user = $passwordReset->findUser($login);
 
-if($user !== "@gmail.com"){
-    $_SESSION["forgot_error"] = "Invalid Characters";
-    header("Location: ../auth/forgitPassword.php");
-}
-
-else if (!$user) {
+if (!$user) {
     $_SESSION["forgot_error"] = "Account not found.";
     header("Location: ../auth/forgotPassword.php");
     exit();
@@ -38,15 +33,16 @@ else if (!$user) {
 $user_id = (int)$user["user_id"];
 $questions = $passwordReset->getSecurityQuestions($user_id);
 
-// if (count($questions) !== 4) {
-//     $_SESSION["forgot_error"] = "Four security questions must be registered for this account.";
-//     header("Location: ../auth/forgotPassword.php");
-//     exit();
-// }
+if (count($questions) !== 4) {
+    $_SESSION["forgot_error"] = "Four security questions must be registered for this account.";
+    header("Location: ../auth/forgotPassword.php");
+    exit();
+}
 
 $_SESSION["reset_user_id"] = $user_id;
 $_SESSION["reset_attempts"] = 0;
-unset($_SESSION["reset_verified"]);
+unset($_SESSION["reset_verified"], $_SESSION["security_error"], $_SESSION["reset_error"]);
 
 header("Location: ../auth/securityQuestion.php");
 exit();
+?>
