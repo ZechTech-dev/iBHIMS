@@ -1,3 +1,4 @@
+/* Load inventory records and totals. */
 :root {
   --green: #2f9e5f;
   --green-dark: #1f7a49;
@@ -1353,7 +1354,7 @@ body.modal-open {
 }
 
 
-/* ----------- for bhw edit button design ------------ */
+/* for bhw edit button design */
 
 .action-buttons {
     display: flex;
@@ -1407,4 +1408,27 @@ body.modal-open {
 
 .delete-btn:hover {
     background: #f9dada;
+}
+/* Match the inventory modal buttons and spacing. */
+.delete-expired-actions { display: flex; gap: 10px; }
+#delete-expired-cancel { background: var(--bg, #f3f4f6); color: var(--text, #374151); }
+#delete-expired-confirm { background: var(--red-text, #b91c1c); color: #fff; }
+#delete-expired-confirm[hidden] { display: none; }
+#delete-expired-overlay button:disabled { opacity: 0.6; cursor: wait; }
+#delete-expired-message { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Keep only the Expiring Soon dialog wide despite the shared modal width. */
+#expiring-medicines-overlay .expiring-medicines-modal {
+    width: min(1100px, 100%);
+    max-width: 1100px;
+    max-height: min(680px, 88vh);
+    box-sizing: border-box;
+}
+#expiring-medicines-overlay .expiring-medicine-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#expiring-medicines-overlay .expiring-medicine-item { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+    #expiring-medicines-overlay .expiring-medicine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+    #expiring-medicines-overlay .expiring-medicine-grid { grid-template-columns: 1fr; }
 }

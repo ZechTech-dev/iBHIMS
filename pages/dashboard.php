@@ -137,7 +137,7 @@ $todayLabel = date('F j, Y');
     <?php require_once __DIR__ . "/../components/mainHeader.php"; ?>
 
     <main class="dashboard-page">
-        <div class="dashboard-breadcrumb">Dashboard / Homepage</div>
+        <div class="dashboard-breadcrumb">Dashboard</div>
 
         <section class="dashboard-grid">
             <article class="dashboard-card welcome-card">

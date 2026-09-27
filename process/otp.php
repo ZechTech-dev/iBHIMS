@@ -1,4 +1,5 @@
 <?php
+// Create and send a verification code.
 
 include '../config/db.php';
 

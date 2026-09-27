@@ -1,4 +1,5 @@
 <?php
+// Manage inventory-information.
 
 include '../config/db.php';
 

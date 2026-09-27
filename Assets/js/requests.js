@@ -1,20 +1,23 @@
+// Manage requests.
 
 const PAGE_SIZE = 10;
 const personalRequests = [];
 const familyRequests = [];
 
-/* ---------- Icons ---------- */
+// Icons
 
 const ICON_CHECK =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
 const ICON_TRASH =
   '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9 3h6l1 1h4v2H4V4h4l1-1zM6 8h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8zm4 3v7h1.5v-7H10zm2.5 0v7H14v-7h-1.5z"/></svg>';
 
-/* ---------- Table configs ---------- */
+// Table configs
 
+// Escape text before adding it to the page.
 const escapeHtml = (str) =>
   String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Build the request action buttons.
 function actionCell(table, id, who) {
   return `
     <td>
@@ -61,8 +64,9 @@ const TABLES = {
   },
 };
 
-/* Rendering the requests */
+// Rendering the requests
 
+// Render table.
 function renderTable(key) {
   const t = TABLES[key];
   const total = t.data.length;
@@ -84,6 +88,7 @@ function renderTable(key) {
   renderPager(key, pages);
 }
 
+// Render pager.
 function renderPager(key, pages) {
   const t = TABLES[key];
   let html = `<button class="page-btn" type="button" data-page="${t.page - 1}" aria-label="Previous page" ${t.page === 1 ? "disabled" : ""}>&lsaquo;</button>`;
@@ -96,6 +101,7 @@ function renderPager(key, pages) {
   t.pager.innerHTML = html;
 }
 
+// Render overview.
 function renderOverview() {
   const personal = personalRequests.length;
   const family = familyRequests.length;
@@ -142,9 +148,10 @@ function renderOverview() {
     `<div class="legend-total"><span class="label">Total Requests</span><span class="value">${total}</span></div>`;
 }
 
-/*  Events */
+// Events
 
 let toastTimer;
+// Show toast.
 function showToast(message) {
   const el = document.getElementById("toast");
   if (!el) return;
@@ -180,7 +187,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-/*  confirmation boxes */
+// confirmation boxes
 
 const CONFIRM = {
   reject: {
@@ -208,6 +215,7 @@ const confirmCancel = document.getElementById("confirm-cancel");
 
 let pending = null; // { action, table, id, trigger }
 
+// Open confirm.
 function openConfirm(action, table, id, trigger) {
   const item = TABLES[table].data.find((r) => r.id === id);
   const cfg = CONFIRM[action];
@@ -240,6 +248,7 @@ function openConfirm(action, table, id, trigger) {
   confirmCancel.focus();
 }
 
+// Close confirm.
 function closeConfirm(restoreFocus = true) {
   confirmModal.classList.remove("is-open");
   confirmModal.setAttribute("aria-hidden", "true");
@@ -250,6 +259,7 @@ function closeConfirm(restoreFocus = true) {
   if (restoreFocus && trigger && document.contains(trigger)) trigger.focus();
 }
 
+// Submit confirm.
 function submitConfirm() {
   if (!pending) return;
 
@@ -315,6 +325,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 
+// Load requests.
 async function loadRequests() {
   try {
     const response = await fetch("../Api/request-api.php");

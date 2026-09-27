@@ -1,3 +1,4 @@
+// Load inventory records and totals.
 
 
 let currentPage = 1;
@@ -9,6 +10,7 @@ const project_base = '/iBHIMS/';
 const API_base = project_base + 'Api/';
 
 const inventory_API = API_base + 'inventory.php';
+const get_medicine_API = API_base + 'get-medicine.php';
 const delete_medicine_API= API_base + 'delete-medicine.php';
 const delete_all_expired_API = API_base + 'delete-medicine.php';
 const update_medicine_API = API_base + 'update-medicine.php';
@@ -1195,7 +1197,7 @@ async function editMedicine(medicineId) {
 
         const url =
             new URL(
-                inventory_API,
+                get_medicine_API,
                 window.location.origin
             );
 
@@ -1236,7 +1238,7 @@ async function editMedicine(medicineId) {
         const medicine =
             result.medicine;
 
-        if (!medicine) {
+        if (!medicine || String(medicine.medicine_id) !== String(medicineId)) {
 
             throw new Error(
                 'Medicine record not found.'
@@ -1294,6 +1296,24 @@ async function editMedicine(medicineId) {
                 'edit-expiration-date'
             );
 
+
+        // Fill the form with the selected medicine before opening it.
+        medicineIdField.value = medicine.medicine_id;
+        medicineNameField.value = medicine.medicine_name ?? '';
+        genericNameField.value = medicine.generic_name ?? '';
+
+        // Keep categories that are not in the default list.
+        const categoryId = String(medicine.category_id ?? '');
+        if (categoryId && !Array.from(categoryField.options).some(option => option.value === categoryId)) {
+            categoryField.add(new Option(medicine.category_name || 'Current category', categoryId));
+        }
+        categoryField.value = categoryId;
+        statusField.value = medicine.status ?? '';
+        dosageField.value = medicine.dosage ?? '';
+        unitField.value = medicine.unit ?? '';
+        quantityField.value = medicine.stock_units ?? 0;
+        reorderLevelField.value = medicine.reorder_level ?? 0;
+        expirationDateField.value = (medicine.expiration_date ?? '').slice(0, 10);
 
         showEditMedicineError('');
 
@@ -1675,93 +1695,77 @@ function setupCategoryFilter() {
 
 // Delete expired medicines
 
-// setup delete all expired
+// Confirm removal of expired medicines using the page modal.
 function setupDeleteAllExpired() {
+    const button = document.getElementById('delete-all-expired-btn');
+    const overlay = document.getElementById('delete-expired-overlay');
+    const cancel = document.getElementById('delete-expired-cancel');
+    const close = document.getElementById('delete-expired-close');
+    const confirmButton = document.getElementById('delete-expired-confirm');
+    const message = document.getElementById('delete-expired-message');
+    if (!button || !overlay) return;
+    let busy = false;
 
-    const button = document.getElementById(
-        'delete-all-expired-btn'
-    );
-
-    if (!button) {
-        return;
+    // Close the dialog when no request is running.
+    function closeModal() {
+        if (busy) return;
+        overlay.classList.remove('open');
+        button.focus();
     }
 
-    
-    button.addEventListener('click', async function () {
-
-        const expiredCount = Number(
-            document.getElementById('expired')?.textContent || 0
-        );
-
-        if (expiredCount <= 0) {
-            alert('There are no expired medicines to remove.');
-            return;
-        }
-
-        const confirmed = confirm(
-            `Remove all ${expiredCount} expired medicine(s) from inventory?` +
-            'Medicines with existing records will be marked Inactive. Medicines without existing records will be permanently deleted.'
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        button.disabled = true;
-
-        try {
-
-            const formData = new FormData();
-            formData.append('delete_all_expired', '1');
-
-            const response = await fetch(
-                delete_all_expired_API,
-                {
-                    method: 'POST',
-                    body: formData
-                }
-            );
-
-            const result = await readApiResponse(
-                response,
-                'Remove expired medicines'
-            );
-
-            if (!result.success) {
-                throw new Error(
-                    result.message ||
-                    'Unable to remove expired medicines.'
-                );
-            }
-
-            alert(
-                result.message ||
-                'Expired medicines removed successfully.'
-            );
-
-            currentPage = 1;
-            await loadInventory();
-
-        } catch (error) {
-
-            console.error(
-                'Remove Expired Medicines Error:',
-                error
-            );
-
-            alert(
-                error.message ||
-                'Unable to remove expired medicines.'
-            );
-
-        } finally {
-
-            button.disabled = false;
-
-        }
-
+    // Show the question without deleting any medicine yet.
+    button.addEventListener('click', function () {
+        message.textContent = 'Do you want to delete all expired medicines?';
+        confirmButton.hidden = false;
+        cancel.textContent = 'Cancel';
+        overlay.classList.add('open');
+        cancel.focus();
+    });
+    cancel.addEventListener('click', closeModal);
+    close.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (event) {
+        if (event.target === overlay) closeModal();
     });
 
+    // Keep keyboard focus inside the open dialog.
+    document.addEventListener('keydown', function (event) {
+        if (!overlay.classList.contains('open')) return;
+        if (event.key === 'Escape') closeModal();
+        if (event.key === 'Tab') {
+            const buttons = Array.from(overlay.querySelectorAll('button')).filter(item => !item.hidden && !item.disabled);
+            if (!buttons.length) { event.preventDefault(); return; }
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    });
+
+    // Delete only after confirmation and show the result in the dialog.
+    confirmButton.addEventListener('click', async function () {
+        if (busy) return;
+        busy = true;
+        button.disabled = confirmButton.disabled = cancel.disabled = close.disabled = true;
+        message.textContent = 'Deleting expired medicines...';
+        try {
+            const formData = new FormData();
+            formData.append('delete_all_expired', '1');
+            const response = await fetch(delete_all_expired_API, { method: 'POST', body: formData });
+            const result = await readApiResponse(response, 'Remove expired medicines');
+            if (!result.success) throw new Error(result.message || 'Unable to delete expired medicines.');
+            message.textContent = result.message || 'Expired medicines deleted successfully.';
+            confirmButton.hidden = true;
+            cancel.textContent = 'Close';
+            currentPage = 1;
+            await loadInventory();
+        } catch (error) {
+            message.textContent = error.message || 'Unable to delete expired medicines.';
+        } finally {
+            busy = false;
+            button.disabled = confirmButton.disabled = cancel.disabled = close.disabled = false;
+            cancel.focus();
+        }
+    });
 }
 
 
@@ -1943,6 +1947,7 @@ function setupEditMedicineModal() {
             const field = document.getElementById(id);
             if (field && field.closest('.field')) {
                 field.closest('.field').style.display = 'none';
+                field.disabled = true;
             }
         });
 

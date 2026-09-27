@@ -1,3 +1,4 @@
+-- Create the database tables and sample records.
 DROP DATABASE IF EXISTS ibhims;
 
 CREATE DATABASE ibhims;

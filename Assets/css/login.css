@@ -1,3 +1,4 @@
+/* Style login. */
 ﻿/* Login page visual system */
 .main-cont {
     display: flex;
@@ -209,6 +210,4 @@ form a:hover { color: #1d5631; text-decoration: underline; }
 }
 
 
-.main-cont {
-    background: linear-gradient(135deg, #edf5ef 0%, #f7f8f3 52%, #e4efe7 100%);
-}
+.main-cont { background: linear-gradient(61deg, #10892e, #304736, #a6d4b2, #d5e8d6); background-size: 600% 600%; animation: loginBg 10s ease-in-out infinite; }

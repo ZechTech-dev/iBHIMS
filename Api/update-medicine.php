@@ -1,4 +1,5 @@
 <?php
+// Validate and save medicine changes.
 require_once __DIR__ . "/../process/access-control.php";
 requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 ?>

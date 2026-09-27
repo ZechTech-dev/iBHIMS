@@ -1,4 +1,5 @@
 <?php
+// Manage forgot password.
 session_start();
 
 $error = $_SESSION["forgot_error"] ?? "";

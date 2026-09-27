@@ -1,4 +1,5 @@
 <?php
+// Check login details and start the user session.
 
 session_start();
 

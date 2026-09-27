@@ -1,4 +1,5 @@
 <?php
+// Load inventory records and totals.
 require_once __DIR__ . "/../process/access-control.php";
 requireRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 ?>
@@ -66,6 +67,7 @@ $userRole = strtoupper($_SESSION["role"] ?? "");
         rel="stylesheet"
     >
 
+<link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/modals.css">
 </head>
 
 <body>
@@ -867,6 +869,23 @@ include '../config/db.php';
     </section>
 
     
+
+    <!-- Confirm deletion of all expired medicines. -->
+    <div class="modal-overlay" id="delete-expired-overlay">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="delete-expired-title" aria-describedby="delete-expired-message">
+            <div class="modal-header">
+                <h3 id="delete-expired-title">Delete Expired Medicines</h3>
+                <button type="button" class="modal-close" id="delete-expired-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-form">
+                <p id="delete-expired-message" aria-live="polite">Do you want to delete all expired medicines?</p>
+                <div class="delete-expired-actions">
+                    <button type="button" class="btn modal-submit" id="delete-expired-cancel">Cancel</button>
+                    <button type="button" class="btn modal-submit" id="delete-expired-confirm">Delete All</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div
         class="modal-overlay"
