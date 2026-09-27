@@ -51,7 +51,7 @@ $userRole = strtoupper($_SESSION["role"] ?? "");
 
     <link
         rel="stylesheet"
-        href="/iBHIMS/Assets/css/inventory.css"
+        href="/iBHIMS/Assets/css/inventory.css?v=stock-retention-1"
     >
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -145,9 +145,13 @@ include '../config/db.php';
 
         <div class="card recent-stock">
 
-            <h3 class="card-title">
-                Recent Stock Count
-            </h3>
+            <div class="stock-count-heading">
+                <h3 class="card-title">Recent Stock Count</h3>
+                <span class="stock-retention-info">
+                    <button type="button" class="stock-retention-toggle" aria-label="Stock count retention information" aria-describedby="stock-retention-tip">i</button>
+                    <span id="stock-retention-tip" role="tooltip">Stock counts past 6 months are automatically deleted</span>
+                </span>
+            </div>
 
             <ul
                 class="stock-count-list"
@@ -1551,7 +1555,7 @@ include '../config/db.php';
     const userRole = <?php echo json_encode($userRole); ?>;
 </script>
 
-<script src="../Assets/js/inventory.js"></script>
+<script src="../Assets/js/inventory.js?v=stock-retention-1"></script>
 
 
 

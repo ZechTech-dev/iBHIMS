@@ -14,7 +14,7 @@ requireLogin();
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
-    <link rel="stylesheet" href="/iBHIMS/Assets/css/dashboard.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/dashboard.css?v=inventory-status-2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,9 +40,7 @@ requireLogin();
 
         <section class="dashboard-grid" id="dashboard-content" aria-busy="true">
 
-            <!-- =========================
-                 WELCOME CARD
-            ========================== -->
+        <!-- Welcome -->
 
             <article class="dashboard-card welcome-card">
 
@@ -74,16 +72,11 @@ requireLogin();
                     See More
                 </a>
 
-                <a href="../process/logout.php">
-                    Logout
-                </a>
+            
 
             </article>
 
-
-            <!-- =========================
-                 PATIENT STATISTICS
-            ========================== -->
+<!-- Patients statitics -->
 
             <section class="stats-stack" aria-label="Patient statistics">
 
@@ -130,10 +123,7 @@ requireLogin();
 
             </section>
 
-
-            <!-- =========================
-                 DATE AND TIME
-            ========================== -->
+<!-- date and time -->
 
             <article class="dashboard-card date-card">
 
@@ -164,10 +154,7 @@ requireLogin();
             </article>
 
 
-            <!-- =========================
-                 UPCOMING CONSULTATIONS
-            ========================== -->
-
+           <!-- Upcoming consultations -->
             <article class="dashboard-card consultations-card">
 
                 <div class="card-heading">
@@ -194,10 +181,7 @@ requireLogin();
 
             </article>
 
-
-            <!-- =========================
-                 MEDICAL INVENTORY
-            ========================== -->
+<!-- medical inventory -->
 
             <article class="dashboard-card inventory-card">
 
@@ -240,12 +224,14 @@ requireLogin();
 
                 </div>
 
-            </article>
+                <p id="inventory-message" role="status" hidden></p>
+                <!-- Pagination controls are populated by dashboard.js using the API page data. -->
+                <nav id="inventory-pagination" class="inventory-pagination" aria-label="Medical inventory pages"></nav>
 
+            </article>  
+            
 
-            <!-- =========================
-                 SERVICE OVERVIEW
-            ========================== -->
+<!-- Service overview -->
 
             <article class="dashboard-card service-card">
 
@@ -274,10 +260,7 @@ requireLogin();
             </article>
 
 
-            <!-- =========================
-                 EMPLOYEES
-            ========================== -->
-
+           <!-- Employees -->
             <article class="dashboard-card employees-card">
 
                 <div class="card-heading">
@@ -336,7 +319,7 @@ requireLogin();
 
     <!-- Dashboard JavaScript -->
     <script
-        src="/iBHIMS/Assets/js/dashboard.js"
+        src="/iBHIMS/Assets/js/dashboard.js?v=inventory-status-2"
         defer></script>
 
 </body>
