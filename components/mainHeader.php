@@ -27,7 +27,6 @@
             <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
                 <a href="../pages/reports.php">Reports</a>
             <?php endif; ?>
-            <a href="../pages/requests.php">Requests</a>
         </nav>
         <div class="nav-actions">
             <!-- notif bell -->

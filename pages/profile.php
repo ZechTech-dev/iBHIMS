@@ -66,7 +66,7 @@ if (empty($_SESSION['user_id'])) {
                 </div>
             </div>
 
-            <form class="logout-form" action="../process/logout.php" method="post">
+            <form class="logout-form" action="" method="post">
                 <button class="logout-btn" type="submit">Logout</button>
             </form>
         </section>
