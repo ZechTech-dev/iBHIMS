@@ -1,3 +1,4 @@
+/* Style requests. */
 :root {
     --green: #2f9e5f;
     --green-dark: #1f7a49;
@@ -74,7 +75,7 @@ body {
     outline-offset: 2px;
 }
 
-/* ---- Summary row ---- */
+/* Summary row */
 .stats {
     display: grid;
     grid-template-columns: 1fr 1.12fr 1fr;
@@ -145,7 +146,7 @@ body {
     color: rgba(255, 255, 255, 0.82);
 }
 
-/* ---- Overview card ---- */
+/* Overview card */
 .overview {
     display: flex;
     flex-direction: column;
@@ -224,7 +225,7 @@ body {
     font-weight: 700;
 }
 
-/* ---- Table panels ---- */
+/* Table panels */
 .panels {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -540,7 +541,7 @@ td.empty {
     color: var(--r-trash);
 }
 
-/* ---- Table footer and pagination ---- */
+/* Table footer and pagination */
 .table-footer {
     display: flex;
     align-items: center;
@@ -863,7 +864,7 @@ body.confirm-open {
     display: none;
 }
 
-/* ---- Toast ---- */
+/* Toast */
 .toast {
     position: fixed;
     left: 50%;
@@ -888,7 +889,7 @@ body.confirm-open {
     transform: translate(-50%, 0);
 }
 
-/* ---- Responsive ---- */
+/* Responsive */
 @media (max-width: 1200px) {
     .stats {
         grid-template-columns: 1fr 1fr;

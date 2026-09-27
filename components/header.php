@@ -1,3 +1,4 @@
+<!-- Manage header. -->
 <header>
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/header.css">
     <div class="navigation">

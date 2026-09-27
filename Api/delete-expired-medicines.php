@@ -1,4 +1,9 @@
 <?php
+// Manage delete-expired-medicines.
+require_once __DIR__ . "/../process/access-control.php";
+requireApiRole(["ADMIN", "SUPERADMIN"]);
+?>
+<?php
 
 require_once '../config/db.php';
 

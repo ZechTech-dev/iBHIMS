@@ -20,9 +20,22 @@
 
 <body>
 
-    <?php include '../components/header.php'; 
+    <?php
+// Manage landing page.
+ include '../components/header.php'; 
     
-    require_once __DIR__ . '/../process/access-control.php';?>
+    require_once __DIR__ . '/../process/access-control.php';
+    
+    include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    session_start();
+    
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }?>
 
     <main class="content">
 

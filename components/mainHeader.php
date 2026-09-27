@@ -10,13 +10,23 @@
             </div>
 
         </div>
-        <?php include "../process/access-control.php"; ?>
+        <?php
+// Manage main header.
+ require_once "../process/access-control.php"; ?>
         <nav id="main-navigation">
             <a href="../pages/dashboard.php">Home</a>
-            <a href="../pages/patients.php">Patients</a>
-            <a href="../pages/employees.php">Employees</a>
-            <a href="../pages/inventory.php">Inventory</a>
-            <a href="../pages/reports.php">Reports</a>
+            <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
+                <a href="../pages/patients.php">Patients</a>
+            <?php endif; ?>
+            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
+                <a href="../pages/employees.php">Employees</a>
+            <?php endif; ?>
+            <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
+                <a href="../pages/inventory.php">Inventory</a>
+            <?php endif; ?>
+            <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>
+                <a href="../pages/reports.php">Reports</a>
+            <?php endif; ?>
             <a href="../pages/requests.php">Requests</a>
         </nav>
         <div class="nav-actions">
@@ -40,6 +50,13 @@
                     </path>
                 </svg>
             </a>
+            <div>
+                <button class="navbar-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
             <div>
                 <button class="navbar-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation">
                     <span class="bar"></span>

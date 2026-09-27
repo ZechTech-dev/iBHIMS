@@ -1,4 +1,5 @@
-<?php 
+<?php
+// Manage register-process. 
 
 include '../config/db.php';
 

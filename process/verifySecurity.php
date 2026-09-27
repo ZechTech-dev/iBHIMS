@@ -1,4 +1,5 @@
 <?php
+// Manage verify security.
 session_start();
 
 if (!isset($_SESSION["reset_user_id"]) || !isset($_SESSION["reset_attempts"])) {

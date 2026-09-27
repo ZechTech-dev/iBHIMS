@@ -1,3 +1,4 @@
+-- Create the database tables and sample records.
 DROP DATABASE IF EXISTS ibhims;
 
 CREATE DATABASE ibhims;
@@ -81,8 +82,6 @@ CREATE TABLE medicines (
     stock_units INT NOT NULL DEFAULT 0,
     reorder_level INT NOT NULL DEFAULT 20,
     expiration_date DATE,
-    batch_number VARCHAR(100) NOT NULL UNIQUE,
-    supplier VARCHAR(150),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
@@ -359,72 +358,27 @@ VALUES
  '09170000104', 'O-', 'Lina Torres');
 
 INSERT INTO medicine_categories (category_name) VALUES
-('Analgesics'),
-('Antibiotic'),
-('Antihypertensives'),
-('Antidiabetics'),
-('Antihistamines'),
-('Gastrointestinal'),
+('Pain Relief & Fever'),
+('Antibiotics'),
+('High Blood Pressure'),
+('Diabetes'),
+('Allergy'),
+('Stomach & Digestion'),
 ('Vitamins & Supplements'),
-('Respiratory'),
-('Other');
+('Cough, Cold & Breathing'),
+('Other'),
+('Worms & Parasites'),
+('Skin Care'),
+('Reproductive Health');
 
 INSERT INTO medicines
 (medicine_name, generic_name, category_id, status, dosage, unit,
- stock_units, reorder_level, expiration_date, batch_number, supplier)
+ stock_units, reorder_level, expiration_date)
 VALUES
-(
-    'Paracetamol 500mg',
-    'Paracetamol',
-    1,
-    'Low Stock',
-    '500mg',
-    'tablet',
-    10,
-    20,
-    DATE_ADD(CURDATE(), INTERVAL 90 DAY),
-    'TMP-001',
-    'Health Supplies Co.'
-),
-(
-    'Amoxicillin 500mg',
-    'Amoxicillin',
-    2,
-    'In Stock',
-    '500mg',
-    'capsule',
-    80,
-    20,
-    DATE_ADD(CURDATE(), INTERVAL 12 DAY),
-    'TMP-002',
-    'Health Supplies Co.'
-),
-(
-    'Amlodipine 5mg',
-    'Amlodipine',
-    3,
-    'In Stock',
-    '5mg',
-    'tablet',
-    60,
-    20,
-    DATE_ADD(CURDATE(), INTERVAL 180 DAY),
-    'TMP-003',
-    'Medical Depot'
-),
-(
-    'Vitamin C 500mg',
-    'Ascorbic Acid',
-    7,
-    'Expired',
-    '500mg',
-    'tablet',
-    15,
-    20,
-    DATE_SUB(CURDATE(), INTERVAL 7 DAY),
-    'TMP-004',
-    'Medical Depot'
-);
+('Paracetamol 500mg', 'Paracetamol', 1, 'Low Stock', '500mg', 'tablet', 10, 20, DATE_ADD(CURDATE(), INTERVAL 90 DAY)),
+('Amoxicillin 500mg', 'Amoxicillin', 2, 'In Stock', '500mg', 'capsule', 80, 20, DATE_ADD(CURDATE(), INTERVAL 12 DAY)),
+('Amlodipine 5mg', 'Amlodipine', 3, 'In Stock', '5mg', 'tablet', 60, 20, DATE_ADD(CURDATE(), INTERVAL 180 DAY)),
+('Vitamin C 500mg', 'Ascorbic Acid', 7, 'Expired', '500mg', 'tablet', 15, 20, DATE_SUB(CURDATE(), INTERVAL 7 DAY));
 
 INSERT INTO consultations
 (patient_id, medicine_id, diagnosis, frequency, duration,

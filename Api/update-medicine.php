@@ -1,4 +1,9 @@
 <?php
+// Validate and save medicine changes.
+require_once __DIR__ . "/../process/access-control.php";
+requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+?>
+<?php
 
 require_once '../config/db.php';
 
@@ -30,7 +35,6 @@ $unit = trim($_POST['unit'] ?? '');
 $quantity = $_POST['quantity'] ?? '';
 $reorder_level = $_POST['reorderLevel'] ?? '';
 $expiration_date = $_POST['expirationDate'] ?? '';
-$supplier = trim($_POST['supplier'] ?? '');
 
 // Validation
 
@@ -47,6 +51,88 @@ if (!ctype_digit((string)$medicine_id) || (int)$medicine_id <= 0) {
 
 $medicine_id = (int)$medicine_id;
 
+// BHW users can update stock count only. Other medicine details remain protected.
+if (isRole("BHW")) {
+    $stockUnits = $_POST["quantity"] ?? "";
+
+    if ($stockUnits === "" || !ctype_digit((string)$stockUnits)) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Stock count must be a whole number of 0 or greater."
+        ]);
+        exit;
+    }
+
+    $stockUnits = (int)$stockUnits;
+
+    $currentQuery = $connection->prepare(
+        "SELECT reorder_level, status FROM medicines WHERE medicine_id = ? LIMIT 1"
+    );
+
+    if (!$currentQuery) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Unable to update stock level."
+        ]);
+        exit;
+    }
+
+    $currentQuery->bind_param("i", $medicine_id);
+    $currentQuery->execute();
+    $currentResult = $currentQuery->get_result();
+    $currentMedicine = $currentResult->fetch_assoc();
+    $currentQuery->close();
+
+    if (!$currentMedicine) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Medicine not found."
+        ]);
+        exit;
+    }
+
+    $newStatus = $currentMedicine["status"];
+
+    if ($newStatus !== "Expired" && $newStatus !== "Inactive") {
+        if ($stockUnits === 0) {
+            $newStatus = "Out of Stock";
+        } elseif ($stockUnits <= (int)$currentMedicine["reorder_level"]) {
+            $newStatus = "Low Stock";
+        } else {
+            $newStatus = "In Stock";
+        }
+    }
+
+    $stockUpdate = $connection->prepare(
+        "UPDATE medicines SET stock_units = ?, status = ? WHERE medicine_id = ?"
+    );
+
+    if (!$stockUpdate) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Unable to update stock level."
+        ]);
+        exit;
+    }
+
+    $stockUpdate->bind_param("isi", $stockUnits, $newStatus, $medicine_id);
+
+    if (!$stockUpdate->execute()) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Unable to update stock level."
+        ]);
+        exit;
+    }
+
+    $stockUpdate->close();
+
+    echo json_encode([
+        "success" => true,
+        "message" => "Stock level updated successfully."
+    ]);
+    exit;
+}
 
 if ($medicine_name === '') {
     echo json_encode([
@@ -144,15 +230,6 @@ if (!$date_object || $date_object->format('Y-m-d') !== $expiration_date) {
     exit;
 }
 
-if ($supplier === '') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Supplier is required.'
-    ]);
-    exit;
-}
-
-
 $check_medicine = $connection->prepare(
     'SELECT medicine_id FROM medicines WHERE medicine_id = ? LIMIT 1'
 );
@@ -220,7 +297,6 @@ $query = '
         stock_units = ?,
         reorder_level = ?,
         expiration_date = ?,
-        supplier = ?,
         updated_at = CURRENT_TIMESTAMP
     WHERE medicine_id = ?
 ';
@@ -236,7 +312,7 @@ if (!$stmt) {
 }
 
 $stmt->bind_param(
-    'ssisssiissi',
+    'ssisssiisi',
     $medicine_name,
     $generic_name,
     $category_id,
@@ -246,7 +322,6 @@ $stmt->bind_param(
     $quantity,
     $reorder_level,
     $expiration_date,
-    $supplier,
     $medicine_id
 );
 

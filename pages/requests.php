@@ -1,4 +1,9 @@
 <?php
+// Manage requests.
+require_once __DIR__ . "/../process/access-control.php";
+requireLogin();
+?>
+<?php
 /*session_start();
 require_once __DIR__ . '/../process/access-control.php';
 requireManagement(); */
@@ -23,7 +28,18 @@ requireManagement(); */
 </head>
 
 <body>
-    <?php require_once("../components/mainHeader.php") ?>
+    <?php require_once("../components/mainHeader.php") ;
+    
+    include '../config/db.php';
+    $db = new Database();
+    $connection = $db->getConnection();
+    
+    
+
+    
+    if(!isset($_SESSION['user_id'])){
+        header("Location: ../auth/login.php");
+    }?>
     <main class="page">
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
