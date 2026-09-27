@@ -5,20 +5,14 @@ CREATE DATABASE ibhims;
 USE ibhims;
 
 
--- =========================================================
--- ROLES
--- =========================================================
-
+-- roles
 CREATE TABLE roles (
     role_id INT AUTO_INCREMENT PRIMARY KEY,
     role_name VARCHAR(50) NOT NULL UNIQUE
 );
 
 
--- =========================================================
--- USERS
--- =========================================================
-
+-- users
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     role_id INT NOT NULL,
@@ -44,10 +38,7 @@ CREATE TABLE users (
 );
 
 
--- =========================================================
--- SECURITY QUESTIONS
--- =========================================================
-
+-- security questions
 CREATE TABLE security_questions (
     security_question_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -64,10 +55,7 @@ CREATE TABLE security_questions (
 );
 
 
--- =========================================================
--- PATIENTS
--- =========================================================
-
+-- patients
 CREATE TABLE patients (
     patient_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL UNIQUE,
@@ -83,20 +71,14 @@ CREATE TABLE patients (
 );
 
 
--- =========================================================
--- MEDICINE CATEGORIES
--- =========================================================
-
+-- medicine categories
 CREATE TABLE medicine_categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(100) NOT NULL UNIQUE
 );
 
 
--- =========================================================
--- MEDICINES
--- =========================================================
-
+-- medicines
 CREATE TABLE medicines (
     medicine_id INT AUTO_INCREMENT PRIMARY KEY,
     medicine_name VARCHAR(150) NOT NULL,
@@ -123,7 +105,7 @@ CREATE TABLE medicines (
 
 
 -- =========================================================
--- CONSULTATIONS
+-- consultations
 CREATE TRIGGER medicines_status_before_insert
 BEFORE INSERT ON medicines
 FOR EACH ROW
@@ -167,10 +149,7 @@ CREATE TABLE consultations (
 );
 
 
--- =========================================================
--- PRESCRIPTIONS
--- =========================================================
-
+-- prescriptions
 CREATE TABLE prescriptions (
     prescription_id INT AUTO_INCREMENT PRIMARY KEY,
     consultation_id INT NOT NULL,
@@ -185,10 +164,7 @@ CREATE TABLE prescriptions (
 );
 
 
--- =========================================================
--- AUDIT LOGS
--- =========================================================
-
+-- audit logs
 CREATE TABLE audit_logs (
     log_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -199,10 +175,7 @@ CREATE TABLE audit_logs (
 );
 
 
--- =========================================================
--- INVENTORY TRANSACTIONS
--- =========================================================
-
+-- inventory transactions
 CREATE TABLE inventory_transactions (
     transaction_id INT AUTO_INCREMENT PRIMARY KEY,
     medicine_id INT NOT NULL,
@@ -223,10 +196,7 @@ CREATE TABLE inventory_transactions (
 );
 
 
--- =========================================================
--- STOCK COUNTS
--- =========================================================
-
+-- stock counts
 CREATE TABLE stock_counts (
     stock_count_id INT AUTO_INCREMENT PRIMARY KEY,
     count_date DATE NOT NULL,
@@ -242,10 +212,7 @@ CREATE TABLE stock_counts (
 );
 
 
--- =========================================================
--- STOCK COUNT ITEMS
--- =========================================================
-
+-- stock count items
 CREATE TABLE stock_count_items (
     stock_count_item_id INT AUTO_INCREMENT PRIMARY KEY,
     stock_count_id INT NOT NULL,
@@ -262,10 +229,7 @@ CREATE TABLE stock_count_items (
 );
 
 
--- =========================================================
--- DOCUMENT TYPES
--- =========================================================
-
+-- document types
 CREATE TABLE document_types (
     document_type_id INT AUTO_INCREMENT PRIMARY KEY,
     document_name VARCHAR(100) NOT NULL UNIQUE,
@@ -273,20 +237,14 @@ CREATE TABLE document_types (
 );
 
 
--- =========================================================
--- REQUEST NATURES
--- =========================================================
-
+-- request natures
 CREATE TABLE request_natures (
     nature_id INT AUTO_INCREMENT PRIMARY KEY,
     nature_name VARCHAR(100) NOT NULL UNIQUE
 );
 
 
--- =========================================================
--- DOCUMENT REQUESTS
--- =========================================================
-
+-- document requests
 CREATE TABLE document_requests (
     request_id INT AUTO_INCREMENT PRIMARY KEY,
     patient_id INT NULL,
@@ -332,10 +290,7 @@ CREATE TABLE document_requests (
 );
 
 
--- =========================================================
--- INSERT ROLES
--- =========================================================
-
+-- insert roles
 INSERT INTO roles (role_name) VALUES
 ('Super Administrator'),
 ('Administrator'),
@@ -344,10 +299,7 @@ INSERT INTO roles (role_name) VALUES
 ('Barangay Captain');
 
 
--- =========================================================
--- INSERT USERS
--- =========================================================
-
+-- insert users
 INSERT INTO users (
     role_id,
     purok_id,
@@ -431,10 +383,7 @@ VALUES
 );
 
 
--- =========================================================
--- SECURITY QUESTIONS
--- =========================================================
-
+-- security questions
 INSERT INTO security_questions
 (user_id, question_type, question, answer_hash)
 VALUES
@@ -459,10 +408,7 @@ VALUES
 (4, 'mother_maiden', 'What is your mother''s maiden name?', MD5('mother'));
 
 
--- =========================================================
--- MEDICINE CATEGORIES
--- =========================================================
-
+-- medicine categories
 INSERT INTO medicine_categories (category_name) VALUES
 ('Pain Relief & Fever'),
 ('Antibiotics'),
@@ -478,10 +424,7 @@ INSERT INTO medicine_categories (category_name) VALUES
 ('Reproductive Health');
 
 
--- =========================================================
--- PATIENTS
--- =========================================================
-
+-- patients
 INSERT INTO patients (
     user_id,
     middle_name,
@@ -535,10 +478,7 @@ VALUES
 );
 
 
--- =========================================================
--- MEDICINES
--- =========================================================
-
+-- medicines
 INSERT INTO medicines (
     medicine_name,
     generic_name,
@@ -597,10 +537,7 @@ VALUES
 );
 
 
--- =========================================================
--- CONSULTATIONS
--- =========================================================
-
+-- consultations
 INSERT INTO consultations (
     patient_id,
     medicine_id,
@@ -703,10 +640,7 @@ VALUES
 );
 
 
--- =========================================================
--- PRESCRIPTIONS
--- =========================================================
-
+-- prescriptions
 INSERT INTO prescriptions (
     consultation_id,
     medicine_id,
@@ -725,10 +659,7 @@ VALUES
 (8, 3, '5mg', 'Once daily', '30 days');
 
 
--- =========================================================
--- INVENTORY TRANSACTIONS
--- =========================================================
-
+-- inventory transactions
 INSERT INTO inventory_transactions (
     medicine_id,
     user_id,
@@ -764,10 +695,7 @@ VALUES
 );
 
 
--- =========================================================
--- STOCK COUNTS
--- =========================================================
-
+-- stock counts
 INSERT INTO stock_counts (
     count_date,
     counted_by,
@@ -783,10 +711,7 @@ VALUES
 );
 
 
--- =========================================================
--- STOCK COUNT ITEMS
--- =========================================================
-
+-- stock count items
 INSERT INTO stock_count_items (
     stock_count_id,
     medicine_id,
@@ -800,10 +725,7 @@ VALUES
 (1, 4, 15, 15);
 
 
--- =========================================================
--- DOCUMENT TYPES
--- =========================================================
-
+-- document types
 INSERT INTO document_types (
     document_name,
     description
@@ -819,10 +741,7 @@ VALUES
 );
 
 
--- =========================================================
--- REQUEST NATURES
--- =========================================================
-
+-- request natures
 INSERT INTO request_natures (
     nature_name
 )
@@ -831,10 +750,7 @@ VALUES
 ('Immediate Family');
 
 
--- =========================================================
--- DOCUMENT REQUESTS
--- =========================================================
-
+-- document requests
 INSERT INTO document_requests (
     patient_id,
     document_type_id,
@@ -988,10 +904,7 @@ VALUES
 );
 
 
--- =========================================================
--- AUDIT LOGS
--- =========================================================
-
+-- audit logs
 INSERT INTO audit_logs (
     user_id,
     activity,
@@ -1020,7 +933,7 @@ VALUES
 );
 
 
--- Select your existing iBHIMS database before running this script as a database administrator.
+-- select your existing ibhims database before running this script as a database administrator
 DROP EVENT IF EXISTS delete_old_stock_counts;
 
 DELIMITER $$
@@ -1046,5 +959,5 @@ BEGIN
 END$$
 DELIMITER ;
 
--- Enable daily cleanup while MySQL is running.
+-- enable daily cleanup while mysql is running
 SET GLOBAL event_scheduler = ON;
