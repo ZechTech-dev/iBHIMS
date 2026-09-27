@@ -4,6 +4,7 @@ requireLogin();
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,13 +28,14 @@ requireLogin();
 
     <main class="dashboard-page">
 
-        <div class="dashboard-breadcrumb">
-            Dashboard
+        <div class="dashboard-header">
+           <h1>Dashboard</h1>
+           <p>Centralized Barangay Magtanggol health overview</p> 
         </div>
 
         <div id="dashboard-message" role="status" aria-live="polite" hidden>
             <span id="dashboard-message-text"></span>
-            
+
         </div>
 
         <section class="dashboard-grid" id="dashboard-content" aria-busy="true">
@@ -68,7 +70,7 @@ requireLogin();
 
                 </div>
 
-                <a class="see-more" href="../pages/patients.php">
+                <a class="see-more" href="../pages/profile.php">
                     See More
                 </a>
 
@@ -142,8 +144,7 @@ requireLogin();
                         fill="none"
                         stroke="currentColor"
                         stroke-width="1.8"
-                        aria-hidden="true"
-                    >
+                        aria-hidden="true">
                         <rect x="3" y="4" width="18" height="17" rx="2"></rect>
                         <path d="M8 2v4M16 2v4M3 9h18"></path>
                     </svg>
@@ -156,8 +157,7 @@ requireLogin();
 
                 <strong
                     class="live-time"
-                    id="dashboard-time"
-                >
+                    id="dashboard-time">
                     00:00:00
                 </strong>
 
@@ -184,8 +184,7 @@ requireLogin();
 
                 <div
                     class="consultation-list"
-                    id="consultations-list"
-                >
+                    id="consultations-list">
 
                     <div class="empty-state compact">
                         Loading consultations...
@@ -259,15 +258,18 @@ requireLogin();
                 </div>
 
                 <p class="empty-state">Consultations this month</p>
-                <div class="table-wrap">
-                    <table class="dashboard-table">
-                        <thead><tr><th>Service</th><th>Total</th></tr></thead>
-                        <tbody id="services-body">
-                            <tr><td colspan="2" class="table-empty">Loading services...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
 
+                <div class="service-overview-body" id="service-overview-body">
+
+                    <div class="donut-wrap">
+                        <div class="donut-chart" id="service-donut" role="img" aria-label="Consultations by service"></div>
+                    </div>
+
+                    <ul class="donut-legend" id="service-legend">
+                        <li class="empty-state compact">Loading services...</li>
+                    </ul>
+
+                </div>
 
             </article>
 
@@ -335,8 +337,8 @@ requireLogin();
     <!-- Dashboard JavaScript -->
     <script
         src="/iBHIMS/Assets/js/dashboard.js"
-        defer
-    ></script>
+        defer></script>
 
 </body>
+
 </html>

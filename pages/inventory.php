@@ -1,7 +1,7 @@
 <?php
 // Load inventory records and totals.
-require_once __DIR__ . "/../process/access-control.php";
-requireRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
+// require_once __DIR__ . "/../process/access-control.php";
+// requireRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 ?>
 <?php
 
