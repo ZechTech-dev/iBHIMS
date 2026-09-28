@@ -6,19 +6,16 @@ requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 <?php
 
 include '../config/db.php';
+require_once __DIR__ . '/../components/pagination.php';
 
 header('Content-Type: application/json');
 
 $db = new Database();
 $connection = $db->getConnection();
 
-$page = isset($_GET['page'])
+$requested_page = isset($_GET['page'])
     ? max(1, (int) $_GET['page'])
     : 1;
-
-$limit = 10;
-
-$offset = ($page - 1) * $limit;
 
 $category = $_GET['category'] ?? '';
 
@@ -254,7 +251,7 @@ while (
     $expiring_medicines[] = $data_row;
 }
 
-// Delete linked items first so expired stock counts can be removed safely.
+// Delete linked items first so expired stock counts can be removed safely
 try {
     $connection->begin_transaction();
     if (!$connection->query("DELETE items FROM stock_count_items items
@@ -407,6 +404,11 @@ $count_result =
 $filtered_total =
     (int) $count_result
         ->fetch_assoc()['total'];
+
+$pagination = new Pagination($filtered_total, $requested_page, 10);
+$page = $pagination->getCurrentPage();
+$limit = $pagination->getLimit();
+$offset = $pagination->getOffset();
 
 $medicine_sql = "
     SELECT
@@ -573,14 +575,8 @@ if (isset($_GET['medicine_id'])) {
     exit;
 }
 
-// Pagination
-
-$total_pages =
-    $filtered_total > 0
-        ? (int) ceil(
-            $filtered_total / $limit
-        )
-        : 1;
+// Pagination metadata comes from the shared Pagination class.
+$total_pages = $pagination->getTotalPages();
 
 echo json_encode([
 

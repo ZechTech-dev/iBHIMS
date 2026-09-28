@@ -5,6 +5,8 @@ let currentPage = 1;
 let currentCategory = '';
 let currentSearch = '';
 let currentStatus = '';
+let inventoryRequestId = 0;
+let editReturnFocus = null;
 
 const project_base = '/iBHIMS/';
 const API_base = project_base + 'Api/';
@@ -67,6 +69,8 @@ async function readApiResponse(response, actionName) {
 // load inventory
 async function loadInventory() {
 
+    const requestId = ++inventoryRequestId;
+
     try {
 
         const url = new URL(
@@ -120,6 +124,8 @@ async function loadInventory() {
 
         const result = await response.json();
 
+        if (requestId !== inventoryRequestId) return;
+
         if (!result.success) {
 
             throw new Error(
@@ -154,6 +160,8 @@ async function loadInventory() {
         );
 
     } catch (error) {
+
+        if (requestId !== inventoryRequestId) return;
 
         console.error(
             'Inventory API Error:',
@@ -992,16 +1000,18 @@ function renderMedicineTable(records) {
         records.length === 0
     ) {
 
+        const hasFilters = Boolean(currentSearch || currentCategory || currentStatus);
+
         tbody.innerHTML = `
 
             <tr>
 
                     <td
                         colspan="6"
-                        style="text-align:center;"
+                        class="inventory-empty"
                     >
 
-                        No medicines found.
+                        ${hasFilters ? 'No medicines match your search or filters.' : 'No medicines in inventory yet.'}
 
                     </td>
 
@@ -1015,6 +1025,16 @@ function renderMedicineTable(records) {
     
     records.forEach(medicine => {
 
+        const medicineName = String(medicine.medicine_name ?? '');
+        const status = String(medicine.status ?? '').trim();
+        const statusClass = {
+            'In Stock': 'status-instock',
+            'Low Stock': 'status-lowstock',
+            'Out of Stock': 'status-outstock',
+            'Expired': 'status-expired',
+            'Inactive': 'status-inactive'
+        }[status] || '';
+
         const row =
             document.createElement('tr');
 
@@ -1023,7 +1043,7 @@ function renderMedicineTable(records) {
             <td>
 
                 ${escapeHTML(
-                    medicine.medicine_name ?? ''
+                    medicineName
                 )}
 
             </td>
@@ -1038,9 +1058,7 @@ function renderMedicineTable(records) {
 
             <td>
 
-                ${escapeHTML(
-                    medicine.status ?? ''
-                )}
+                <span class="status-pill ${statusClass}">${escapeHTML(status || 'Unknown')}</span>
 
             </td>
 
@@ -1071,7 +1089,7 @@ function renderMedicineTable(records) {
                     type="button"
                     class="action-btn stock-btn"
                     title="Update Stock"
-                    aria-label="Update Stock"
+                    aria-label="Update stock"
                     data-id="${medicine.medicine_id ?? ''}"
                 >
                     Edit
@@ -1082,7 +1100,7 @@ function renderMedicineTable(records) {
                     type="button"
                     class="action-btn edit-btn"
                     title="Edit Medicine"
-                    aria-label="Edit Medicine"
+                    aria-label="Edit medicine"
                     data-id="${medicine.medicine_id ?? ''}"
                 >
                     Edit
@@ -1092,7 +1110,7 @@ function renderMedicineTable(records) {
                     type="button"
                     class="action-btn delete-btn"
                     title="Delete Medicine"
-                    aria-label="Delete Medicine"
+                    aria-label="Delete medicine"
                     data-id="${medicine.medicine_id ?? ''}"
                 >
                     Delete
@@ -1111,6 +1129,8 @@ function renderMedicineTable(records) {
             );
 
         if (editButton) {
+
+            editButton.setAttribute('aria-label', `Edit ${medicineName}`);
 
             editButton.addEventListener(
                 'click',
@@ -1136,6 +1156,8 @@ function renderMedicineTable(records) {
 
         if (stockButton) {
 
+            stockButton.setAttribute('aria-label', `Update stock for ${medicineName}`);
+
             stockButton.addEventListener(
                 'click',
                 function () {
@@ -1152,6 +1174,8 @@ function renderMedicineTable(records) {
             );
 
         if (deleteButton) {
+
+            deleteButton.setAttribute('aria-label', `Delete ${medicineName}`);
 
             deleteButton.addEventListener(
                 'click',
@@ -1178,6 +1202,8 @@ function renderMedicineTable(records) {
 
 // edit medicine
 async function editMedicine(medicineId) {
+
+    editReturnFocus = document.activeElement;
 
     if (!medicineId) {
 
@@ -1336,6 +1362,9 @@ async function editMedicine(medicineId) {
             'open'
         );
 
+        document.body.classList.add('modal-open');
+        (userRole === 'BHW' ? quantityField : medicineNameField).focus();
+
     } catch (error) {
 
         console.error(
@@ -1446,173 +1475,42 @@ async function deleteMedicine(medicineId) {
 
 // Pagination
 
-// update pagination
+// Update the shared pagination component using metadata from the PHP Pagination class.
 function updatePagination(data) {
 
     const pagination =
-        document.getElementById(
-            'pagination'
-        );
+        document.getElementById('pagination');
 
     const showingText =
-        document.getElementById(
-            'showing-text'
-        );
+        document.getElementById('showing-text');
 
-    if (
-        !pagination ||
-        !showingText
-    ) {
+    if (!pagination || !showingText || !data || !window.Pagination) {
         return;
     }
 
-    pagination.innerHTML = '';
+    const page = Number(data.page) || 1;
+    const limit = Number(data.limit) || 10;
+    const totalItems = Number(data.total_items) || 0;
+    const totalPages = Number(data.total_pages) || 1;
 
-    if (!data) {
-        return;
-    }
+    currentPage = page;
 
-    const page =
-        Number(data.page) || 1;
+    Pagination.updateInfo(
+        showingText,
+        page,
+        limit,
+        totalItems,
+        'items'
+    );
 
-    const limit =
-        Number(data.limit) || 10;
-
-    const totalItems =
-        Number(data.total_items) || 0;
-
-    const totalPages =
-        Number(data.total_pages) || 0;
-
-    if (totalItems === 0) {
-
-        showingText.textContent =
-            'Showing 0 to 0 of 0 items';
-
-        return;
-
-    }
-
-    const start =
-        ((page - 1) * limit) + 1;
-
-    const end =
-        Math.min(
-            page * limit,
-            totalItems
-        );
-
-    showingText.textContent =
-        `Showing ${start} to ${end} of ${totalItems} items`;
-
-    const previous =
-        document.createElement('button');
-
-    previous.className =
-        'page-btn';
-
-    previous.textContent =
-        '‹';
-
-    previous.disabled =
-        page <= 1;
-
-    previous.addEventListener(
-        'click',
-        
-        () => {
-
-            if (page > 1) {
-
-                currentPage =
-                    page - 1;
-
-                loadInventory();
-
-            }
-
+    Pagination.render(pagination, {
+        page,
+        totalPages,
+        onPageChange: (nextPage) => {
+            currentPage = nextPage;
+            loadInventory();
         }
-    );
-
-    pagination.appendChild(
-        previous
-    );
-
-    for (
-        let i = 1;
-        i <= totalPages;
-        i++
-    ) {
-
-        const button =
-            document.createElement('button');
-
-        button.className =
-            'page-btn';
-
-        if (i === page) {
-
-            button.classList.add(
-                'active'
-            );
-
-        }
-
-        button.textContent =
-            i;
-
-        button.addEventListener(
-            'click',
-            
-            () => {
-
-                currentPage =
-                    i;
-
-                loadInventory();
-
-            }
-        );
-
-        pagination.appendChild(
-            button
-        );
-
-    }
-
-    const next =
-        document.createElement('button');
-
-    next.className =
-        'page-btn';
-
-    next.textContent =
-        '›';
-
-    next.disabled =
-        page >= totalPages;
-
-    next.addEventListener(
-        'click',
-        
-        () => {
-
-            if (page < totalPages) {
-
-                currentPage =
-                    page + 1;
-
-                loadInventory();
-
-            }
-
-        }
-    );
-
-    pagination.appendChild(
-        next
-    );
-
+    });
 }
 
 // Search and filters
@@ -1842,6 +1740,9 @@ function setupAddMedicineModal() {
             'open'
         );
 
+        document.body.classList.add('modal-open');
+        form.querySelector('input:not([type="hidden"])')?.focus();
+
     }
 
     // close modal
@@ -1850,6 +1751,9 @@ function setupAddMedicineModal() {
         overlay.classList.remove(
             'open'
         );
+
+        document.body.classList.remove('modal-open');
+        openBtn.focus();
 
         form.reset();
 
@@ -1964,6 +1868,9 @@ function setupEditMedicineModal() {
         overlay.classList.remove(
             'open'
         );
+
+        document.body.classList.remove('modal-open');
+        if (editReturnFocus?.isConnected) editReturnFocus.focus();
 
         form.reset();
 
@@ -2356,6 +2263,8 @@ function setupExpiringMedicinesModal() {
 
         overlay.classList.add('open');
 
+        closeButton.focus();
+
         document.body.classList.add(
             'modal-open'
         );
@@ -2367,6 +2276,8 @@ function setupExpiringMedicinesModal() {
     function closeExpiringMedicinesModal() {
 
         overlay.classList.remove('open');
+
+        viewButton.focus();
 
         document.body.classList.remove(
             'modal-open'
@@ -2398,27 +2309,3 @@ document.addEventListener(
 
     }
 );
-
-// Open the stock-count retention tip on click and close it with Escape or an outside click.
-function setupStockRetentionInfo() {
-    const info = document.querySelector('.stock-retention-info');
-    if (!info) return;
-    const button = info.querySelector('button');
-    button.addEventListener('click', function () {
-        info.classList.toggle('is-open');
-    });
-    document.addEventListener('click', function (event) {
-        if (!info.contains(event.target)) info.classList.remove('is-open');
-    });
-    button.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            info.classList.remove('is-open');
-            button.blur();
-        }
-    });
-}
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupStockRetentionInfo);
-} else {
-    setupStockRetentionInfo();
-}
