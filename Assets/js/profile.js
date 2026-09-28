@@ -7,9 +7,13 @@ const AVATAR_PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><pa
 const overlay = document.getElementById('editOverlay');
 const form = document.getElementById('editForm');
 const saveBtn = document.getElementById('saveEdit');
+const photoField = document.getElementById('photoField');
 const uploadBox = document.getElementById('uploadBox');
 const uploadPreview = document.getElementById('uploadPreview');
 const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const photoStatus = document.getElementById('photoStatus');
+const choosePhoto = document.getElementById('choosePhoto');
+const discardPhoto = document.getElementById('discardPhoto');
 const avatarDisplay = document.getElementById('avatarDisplay');
 const avatarInput = document.getElementById('avatarInput');
 const passwordOverlay = document.getElementById('passwordOverlay');
@@ -28,6 +32,9 @@ const fields = {
 let profile = null;
 let selectedPhoto = null;
 let previewDataUrl = null;
+let photoReadId = 0;
+let photoProcessing = false;
+let editReturnFocus = null;
 function displayValue(id, value) {
     document.getElementById(id).textContent = value === null || value === undefined || value === '' ? '—' : value;
 }
@@ -55,24 +62,36 @@ function fullName() {
 }
 
 function renderAvatar() {
-    const source = previewDataUrl || profile?.avatar_url;
-    if (source) {
+    const currentSource = profile?.avatar_url;
+    const previewSource = previewDataUrl || currentSource;
+    if (currentSource) {
         let image = avatarDisplay.querySelector('img');
         if (!image) {
             image = document.createElement('img');
             avatarDisplay.replaceChildren(image);
         }
-        image.src = source;
+        image.src = currentSource;
         image.alt = fullName();
-        uploadPreview.src = source;
+    } else {
+        avatarDisplay.innerHTML = AVATAR_PLACEHOLDER_SVG;
+    }
+
+    if (previewSource) {
+        uploadPreview.src = previewSource;
+        uploadPreview.alt = selectedPhoto ? 'Selected profile photo preview' : 'Current profile photo';
         uploadPreview.hidden = false;
         uploadPlaceholder.hidden = true;
     } else {
-        avatarDisplay.innerHTML = AVATAR_PLACEHOLDER_SVG;
         uploadPreview.hidden = true;
         uploadPreview.removeAttribute('src');
         uploadPlaceholder.hidden = false;
     }
+
+    photoStatus.textContent = selectedPhoto
+        ? `${selectedPhoto.name} selected. Save changes to upload.`
+        : currentSource ? 'Current profile photo.' : 'No profile photo yet.';
+    choosePhoto.textContent = selectedPhoto ? 'Choose another' : currentSource ? 'Change photo' : 'Choose photo';
+    discardPhoto.hidden = !selectedPhoto;
 }
 
 function renderProfile() {
@@ -115,54 +134,94 @@ async function loadProfile() {
     fillForm();
 }
 
-function openModal() {
+function openModal(returnFocus = document.getElementById('avatarBadge')) {
     if (!profile) return;
-    if (!overlay.classList.contains('open')) fillForm();
+    const wasClosed = !overlay.classList.contains('open');
+    if (wasClosed) {
+        fillForm();
+        editReturnFocus = returnFocus;
+    }
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (wasClosed) uploadBox.focus();
 }
 
 function closeModal() {
     overlay.classList.remove('open');
     document.body.style.overflow = '';
+    photoReadId++;
+    photoProcessing = false;
     selectedPhoto = null;
     previewDataUrl = null;
     renderAvatar();
+    if (editReturnFocus?.isConnected) editReturnFocus.focus();
+    editReturnFocus = null;
 }
 
 function handlePhoto(file) {
-    if (!file || !profile) return;
+    if (!file || !profile || saveBtn.disabled) return;
+    const readId = ++photoReadId;
+    photoProcessing = false;
     if (!IMAGE_TYPES.has(file.type)) {
+        renderAvatar();
         AppToast.show('Choose a JPG, PNG, GIF, or WebP image.', 'error');
         return;
     }
     if (file.size <= 0 || file.size >= MAX_PHOTO_BYTES) {
+        renderAvatar();
         AppToast.show('Choose an image under 5 MB.', 'error');
         return;
     }
+    photoProcessing = true;
+    photoStatus.textContent = 'Loading photo preview...';
     const reader = new FileReader();
     reader.onload = () => {
+        if (readId !== photoReadId) return;
         if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+            photoProcessing = false;
+            renderAvatar();
             AppToast.show('Unable to read this image.', 'error');
             return;
         }
         const image = new Image();
         image.onload = () => {
+            if (readId !== photoReadId) return;
+            photoProcessing = false;
             selectedPhoto = file;
             previewDataUrl = reader.result;
             renderAvatar();
             openModal();
             AppToast.show('Photo ready. Select Save Edit to upload it.');
         };
-        image.onerror = () => AppToast.show('Choose a valid image file.', 'error');
+        image.onerror = () => {
+            if (readId !== photoReadId) return;
+            photoProcessing = false;
+            renderAvatar();
+            AppToast.show('Choose a valid image file.', 'error');
+        };
         image.src = reader.result;
     };
-    reader.onerror = () => AppToast.show('Unable to read this image.', 'error');
-    reader.readAsDataURL(file);
+    reader.onerror = () => {
+        if (readId !== photoReadId) return;
+        photoProcessing = false;
+        renderAvatar();
+        AppToast.show('Unable to read this image.', 'error');
+    };
+    try {
+        reader.readAsDataURL(file);
+    } catch {
+        photoProcessing = false;
+        renderAvatar();
+        AppToast.show('Unable to read this image.', 'error');
+    }
 }
 
 async function saveProfile() {
     if (!profile || saveBtn.disabled) return;
+    if (photoProcessing) {
+        AppToast.show('Wait for the photo preview to finish loading.', 'error');
+        return;
+    }
     const name = fields.fullName.value.trim();
     const address = fields.address.value.trim();
     const email = fields.email.value.trim();
@@ -189,6 +248,7 @@ async function saveProfile() {
     }
 
     saveBtn.disabled = true;
+    uploadBox.disabled = choosePhoto.disabled = discardPhoto.disabled = true;
     try {
         const response = await fetch(UPDATE_PROFILE_API_URL, {
             method: 'POST', body, headers: { Accept: 'application/json' }, credentials: 'same-origin'
@@ -208,32 +268,37 @@ async function saveProfile() {
         AppToast.show(error.message || 'Unable to update profile.', 'error');
     } finally {
         saveBtn.disabled = false;
+        uploadBox.disabled = choosePhoto.disabled = discardPhoto.disabled = false;
     }
 }
 
-document.getElementById('openEdit').addEventListener('click', openModal);
+document.getElementById('openEdit').addEventListener('click', event => openModal(event.currentTarget));
 document.getElementById('closeEdit').addEventListener('click', closeModal);
 document.getElementById('cancelEdit').addEventListener('click', closeModal);
 document.getElementById('avatarBadge').addEventListener('click', () => avatarInput.click());
 uploadBox.addEventListener('click', () => avatarInput.click());
-uploadBox.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        avatarInput.click();
-    }
+choosePhoto.addEventListener('click', () => avatarInput.click());
+discardPhoto.addEventListener('click', () => {
+    photoReadId++;
+    photoProcessing = false;
+    selectedPhoto = null;
+    previewDataUrl = null;
+    renderAvatar();
 });
 avatarInput.addEventListener('change', () => {
     handlePhoto(avatarInput.files[0]);
     avatarInput.value = '';
 });
-uploadBox.addEventListener('dragover', event => {
+photoField.addEventListener('dragover', event => {
     event.preventDefault();
-    uploadBox.classList.add('drag-over');
+    photoField.classList.add('drag-over');
 });
-uploadBox.addEventListener('dragleave', () => uploadBox.classList.remove('drag-over'));
-uploadBox.addEventListener('drop', event => {
+photoField.addEventListener('dragleave', event => {
+    if (!photoField.contains(event.relatedTarget)) photoField.classList.remove('drag-over');
+});
+photoField.addEventListener('drop', event => {
     event.preventDefault();
-    uploadBox.classList.remove('drag-over');
+    photoField.classList.remove('drag-over');
     handlePhoto(event.dataTransfer.files[0]);
 });
 overlay.addEventListener('click', event => {
@@ -242,6 +307,19 @@ overlay.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && overlay.classList.contains('open')) closeModal();
     if (event.key === 'Escape' && passwordOverlay.classList.contains('open')) closePasswordModal();
+    if (event.key === 'Tab' && overlay.classList.contains('open')) {
+        const controls = Array.from(overlay.querySelectorAll('button, input, select, textarea'))
+            .filter(element => !element.disabled && !element.hidden && element.getClientRects().length);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
 });
 saveBtn.addEventListener('click', saveProfile);
 form.addEventListener('submit', event => {
