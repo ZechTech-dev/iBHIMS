@@ -5,6 +5,8 @@ let currentPage = 1;
 let currentCategory = '';
 let currentSearch = '';
 let currentStatus = '';
+let inventoryRequestId = 0;
+let editReturnFocus = null;
 
 const project_base = '/iBHIMS/';
 const API_base = project_base + 'Api/';
@@ -67,6 +69,8 @@ async function readApiResponse(response, actionName) {
 // load inventory
 async function loadInventory() {
 
+    const requestId = ++inventoryRequestId;
+
     try {
 
         const url = new URL(
@@ -120,6 +124,8 @@ async function loadInventory() {
 
         const result = await response.json();
 
+        if (requestId !== inventoryRequestId) return;
+
         if (!result.success) {
 
             throw new Error(
@@ -154,6 +160,8 @@ async function loadInventory() {
         );
 
     } catch (error) {
+
+        if (requestId !== inventoryRequestId) return;
 
         console.error(
             'Inventory API Error:',
@@ -992,16 +1000,18 @@ function renderMedicineTable(records) {
         records.length === 0
     ) {
 
+        const hasFilters = Boolean(currentSearch || currentCategory || currentStatus);
+
         tbody.innerHTML = `
 
             <tr>
 
                     <td
                         colspan="6"
-                        style="text-align:center;"
+                        class="inventory-empty"
                     >
 
-                        No medicines found.
+                        ${hasFilters ? 'No medicines match your search or filters.' : 'No medicines in inventory yet.'}
 
                     </td>
 
@@ -1015,6 +1025,16 @@ function renderMedicineTable(records) {
     
     records.forEach(medicine => {
 
+        const medicineName = String(medicine.medicine_name ?? '');
+        const status = String(medicine.status ?? '').trim();
+        const statusClass = {
+            'In Stock': 'status-instock',
+            'Low Stock': 'status-lowstock',
+            'Out of Stock': 'status-outstock',
+            'Expired': 'status-expired',
+            'Inactive': 'status-inactive'
+        }[status] || '';
+
         const row =
             document.createElement('tr');
 
@@ -1023,7 +1043,7 @@ function renderMedicineTable(records) {
             <td>
 
                 ${escapeHTML(
-                    medicine.medicine_name ?? ''
+                    medicineName
                 )}
 
             </td>
@@ -1038,9 +1058,7 @@ function renderMedicineTable(records) {
 
             <td>
 
-                ${escapeHTML(
-                    medicine.status ?? ''
-                )}
+                <span class="status-pill ${statusClass}">${escapeHTML(status || 'Unknown')}</span>
 
             </td>
 
@@ -1071,7 +1089,7 @@ function renderMedicineTable(records) {
                     type="button"
                     class="action-btn stock-btn"
                     title="Update Stock"
-                    aria-label="Update Stock"
+                    aria-label="Update stock"
                     data-id="${medicine.medicine_id ?? ''}"
                 >
                     Edit
@@ -1082,7 +1100,7 @@ function renderMedicineTable(records) {
                     type="button"
                     class="action-btn edit-btn"
                     title="Edit Medicine"
-                    aria-label="Edit Medicine"
+                    aria-label="Edit medicine"
                     data-id="${medicine.medicine_id ?? ''}"
                 >
                     Edit
@@ -1092,7 +1110,7 @@ function renderMedicineTable(records) {
                     type="button"
                     class="action-btn delete-btn"
                     title="Delete Medicine"
-                    aria-label="Delete Medicine"
+                    aria-label="Delete medicine"
                     data-id="${medicine.medicine_id ?? ''}"
                 >
                     Delete
@@ -1111,6 +1129,8 @@ function renderMedicineTable(records) {
             );
 
         if (editButton) {
+
+            editButton.setAttribute('aria-label', `Edit ${medicineName}`);
 
             editButton.addEventListener(
                 'click',
@@ -1136,6 +1156,8 @@ function renderMedicineTable(records) {
 
         if (stockButton) {
 
+            stockButton.setAttribute('aria-label', `Update stock for ${medicineName}`);
+
             stockButton.addEventListener(
                 'click',
                 function () {
@@ -1152,6 +1174,8 @@ function renderMedicineTable(records) {
             );
 
         if (deleteButton) {
+
+            deleteButton.setAttribute('aria-label', `Delete ${medicineName}`);
 
             deleteButton.addEventListener(
                 'click',
@@ -1178,6 +1202,8 @@ function renderMedicineTable(records) {
 
 // edit medicine
 async function editMedicine(medicineId) {
+
+    editReturnFocus = document.activeElement;
 
     if (!medicineId) {
 
@@ -1335,6 +1361,9 @@ async function editMedicine(medicineId) {
         overlay.classList.add(
             'open'
         );
+
+        document.body.classList.add('modal-open');
+        (userRole === 'BHW' ? quantityField : medicineNameField).focus();
 
     } catch (error) {
 
@@ -1511,6 +1540,9 @@ function updatePagination(data) {
     previous.className =
         'page-btn';
 
+    previous.type = 'button';
+    previous.setAttribute('aria-label', 'Previous page');
+
     previous.textContent =
         '‹';
 
@@ -1550,7 +1582,12 @@ function updatePagination(data) {
         button.className =
             'page-btn';
 
+        button.type = 'button';
+        button.setAttribute('aria-label', `Page ${i}`);
+
         if (i === page) {
+
+            button.setAttribute('aria-current', 'page');
 
             button.classList.add(
                 'active'
@@ -1585,6 +1622,9 @@ function updatePagination(data) {
 
     next.className =
         'page-btn';
+
+    next.type = 'button';
+    next.setAttribute('aria-label', 'Next page');
 
     next.textContent =
         '›';
@@ -1842,6 +1882,9 @@ function setupAddMedicineModal() {
             'open'
         );
 
+        document.body.classList.add('modal-open');
+        form.querySelector('input:not([type="hidden"])')?.focus();
+
     }
 
     // close modal
@@ -1850,6 +1893,9 @@ function setupAddMedicineModal() {
         overlay.classList.remove(
             'open'
         );
+
+        document.body.classList.remove('modal-open');
+        openBtn.focus();
 
         form.reset();
 
@@ -1964,6 +2010,9 @@ function setupEditMedicineModal() {
         overlay.classList.remove(
             'open'
         );
+
+        document.body.classList.remove('modal-open');
+        if (editReturnFocus?.isConnected) editReturnFocus.focus();
 
         form.reset();
 
@@ -2356,6 +2405,8 @@ function setupExpiringMedicinesModal() {
 
         overlay.classList.add('open');
 
+        closeButton.focus();
+
         document.body.classList.add(
             'modal-open'
         );
@@ -2367,6 +2418,8 @@ function setupExpiringMedicinesModal() {
     function closeExpiringMedicinesModal() {
 
         overlay.classList.remove('open');
+
+        viewButton.focus();
 
         document.body.classList.remove(
             'modal-open'
