@@ -6,41 +6,32 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../process/access-control.php';
-
-// if (!isRole('superAdmin') &&
-//     !isRole('superadmin') &&
-//     !isRole('admin') &&
-//     !isRole('nurse') &&
-//     !isRole('baranggayCaptain') &&
-//     !isRole('BHW')) {
-//     http_response_code(401);
-//     echo json_encode(['error' => 'Staff login required.']);
-//     exit;
-// }
+require_once __DIR__ . '/../components/pagination.php';
 
 $connection = (new Database())->getConnection();
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $result = $connection->query(
-        "SELECT r.request_id, r.request_date, r.status,
-                r.requester_first_name, r.requester_last_name,
-                r.proxy_first_name, r.proxy_last_name,
-                n.nature_name, r.id_front_path, r.id_back_path
-         FROM document_requests r
-         INNER JOIN request_natures n ON n.nature_id = r.nature_id
-         WHERE r.status = 'Pending'
-         ORDER BY r.request_date DESC"
-    );
+function loadPendingRequestPage(mysqli $connection, Pagination $pagination, bool $family): array
+{
+    $comparison = $family ? '=' : '<>';
+    $sql = "SELECT r.request_id, r.request_date, r.status,
+                   r.requester_first_name, r.requester_last_name,
+                   r.proxy_first_name, r.proxy_last_name,
+                   n.nature_name, r.id_front_path, r.id_back_path
+            FROM document_requests r
+            INNER JOIN request_natures n ON n.nature_id = r.nature_id
+            WHERE r.status = 'Pending'
+              AND n.nature_name $comparison 'Immediate Family'
+            ORDER BY r.request_date DESC, r.request_id DESC
+            LIMIT ? OFFSET ?";
 
-    if (!$result) {
-        http_response_code(500);
-        echo json_encode(['error' => 'Unable to load requests.']);
-        exit;
-    }
+    $statement = $connection->prepare($sql);
+    $limit = $pagination->getLimit();
+    $offset = $pagination->getOffset();
+    $statement->bind_param('ii', $limit, $offset);
+    $statement->execute();
+    $result = $statement->get_result();
 
-    $personal = [];
-    $family = [];
-
+    $items = [];
     while ($request = $result->fetch_assoc()) {
         $item = [
             'id' => (int) $request['request_id'],
@@ -50,15 +41,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             'backFile' => $request['id_back_path']
         ];
 
-        if ($request['nature_name'] === 'Immediate Family') {
+        if ($family) {
             $item['proxy'] = trim($request['proxy_first_name'] . ' ' . $request['proxy_last_name']);
-            $family[] = $item;
-        } else {
-            $personal[] = $item;
         }
+
+        $items[] = $item;
     }
 
-    echo json_encode(['personal' => $personal, 'family' => $family]);
+    $statement->close();
+    return $items;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $personalPage = filter_input(INPUT_GET, 'personal_page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+    $familyPage = filter_input(INPUT_GET, 'family_page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+
+    $countResult = $connection->query(
+        "SELECT
+            COALESCE(SUM(CASE WHEN n.nature_name <> 'Immediate Family' THEN 1 ELSE 0 END), 0) AS personal_total,
+            COALESCE(SUM(CASE WHEN n.nature_name = 'Immediate Family' THEN 1 ELSE 0 END), 0) AS family_total
+         FROM document_requests r
+         INNER JOIN request_natures n ON n.nature_id = r.nature_id
+         WHERE r.status = 'Pending'"
+    );
+
+    if (!$countResult) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Unable to load request totals.']);
+        exit;
+    }
+
+    $counts = $countResult->fetch_assoc();
+    $personalPagination = new Pagination((int) $counts['personal_total'], $personalPage, 10, 'personal_page');
+    $familyPagination = new Pagination((int) $counts['family_total'], $familyPage, 10, 'family_page');
+
+    try {
+        $personal = loadPendingRequestPage($connection, $personalPagination, false);
+        $family = loadPendingRequestPage($connection, $familyPagination, true);
+    } catch (Throwable $error) {
+        error_log('Request API pagination: ' . $error->getMessage());
+        http_response_code(500);
+        echo json_encode(['error' => 'Unable to load requests.']);
+        exit;
+    }
+
+    echo json_encode([
+        'personal' => $personal,
+        'family' => $family,
+        'personal_pagination' => $personalPagination->toArray(),
+        'family_pagination' => $familyPagination->toArray()
+    ]);
     exit;
 }
 

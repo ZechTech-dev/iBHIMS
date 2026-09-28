@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../process/access-control.php';
+require_once __DIR__ . '/../components/pagination.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -23,12 +24,13 @@ try {
     $connection->set_charset('utf8mb4');
     $connection->query("SET time_zone = '+08:00'");
 
-    $page = filter_input(INPUT_GET, 'inventory_page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-    $perPage = 5;
-    $total = (int) $connection->query("SELECT COUNT(*) AS total FROM medicines WHERE status <> 'Inactive'")->fetch_assoc()['total'];
-    $pages = max(1, (int) ceil($total / $perPage));
-    $page = min($page, $pages);
-    $offset = ($page - 1) * $perPage;
+    $requestedPage = filter_input(INPUT_GET, 'inventory_page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+    $total = (int)$connection->query("SELECT COUNT(*) AS total FROM medicines WHERE status <> 'Inactive'")->fetch_assoc()['total'];
+    $pagination = new Pagination($total, $requestedPage, 5, 'inventory_page');
+    $page = $pagination->getCurrentPage();
+    $perPage = $pagination->getLimit();
+    $pages = $pagination->getTotalPages();
+    $offset = $pagination->getOffset();
 
     // Derive the displayed status from today's stock, even before the one-time SQL correction is run.
     $inventory = $connection->query("SELECT medicine_id, medicine_name,
@@ -40,14 +42,14 @@ try {
         ORDER BY medicine_name, medicine_id LIMIT $perPage OFFSET $offset")->fetch_all(MYSQLI_ASSOC);
 
     $userQuery = $connection->prepare('SELECT u.first_name, u.last_name, r.role_name FROM users u JOIN roles r ON r.role_id = u.role_id WHERE u.user_id = ?');
-    $userId = (int) $_SESSION['user_id'];
+    $userId = (int)$_SESSION['user_id'];
     $userQuery->bind_param('i', $userId);
     $userQuery->execute();
     $user = $userQuery->get_result()->fetch_assoc() ?: ['first_name' => 'Staff', 'last_name' => '', 'role_name' => getRole() ?: 'Staff'];
     $userQuery->close();
 
-    $today = (int) $connection->query('SELECT COUNT(DISTINCT patient_id) AS total FROM consultations WHERE consultation_date >= CURDATE() AND consultation_date < CURDATE() + INTERVAL 1 DAY')->fetch_assoc()['total'];
-    $week = (int) $connection->query('SELECT COUNT(DISTINCT patient_id) AS total FROM consultations WHERE consultation_date >= CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY AND consultation_date < CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY + INTERVAL 7 DAY')->fetch_assoc()['total'];
+    $today = (int)$connection->query('SELECT COUNT(DISTINCT patient_id) AS total FROM consultations WHERE consultation_date >= CURDATE() AND consultation_date < CURDATE() + INTERVAL 1 DAY')->fetch_assoc()['total'];
+    $week = (int)$connection->query('SELECT COUNT(DISTINCT patient_id) AS total FROM consultations WHERE consultation_date >= CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY AND consultation_date < CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY + INTERVAL 7 DAY')->fetch_assoc()['total'];
 
     $consultations = $connection->query("SELECT c.consultation_date, COALESCE(NULLIF(TRIM(CONCAT_WS(' ', u.first_name, p.middle_name, u.last_name)), ''), CONCAT('Patient #', p.patient_id)) AS patient_name, COALESCE(NULLIF(c.type, ''), 'Consultation') AS service_name
         FROM consultations c JOIN patients p ON p.patient_id = c.patient_id LEFT JOIN users u ON u.user_id = p.user_id
