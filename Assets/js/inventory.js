@@ -1185,9 +1185,7 @@ function renderMedicineTable(records) {
                     const medicineId =
                         this.dataset.id;
 
-                    deleteMedicine(
-                        medicineId
-                    );
+                    openDeleteMedicineModal(medicineId, medicineName, this);
 
                 }
             );
@@ -1381,27 +1379,94 @@ async function editMedicine(medicineId) {
 
 }
 
-// Delete medicine
+let deleteMedicineReturnFocus = null;
 
-// delete medicine
-async function deleteMedicine(medicineId) {
-
+function openDeleteMedicineModal(medicineId, medicineName, trigger) {
     if (!medicineId) {
-
-        alert(
-            'Invalid medicine ID.'
-        );
-
+        AppToast.show('Invalid medicine ID.', 'error');
         return;
     }
 
-    const confirmed =
-        confirm(
-            'Are you sure you want to delete this medicine?'
-        );
+    const overlay = document.getElementById('delete-medicine-overlay');
+    if (!overlay || overlay.classList.contains('open')) return;
 
-    if (!confirmed) {
-        return;
+    overlay.dataset.medicineId = medicineId;
+    document.getElementById('delete-medicine-message').textContent =
+        `Are you sure you want to delete ${medicineName}?`;
+    deleteMedicineReturnFocus = trigger;
+    overlay.classList.add('open');
+    document.body.classList.add('modal-open');
+    document.getElementById('delete-medicine-cancel').focus();
+}
+
+function setupDeleteMedicineModal() {
+    const overlay = document.getElementById('delete-medicine-overlay');
+    const cancel = document.getElementById('delete-medicine-cancel');
+    const close = document.getElementById('delete-medicine-close');
+    const confirmButton = document.getElementById('delete-medicine-confirm');
+    if (!overlay || !cancel || !close || !confirmButton) return;
+
+    let busy = false;
+
+    function closeModal() {
+        if (busy) return;
+        overlay.classList.remove('open');
+        delete overlay.dataset.medicineId;
+        document.body.classList.remove('modal-open');
+        if (deleteMedicineReturnFocus?.isConnected) {
+            deleteMedicineReturnFocus.focus();
+        } else {
+            document.getElementById('medicine-search')?.focus();
+        }
+        deleteMedicineReturnFocus = null;
+    }
+
+    cancel.addEventListener('click', closeModal);
+    close.addEventListener('click', closeModal);
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', event => {
+        if (!overlay.classList.contains('open')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal();
+        }
+        if (event.key === 'Tab') {
+            const buttons = [close, cancel, confirmButton].filter(button => !button.disabled);
+            if (!buttons.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    confirmButton.addEventListener('click', async () => {
+        if (busy || !overlay.dataset.medicineId) return;
+        busy = true;
+        cancel.disabled = close.disabled = confirmButton.disabled = true;
+        const deleted = await deleteMedicine(overlay.dataset.medicineId);
+        busy = false;
+        cancel.disabled = close.disabled = confirmButton.disabled = false;
+        if (deleted) closeModal();
+    });
+}
+
+// Delete medicine after confirmation.
+async function deleteMedicine(medicineId) {
+
+    if (!medicineId) {
+        AppToast.show('Invalid medicine ID.', 'error');
+        return false;
     }
 
     try {
@@ -1448,14 +1513,13 @@ async function deleteMedicine(medicineId) {
 
         }
 
-        alert(
-            result.message ||
-            'Medicine processed successfully.'
-        );
+        AppToast.show(result.message || 'Medicine deleted successfully.');
 
         // Inventory
 
         loadInventory();
+
+        return true;
 
     } catch (error) {
 
@@ -1464,10 +1528,9 @@ async function deleteMedicine(medicineId) {
             error
         );
 
-        alert(
-            error.message ||
-            'Unable to delete medicine.'
-        );
+        AppToast.show(error.message || 'Unable to delete medicine.', 'error');
+
+        return false;
 
     }
 
@@ -2123,9 +2186,7 @@ function setupEditMedicineModal() {
 
                 }
 
-                alert(
-                    'Medicine updated successfully.'
-                );
+                AppToast.show(result.message || 'Medicine updated successfully.');
 
                 closeModal();
 
@@ -2433,6 +2494,7 @@ document.addEventListener(
 
         setupStatusFilter();
     setupDeleteAllExpired();
+        setupDeleteMedicineModal();
 
         setupAddMedicineModal();
 
