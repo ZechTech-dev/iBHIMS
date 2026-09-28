@@ -149,7 +149,7 @@ include '../config/db.php';
                 <h3 class="card-title">Recent Stock Count</h3>
                 <span class="stock-retention-info">
                     <button type="button" class="stock-retention-toggle" aria-label="Stock count retention information" aria-describedby="stock-retention-tip">i</button>
-                    <span id="stock-retention-tip" role="tooltip">Stock counts past 6 months are automatically deleted</span>
+                    <span id="stock-retention-tip" role="tooltip">Stock Counts past 6 months are automatically deleted</span>
                 </span>
             </div>
 
