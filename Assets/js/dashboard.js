@@ -11,19 +11,6 @@ const MOCK_DASHBOARD_DATA = {
     { patient: 'Liza Cruz',     date: 'August 18, 2026', time: '3:15 PM',  badge: 'In 3 days' }
   ],
 
-  inventory: [
-    { name: 'AMLODIPINE 5mg',      status: 'in-stock' },
-    { name: 'AMOXICILLIN 500mg',   status: 'low-stock' },
-    { name: 'ACETYLCYSTEINE 600mg',status: 'low-stock' },
-    { name: 'ASCORBIC ACID 500mg', status: 'in-stock' },
-    { name: 'ASPIRIN 80mg',        status: 'in-stock' },
-    { name: 'AZITHROMYCIN 500mg',  status: 'low-stock' },
-    { name: 'PARACETAMOL 500mg',   status: 'in-stock' },
-    { name: 'CETIRIZINE 10mg',     status: 'out-of-stock' },
-    { name: 'OMEPRAZOLE 20mg',     status: 'in-stock' },
-    { name: 'METFORMIN 500mg',     status: 'low-stock' }
-  ],
-
   services: [
     { label: 'Prenatal Check-up',   count: 62, color: '#2e8b57' },
     { label: 'Child Immunization',  count: 48, color: '#f2a83c' },
@@ -41,6 +28,23 @@ const MOCK_DASHBOARD_DATA = {
 
 async function fetchDashboardData(){
   return MOCK_DASHBOARD_DATA;
+}
+
+let inventoryRequestId = 0;
+
+async function fetchDashboardInventory(page){
+  const url = new URL('/iBHIMS/Api/dashboard-inventory.php', window.location.origin);
+  url.searchParams.set('page', String(page));
+  const response = await fetch(url.toString(), {
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin',
+    cache: 'no-store'
+  });
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || 'Unable to load inventory.');
+  }
+  return data;
 }
 
 async function fetchDashboardProfile(){
@@ -116,14 +120,47 @@ function renderInventory(items){
     return;
   }
 
-  const statusLabel = { 'in-stock': 'In Stock', 'low-stock': 'Low Stock', 'out-of-stock': 'Out of Stock' };
+  const statusClass = { 'In Stock': 'in-stock', 'Low Stock': 'low-stock', 'Out of Stock': 'out-of-stock', Expired: 'expired' };
 
   body.innerHTML = items.map(item => `
     <tr>
-      <td>${escapeHtml(item.name)}</td>
-      <td><span class="status-pill ${item.status}">${statusLabel[item.status] || item.status}</span></td>
+      <td>${escapeHtml(item.medicine_name)}</td>
+      <td><span class="status-pill ${statusClass[item.status] || ''}">${escapeHtml(item.status)}</span></td>
     </tr>
   `).join('');
+}
+
+function renderInventoryPagination(pagination){
+  const controls = document.getElementById('inventory-pagination');
+  const page = Number(pagination.page);
+  const pages = Number(pagination.total_pages);
+  controls.hidden = Number(pagination.total) === 0;
+  controls.dataset.page = String(page);
+  document.getElementById('inventory-page-info').textContent = `Page ${page} of ${pages}`;
+  controls.querySelector('[data-direction="previous"]').disabled = page <= 1;
+  controls.querySelector('[data-direction="next"]').disabled = page >= pages;
+}
+
+async function loadInventoryPage(page){
+  const requestId = ++inventoryRequestId;
+  const card = document.querySelector('.inventory-card');
+  const controls = document.getElementById('inventory-pagination');
+  card.setAttribute('aria-busy', 'true');
+  controls.querySelectorAll('button').forEach(button => { button.disabled = true; });
+
+  try {
+    const data = await fetchDashboardInventory(page);
+    if (requestId !== inventoryRequestId) return;
+    renderInventory(data.inventory);
+    renderInventoryPagination(data.inventory_pagination);
+  } catch (error) {
+    if (requestId !== inventoryRequestId) return;
+    console.error('Failed to load dashboard inventory.', error);
+    document.getElementById('inventory-body').innerHTML = '<tr><td colspan="2" class="table-empty">Unable to load inventory. Please refresh the page.</td></tr>';
+    controls.hidden = true;
+  } finally {
+    if (requestId === inventoryRequestId) card.setAttribute('aria-busy', 'false');
+  }
 }
 
 function renderServiceOverview(services){
@@ -208,6 +245,15 @@ async function initDashboard(){
   setInterval(renderDateTime, 1000);
 
   const content = document.getElementById('dashboard-content');
+  const inventoryControls = document.getElementById('inventory-pagination');
+  inventoryControls.addEventListener('click', event => {
+    const button = event.target.closest('button[data-direction]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(inventoryControls.dataset.page) + (button.dataset.direction === 'next' ? 1 : -1);
+    loadInventoryPage(nextPage);
+  });
+  loadInventoryPage(1);
+
   const profilePromise = fetchDashboardProfile()
     .then(renderWelcome)
     .catch(err => {
@@ -221,7 +267,6 @@ async function initDashboard(){
     const data = await fetchDashboardData();
     renderStats(data.stats);
     renderConsultations(data.consultations);
-    renderInventory(data.inventory);
     renderServiceOverview(data.services);
     renderEmployees(data.employees);
   }catch(err){
