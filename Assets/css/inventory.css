@@ -671,32 +671,6 @@ body {
   margin: 0;
 }
 
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.page-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--ink);
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.page-btn.active {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
-  font-weight: 700;
-}
-
 .hidden {
   display: none;
 }
@@ -1565,6 +1539,16 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 
+
+#expiring-medicines-overlay .expiring-medicine-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#expiring-medicines-overlay .expiring-medicine-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 800px) {
   #expiring-medicines-overlay .expiring-medicine-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1711,29 +1695,6 @@ body.modal-open {
   white-space: normal;
 }
 
-.pagination {
-  max-width: 100%;
-  overflow-x: auto;
-  padding: 2px;
-}
-
-.page-btn {
-  flex: none;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.page-btn:hover:not(:disabled):not(.active) {
-  border-color: var(--green);
-  background: var(--bg);
-}
-
-.page-btn:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-
-.page-btn:focus-visible,
 .inventory-panel button:focus-visible,
 .inventory-header button:focus-visible,
 .modal-overlay button:focus-visible,
@@ -1799,7 +1760,6 @@ body.modal-open {
   .top-row .card,
   .stat-card,
   .inventory-table tbody tr,
-  .page-btn,
   .search-box {
     transition: none;
   }
