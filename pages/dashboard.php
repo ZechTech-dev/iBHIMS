@@ -221,6 +221,12 @@ requireLogin();
 
                 </div>
 
+                <nav class="inventory-pagination" id="inventory-pagination" aria-label="Inventory pages" hidden>
+                    <button type="button" data-direction="previous" aria-label="Previous inventory page">Previous</button>
+                    <span id="inventory-page-info" aria-live="polite"></span>
+                    <button type="button" data-direction="next" aria-label="Next inventory page">Next</button>
+                </nav>
+
             </article>
 
                  <!-- SERVICE OVERVIEW -->

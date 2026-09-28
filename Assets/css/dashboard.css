@@ -464,6 +464,40 @@ body {
     text-align: center;
 }
 
+.inventory-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-size: 12px;
+}
+
+.inventory-pagination[hidden] {
+    display: none;
+}
+
+.inventory-pagination button {
+    padding: 5px 10px;
+    border: 1px solid #b8d7c2;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--green-dark);
+    cursor: pointer;
+}
+
+.inventory-pagination button:disabled {
+    color: var(--ink-soft);
+    cursor: default;
+    opacity: .55;
+}
+
+.inventory-pagination button:focus-visible {
+    outline: 3px solid #90c9a2;
+    outline-offset: 2px;
+}
+
 .service-card {
     grid-area: service;
     min-height: 139px;
