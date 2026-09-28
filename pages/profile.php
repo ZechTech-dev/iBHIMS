@@ -16,7 +16,8 @@ if (empty($_SESSION['user_id'])) {
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
-    <link rel="stylesheet" href="/iBHIMS/Assets/css/profile.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/profile.css?v=shared-toast-1">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/toast.css?v=1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -244,9 +245,9 @@ if (empty($_SESSION['user_id'])) {
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
+    <?php require __DIR__ . '/../components/toast.php'; ?>
     <?php require_once("../components/mainfooter.php") ?>
-    <script src="/iBHIMS/Assets/js/profile.js"></script>
+    <script src="/iBHIMS/Assets/js/profile.js?v=shared-toast-1"></script>
 </body>
 
 </html>
