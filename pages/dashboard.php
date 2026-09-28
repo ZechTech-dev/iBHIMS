@@ -30,7 +30,7 @@ requireLogin();
 
         <div class="dashboard-header">
            <h1>Dashboard</h1>
-           <p>Centralized Barangay Magtanggol health overview</p> 
+           <p>Centralized Health overview for Barangay Magtanggol</p>
         </div>
 
         <div id="dashboard-message" role="status" aria-live="polite" hidden>
@@ -40,9 +40,7 @@ requireLogin();
 
         <section class="dashboard-grid" id="dashboard-content" aria-busy="true">
 
-            <!-- =========================
-                 WELCOME CARD
-            ========================== -->
+                 <!-- WELCOME CARD -->
 
             <article class="dashboard-card welcome-card">
 
@@ -55,39 +53,38 @@ requireLogin();
 
                 <div class="welcome-copy">
 
-                    <span class="welcome-small">
-                        Welcome back!
-                    </span>
-
-                    <h1>
+                    <h2>
                         Welcome,
-                        <span id="dashboard-user-name">User</span>!
-                    </h1>
+                        <span id="dashboard-user-name">...</span>!
+                    </h2>
 
                     <p id="dashboard-user-role">
-                        Staff
+                        Loading profile...
                     </p>
 
+                    <div class="welcome-actions">
+                        <a class="see-more" href="../pages/profile.php">
+                            View Profile
+                        </a>
+
+                        <a class="logout-button" href="../process/logout.php">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <path d="M16 17l5-5-5-5M21 12H9"></path>
+                            </svg>
+                            <span>Logout</span>
+                        </a>
+                    </div>
                 </div>
-
-                <a class="see-more" href="../pages/profile.php">
-                    See More
-                </a>
-
-                <a href="../process/logout.php">
-                    Logout
-                </a>
 
             </article>
 
+                 <!-- PATIENT STATISTICS -->
 
-            <!-- =========================
-                 PATIENT STATISTICS
-            ========================== -->
 
             <section class="stats-stack" aria-label="Patient statistics">
 
-                <article class="dashboard-card stat-card">
+                <article class="dashboard-card stat-card stat-card--today">
 
                     <div>
 
@@ -101,14 +98,10 @@ requireLogin();
 
                     </div>
 
-                    <span class="stat-icon">
-                        Today
-                    </span>
-
                 </article>
 
 
-                <article class="dashboard-card stat-card">
+                <article class="dashboard-card stat-card stat-card--week">
 
                     <div>
 
@@ -122,18 +115,11 @@ requireLogin();
 
                     </div>
 
-                    <span class="stat-icon">
-                        Week
-                    </span>
-
                 </article>
 
             </section>
 
-
-            <!-- =========================
-                 DATE AND TIME
-            ========================== -->
+                 <!-- DATE AND TIME -->
 
             <article class="dashboard-card date-card">
 
@@ -163,10 +149,8 @@ requireLogin();
 
             </article>
 
+                 <!-- UPCOMING CONSULTATIONS -->
 
-            <!-- =========================
-                 UPCOMING CONSULTATIONS
-            ========================== -->
 
             <article class="dashboard-card consultations-card">
 
@@ -194,10 +178,7 @@ requireLogin();
 
             </article>
 
-
-            <!-- =========================
-                 MEDICAL INVENTORY
-            ========================== -->
+                 <!-- MEDICAL INVENTORY -->
 
             <article class="dashboard-card inventory-card">
 
@@ -242,10 +223,7 @@ requireLogin();
 
             </article>
 
-
-            <!-- =========================
-                 SERVICE OVERVIEW
-            ========================== -->
+                 <!-- SERVICE OVERVIEW -->
 
             <article class="dashboard-card service-card">
 
@@ -273,10 +251,7 @@ requireLogin();
 
             </article>
 
-
-            <!-- =========================
-                 EMPLOYEES
-            ========================== -->
+                 <!-- EMPLOYEES -->
 
             <article class="dashboard-card employees-card">
 
@@ -333,8 +308,6 @@ requireLogin();
 
     <?php require_once __DIR__ . "/../components/mainFooter.php"; ?>
 
-
-    <!-- Dashboard JavaScript -->
     <script
         src="/iBHIMS/Assets/js/dashboard.js"
         defer></script>
