@@ -436,40 +436,65 @@ main.layout {
 }
 
 .modal-body {
+    display: block;
+}
+
+.photo-field {
     display: grid;
-    grid-template-columns: 150px 1fr;
-    gap: 20px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--green-bg);
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.photo-field.drag-over,
+.photo-field:focus-within {
+    border-color: var(--green);
+    background: var(--bg);
 }
 
 .upload-box {
-    border: 2px dashed var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--green-bg);
+    width: 96px;
+    height: 96px;
+    border: 2px dashed var(--green);
+    border-radius: var(--radius-md);
+    background: var(--card-bg);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 14px 8px;
-    font-size: 11px;
+    padding: 8px;
+    font: inherit;
+    font-size: 12px;
     color: var(--green-dark);
     font-weight: 600;
     cursor: pointer;
-    min-height: 150px;
     position: relative;
     overflow: hidden;
-    transition: border-color .15s ease, background .15s ease;
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.upload-box.drag-over {
-    border-color: var(--green);
-    background: var(--bg);
+.upload-box:hover {
+    border-color: var(--green-dark);
+}
+
+.upload-box:focus-visible,
+.photo-actions button:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
 }
 
 .upload-placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
 }
 
 .upload-box [hidden] {
@@ -482,18 +507,82 @@ main.layout {
     margin-bottom: 8px;
 }
 
-.upload-box small {
-    font-weight: 400;
-    color: var(--ink-soft);
-    margin-top: 4px;
-}
-
 .upload-preview {
     width: 100%;
     height: 100%;
     position: absolute;
     inset: 0;
     object-fit: cover;
+}
+
+.photo-details h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.photo-status {
+    margin: 0;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.photo-hint {
+    margin: 6px 0 10px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.photo-actions button {
+    border: 1px solid var(--green);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.avatar-badge:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.photo-choose {
+    background: var(--green-dark);
+    color: var(--card-bg);
+}
+
+.photo-choose:hover {
+    filter: brightness(.9);
+}
+
+.photo-discard {
+    background: var(--card-bg);
+    color: var(--green-dark);
+}
+
+.photo-discard:hover {
+    background: var(--bg);
+}
+
+.photo-discard[hidden] {
+    display: none;
+}
+
+.photo-actions button:disabled,
+.upload-box:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
 .form-grid {
@@ -585,11 +674,13 @@ main.layout {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .modal-body {
+    .form-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .form-grid {
+@media (max-width: 480px) {
+    .photo-field {
         grid-template-columns: 1fr;
     }
 }
