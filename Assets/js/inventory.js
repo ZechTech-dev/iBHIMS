@@ -1475,23 +1475,16 @@ async function deleteMedicine(medicineId) {
 
 // Pagination
 
-// update pagination
+// Update the shared pagination component using metadata from the PHP Pagination class.
 function updatePagination(data) {
 
     const pagination =
-        document.getElementById(
-            'pagination'
-        );
+        document.getElementById('pagination');
 
     const showingText =
-        document.getElementById(
-            'showing-text'
-        );
+        document.getElementById('showing-text');
 
-    if (
-        !pagination ||
-        !showingText
-    ) {
+    if (!pagination || !showingText || !data || !window.Pagination) {
         return;
     }
 

@@ -6,19 +6,16 @@ requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 <?php
 
 include '../config/db.php';
+require_once __DIR__ . '/../components/pagination.php';
 
 header('Content-Type: application/json');
 
 $db = new Database();
 $connection = $db->getConnection();
 
-$page = isset($_GET['page'])
+$requested_page = isset($_GET['page'])
     ? max(1, (int) $_GET['page'])
     : 1;
-
-$limit = 10;
-
-$offset = ($page - 1) * $limit;
 
 $category = $_GET['category'] ?? '';
 
@@ -254,20 +251,24 @@ while (
     $expiring_medicines[] = $data_row;
 }
 
-$sql_delete_old_stock_counts = "
-    DELETE FROM stock_counts
-    WHERE count_date < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
-";
-
-if (!$connection->query($sql_delete_old_stock_counts)) {
-
-    echo json_encode([
-        'success' => false,
-        'message' =>
-            'Failed to delete stock counts older than 6 months: ' .
-            $connection->error
-    ]);
-
+// Delete linked items first so expired stock counts can be removed safely
+try {
+    $connection->begin_transaction();
+    if (!$connection->query("DELETE items FROM stock_count_items items
+        INNER JOIN stock_counts counts ON counts.stock_count_id = items.stock_count_id
+        WHERE counts.count_date < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")) {
+        throw new RuntimeException('Unable to remove old stock-count items.');
+    }
+    if (!$connection->query("DELETE FROM stock_counts
+        WHERE count_date < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)")) {
+        throw new RuntimeException('Unable to remove old stock counts.');
+    }
+    $connection->commit();
+} catch (Throwable $error) {
+    $connection->rollback();
+    error_log('Stock count cleanup: ' . $error->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Unable to clean up old stock counts. Please retry.']);
     exit;
 }
 
@@ -403,6 +404,11 @@ $count_result =
 $filtered_total =
     (int) $count_result
         ->fetch_assoc()['total'];
+
+$pagination = new Pagination($filtered_total, $requested_page, 10);
+$page = $pagination->getCurrentPage();
+$limit = $pagination->getLimit();
+$offset = $pagination->getOffset();
 
 $medicine_sql = "
     SELECT
@@ -569,14 +575,8 @@ if (isset($_GET['medicine_id'])) {
     exit;
 }
 
-// Pagination
-
-$total_pages =
-    $filtered_total > 0
-        ? (int) ceil(
-            $filtered_total / $limit
-        )
-        : 1;
+// Pagination metadata comes from the shared Pagination class.
+$total_pages = $pagination->getTotalPages();
 
 echo json_encode([
 

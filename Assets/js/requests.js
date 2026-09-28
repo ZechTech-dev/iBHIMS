@@ -1,6 +1,5 @@
 // Manage requests.
 
-const PAGE_SIZE = 10;
 const personalRequests = [];
 const familyRequests = [];
 
@@ -32,6 +31,9 @@ const TABLES = {
   personal: {
     data: personalRequests,
     page: 1,
+    perPage: 10,
+    total: 0,
+    totalPages: 1,
     columns: 4,
     body: document.getElementById("personal-body"),
     info: document.getElementById("personal-info"),
@@ -48,6 +50,9 @@ const TABLES = {
   family: {
     data: familyRequests,
     page: 1,
+    perPage: 10,
+    total: 0,
+    totalPages: 1,
     columns: 5,
     body: document.getElementById("family-body"),
     info: document.getElementById("family-info"),
@@ -66,45 +71,41 @@ const TABLES = {
 
 // Rendering the requests
 
-// Render table.
+// Render one server-paginated request table.
 function renderTable(key) {
   const t = TABLES[key];
-  const total = t.data.length;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  t.page = Math.min(t.page, pages);
 
-  const start = (t.page - 1) * PAGE_SIZE;
-  const slice = t.data.slice(start, start + PAGE_SIZE);
-
-  t.body.innerHTML = slice.length
-    ? slice.map(t.row).join("")
+  t.body.innerHTML = t.data.length
+    ? t.data.map(t.row).join("")
     : `<tr><td class="empty" colspan="${t.columns}">No pending requests.</td></tr>`;
 
-  t.info.textContent = total
-    ? `Showing ${start + 1} to ${start + slice.length} of ${total} items`
-    : "Showing 0 items";
-
-  t.count.textContent = total;
-  renderPager(key, pages);
-}
-
-// Render pager.
-function renderPager(key, pages) {
-  const t = TABLES[key];
-  let html = `<button class="page-btn" type="button" data-page="${t.page - 1}" aria-label="Previous page" ${t.page === 1 ? "disabled" : ""}>&lsaquo;</button>`;
-
-  for (let p = 1; p <= pages; p++) {
-    html += `<button class="page-btn ${p === t.page ? "active" : ""}" type="button" data-page="${p}" ${p === t.page ? 'aria-current="page"' : ""}>${p}</button>`;
+  if (window.Pagination) {
+    Pagination.updateInfo(t.info, t.page, t.perPage, t.total, "items");
   }
 
-  html += `<button class="page-btn" type="button" data-page="${t.page + 1}" aria-label="Next page" ${t.page === pages ? "disabled" : ""}>&rsaquo;</button>`;
-  t.pager.innerHTML = html;
+  t.count.textContent = t.total;
+  renderPager(key);
+}
+
+// Render pager with the shared pagination component.
+function renderPager(key) {
+  const t = TABLES[key];
+  if (!window.Pagination) return;
+
+  Pagination.render(t.pager, {
+    page: t.page,
+    totalPages: t.totalPages,
+    onPageChange: (nextPage) => {
+      t.page = nextPage;
+      loadRequests();
+    },
+  });
 }
 
 // Render overview.
 function renderOverview() {
-  const personal = personalRequests.length;
-  const family = familyRequests.length;
+  const personal = TABLES.personal.total;
+  const family = TABLES.family.total;
   const total = personal + family;
   const personalPct = total ? Math.round((personal / total) * 100) : 0;
   const familyPct = total ? Math.round((family / total) * 100) : 0;
@@ -162,15 +163,6 @@ function showToast(message) {
 }
 
 document.addEventListener("click", (e) => {
-  // Pagination
-  const pageBtn = e.target.closest(".page-btn");
-  if (pageBtn && !pageBtn.disabled) {
-    const key = pageBtn.closest(".pagination").id.replace("-pager", "");
-    TABLES[key].page = Number(pageBtn.dataset.page);
-    renderTable(key);
-    return;
-  }
-
   // show confirm modal for approve nd reject
   const actionBtn = e.target.closest("[data-action]");
   if (actionBtn) {
@@ -280,11 +272,9 @@ function submitConfirm() {
     body: new URLSearchParams({ id: String(id), action }),
   })
     .then((response) => response.ok ? response.json() : response.json().then((data) => Promise.reject(new Error(data.error))))
-    .then(() => {
-      t.data.splice(index, 1);
+    .then(async () => {
       closeConfirm(false);
-      renderTable(table);
-      renderOverview();
+      await loadRequests();
       showToast(CONFIRM[action].toast(item.requester));
       const next = t.body.querySelector(".icon-btn");
       if (next) next.focus();
@@ -325,29 +315,51 @@ document.addEventListener("keydown", (e) => {
 });
 
 
-// Load requests.
+// Apply pagination metadata returned by the centralized PHP Pagination class.
+function applyPagination(key, meta) {
+  const t = TABLES[key];
+  const pagination = meta || {};
+
+  t.page = Number(pagination.page) || 1;
+  t.perPage = Number(pagination.per_page) || 10;
+  t.total = Number(pagination.total_items) || 0;
+  t.totalPages = Number(pagination.total_pages) || 1;
+}
+
+// Load the current page for both request tables.
 async function loadRequests() {
   try {
-    const response = await fetch("../Api/request-api.php");
+    const params = new URLSearchParams({
+      personal_page: String(TABLES.personal.page),
+      family_page: String(TABLES.family.page),
+    });
+
+    const response = await fetch(`../Api/request-api.php?${params.toString()}`);
     const responseText = await response.text();
     let data;
+
     try {
       data = JSON.parse(responseText);
     } catch {
       throw new Error(`Request API returned an invalid response (HTTP ${response.status}).`);
     }
+
     if (!response.ok) {
       throw new Error(data.error || `Unable to load requests (HTTP ${response.status}).`);
     }
-    personalRequests.push(...(data.personal || []));
-    familyRequests.push(...(data.family || []));
+
+    personalRequests.splice(0, personalRequests.length, ...(data.personal || []));
+    familyRequests.splice(0, familyRequests.length, ...(data.family || []));
+
+    applyPagination("personal", data.personal_pagination);
+    applyPagination("family", data.family_pagination);
+
+    renderTable("personal");
+    renderTable("family");
+    renderOverview();
   } catch (error) {
     showToast(error.message);
   }
-
-  renderTable("personal");
-  renderTable("family");
-  renderOverview();
 }
 
 loadRequests();
