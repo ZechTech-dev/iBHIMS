@@ -43,9 +43,7 @@ $landingPhotos = $landingPhotoManager->getPhotos();
     
 
     
-    if(!isset($_SESSION['user_id'])){
-        header("Location: ../auth/login.php");
-    }?>
+   ?>
 
     <main class="content">
 
