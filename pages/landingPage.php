@@ -1,3 +1,8 @@
+<?php
+require_once __DIR__ . '/../classes/LandingPagePhotos.php';
+$landingPhotoManager = new LandingPagePhotos();
+$landingPhotos = $landingPhotoManager->getPhotos();
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -14,6 +19,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0"
+  rel="stylesheet"
+/>
+
 
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 </head>
@@ -29,7 +39,7 @@
     include '../config/db.php';
     $db = new Database();
     $connection = $db->getConnection();
-    session_start();
+   
     
 
     
@@ -41,7 +51,7 @@
 
         <section class="front" id="home">
             <div class="welcome">
-                <img src="/iBHIMS/Assets/src/bg.jpg" alt="">
+                <img src="<?= htmlspecialchars($landingPhotos['hero_background'], ENT_QUOTES, 'UTF-8') ?>" alt="Barangay Magtanggol">
             </div>
 
             <div class="home">
@@ -52,7 +62,7 @@
                 </div>
 
                 <div class="home-right">
-                    <img src="/iBHIMS/Assets/src/magtanggol.jpg" alt="">
+                    <img src="<?= htmlspecialchars($landingPhotos['health_center_photo'], ENT_QUOTES, 'UTF-8') ?>" alt="Barangay Magtanggol Health Center">
                 </div>
             </div>
 
@@ -61,205 +71,80 @@
         <section class="services" id="services">
             <div class="services-title">
                 <h1 class="serv">SERVICES</h1>
-                <p>HEALTH DOCUMENTS OFFERED</p>
+                <p>HEALTH SERVICES OFFERED</p>
             </div>
 
             <div class="services-document">
                 <div class="services-card">
+                        
+                  <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">glucose</span>
 
-                    <div class="pictured">
-                        <img src="/iBHIMS/Assets/src/document1.png" alt="">
-                    </div>
-
-                    <h2>Document Request</h2>
-                    <p>Easily request official medical certificates, records, and health documents online without the long wait times.</p>
-                    <a href="/iBHIMS/pages/documentRequest.php" class="kuya">Request Document</a>
+                    <h2>Blood Sugar</h2>
+                    <p>Quickly assess your blood sugar level.</p>
+                    
 
                 </div>
 
                 <div class="services-card">
 
-                    <div class="pictured">
-                        <img src="/iBHIMS/Assets/src/document1.png" alt="">
-                    </div>
+                    <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">prescriptions</span>
 
-                    <h2>Document Request</h2>
-                    <p>Easily request official medical certificates, records, and health documents online without the long wait times.</p>
-                    <a href="/iBHIMS/pages/documentRequest.php" class="kuya">Request Document</a>
+                    <h2>Prescription</h2>
+                    <p>Quickly request and receive your medical prescriptions directly from the health center.</p>
+                    
 
                 </div>
 
                 <div class="services-card">
 
-                    <div class="pictured">
-                        <img src="/iBHIMS/Assets/src/document1.png" alt="">
-                    </div>
+                     <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">stethoscope</span>
 
-                    <h2>Document Request</h2>
-                    <p>Easily request official medical certificates, records, and health documents online without the long wait times.</p>
-                    <a href="/iBHIMS/pages/documentRequest.php" class="kuya">Request Document</a>
+                    <h2>Pre-Natal Check up</h2>
+                    <p>Ensure a healthy pregnancy with timely pre-natal consultations.</p>
+                    
 
                 </div>
 
                 <div class="services-card">
 
-                    <div class="pictured">
-                        <img src="/iBHIMS/Assets/src/document1.png" alt="">
-                    </div>
+                     <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">pill</span>
 
-                    <h2>Document Request</h2>
-                    <p>Easily request official medical certificates, records, and health documents online without the long wait times.</p>
-                    <a href="/iBHIMS/pages/documentRequest.php" class="kuya">Request Document</a>
+                    <h2>Family Planning</h2>
+                    <p>Confidential guidance and services to help you make informed choices for your reproductive health.</p>
+                    
 
                 </div>
 
                 <div class="services-card">
 
-                    <div class="pictured">
-                        <img src="/iBHIMS/Assets/src/document1.png" alt="">
-                    </div>
+                     <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">child_care</span>
 
-                    <h2>Document Request</h2>
-                    <p>Easily request official medical certificates, records, and health documents online without the long wait times.</p>
-                    <a href="/iBHIMS/pages/documentRequest.php" class="kuya">Request Document</a>
+                    <h2>Child Immunization</h2>
+                    <p>Protect your child’s health with timely immunization services</p>
+                    
 
                 </div>
 
-                <div class="services-card">
-
-                    <div class="pictured">
-                        <img src="/iBHIMS/Assets/src/document1.png" alt="">
-                    </div>
-
-                    <h2>Document Request</h2>
-                    <p>Easily request official medical certificates, records, and health documents online without the long wait times.</p>
-                    <a href="/iBHIMS/pages/documentRequest.php" class="kuya">Request Document</a>
-
-                </div>
 
             </div>
         </section>
 
         <section class="projects" id="projects">
             <div class="project">
-                <img src="/iBHIMS/Assets/src/background.png" alt="">
+                <img src="<?= htmlspecialchars($landingPhotos['projects_banner'], ENT_QUOTES, 'UTF-8') ?>" alt="Past health projects">
                 <div class="title">
                     <h1>PAST HEALTH PROJECTS</h1>
                 </div>
             </div>
 
             <div class="image-document">
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project1.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project2.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project3.jpg" alt="">
-                </div>
-
-                <div class="image-proof">
-                    <img src="/iBHIMS/Assets/src/project4.jpg" alt="">
-                </div>
+                <?php for ($copy = 0; $copy < 2; $copy++): ?>
+                    <?php foreach ($landingPhotos['project_gallery'] as $photo): ?>
+                        <div class="image-proof">
+                            <img src="<?= htmlspecialchars($photo['path'], ENT_QUOTES, 'UTF-8') ?>" alt="Barangay health project photo">
+                        </div>
+                    <?php endforeach; ?>
+                <?php endfor; ?>
             </div>
         </section>
 

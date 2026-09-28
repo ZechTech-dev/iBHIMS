@@ -14,7 +14,8 @@ requireLogin();
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
-    <link rel="stylesheet" href="/iBHIMS/Assets/css/dashboard.css?v=inventory-status-2">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/modals.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/dashboard.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,8 +30,16 @@ requireLogin();
     <main class="dashboard-page">
 
         <div class="dashboard-header">
-           <h1>Dashboard</h1>
-           <p>Centralized Barangay Magtanggol health overview</p> 
+            <div class="dashboard-heading-copy">
+                <h1>Dashboard</h1>
+                <p>Centralized Health overview for Barangay Magtanggol</p>
+            </div>
+
+            <?php if (hasAnyRole(['ADMIN', 'SUPERADMIN'])): ?>
+                <button type="button" class="landing-photo-button" id="manage-landing-photos-button">
+                    Manage Landing Page Photos
+                </button>
+            <?php endif; ?>
         </div>
 
         <div id="dashboard-message" role="status" aria-live="polite" hidden>
@@ -40,7 +49,7 @@ requireLogin();
 
         <section class="dashboard-grid" id="dashboard-content" aria-busy="true">
 
-        <!-- Welcome -->
+                 <!-- WELCOME CARD -->
 
             <article class="dashboard-card welcome-card">
 
@@ -53,34 +62,38 @@ requireLogin();
 
                 <div class="welcome-copy">
 
-                    <span class="welcome-small">
-                        Welcome back!
-                    </span>
-
-                    <h1>
+                    <h2>
                         Welcome,
-                        <span id="dashboard-user-name">User</span>!
-                    </h1>
+                        <span id="dashboard-user-name">...</span>!
+                    </h2>
 
                     <p id="dashboard-user-role">
-                        Staff
+                        Loading profile...
                     </p>
 
+                    <div class="welcome-actions">
+                        <a class="see-more" href="../pages/profile.php">
+                            View Profile
+                        </a>
+
+                        <a class="logout-button" href="../process/logout.php">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <path d="M16 17l5-5-5-5M21 12H9"></path>
+                            </svg>
+                            <span>Logout</span>
+                        </a>
+                    </div>
                 </div>
-
-                <a class="see-more" href="../pages/profile.php">
-                    See More
-                </a>
-
-            
 
             </article>
 
-<!-- Patients statitics -->
+                 <!-- PATIENT STATISTICS -->
+
 
             <section class="stats-stack" aria-label="Patient statistics">
 
-                <article class="dashboard-card stat-card">
+                <article class="dashboard-card stat-card stat-card--today">
 
                     <div>
 
@@ -94,14 +107,10 @@ requireLogin();
 
                     </div>
 
-                    <span class="stat-icon">
-                        Today
-                    </span>
-
                 </article>
 
 
-                <article class="dashboard-card stat-card">
+                <article class="dashboard-card stat-card stat-card--week">
 
                     <div>
 
@@ -115,15 +124,11 @@ requireLogin();
 
                     </div>
 
-                    <span class="stat-icon">
-                        Week
-                    </span>
-
                 </article>
 
             </section>
 
-<!-- date and time -->
+                 <!-- DATE AND TIME -->
 
             <article class="dashboard-card date-card">
 
@@ -153,8 +158,9 @@ requireLogin();
 
             </article>
 
+                 <!-- UPCOMING CONSULTATIONS -->
 
-           <!-- Upcoming consultations -->
+
             <article class="dashboard-card consultations-card">
 
                 <div class="card-heading">
@@ -181,7 +187,7 @@ requireLogin();
 
             </article>
 
-<!-- medical inventory -->
+                 <!-- MEDICAL INVENTORY -->
 
             <article class="dashboard-card inventory-card">
 
@@ -224,14 +230,9 @@ requireLogin();
 
                 </div>
 
-                <p id="inventory-message" role="status" hidden></p>
-                <!-- Pagination controls are populated by dashboard.js using the API page data. -->
-                <nav id="inventory-pagination" class="inventory-pagination" aria-label="Medical inventory pages"></nav>
+            </article>
 
-            </article>  
-            
-
-<!-- Service overview -->
+                 <!-- SERVICE OVERVIEW -->
 
             <article class="dashboard-card service-card">
 
@@ -259,8 +260,8 @@ requireLogin();
 
             </article>
 
+                 <!-- EMPLOYEES -->
 
-           <!-- Employees -->
             <article class="dashboard-card employees-card">
 
                 <div class="card-heading">
@@ -314,12 +315,60 @@ requireLogin();
     </main>
 
 
+    <?php if (hasAnyRole(['ADMIN', 'SUPERADMIN'])): ?>
+        <div class="modal-overlay" id="landing-photos-overlay" aria-hidden="true">
+            <div class="modal-box landing-photos-modal" role="dialog" aria-modal="true" aria-labelledby="landing-photos-title">
+                <div class="modal-header">
+                    <div>
+                        <h3 id="landing-photos-title">Manage Landing Page Photos</h3>
+                        <p class="landing-photo-modal-subtitle">Replace current landing page images or add photos to the project gallery.</p>
+                    </div>
+                    <button type="button" class="modal-close" id="landing-photos-close" aria-label="Close">&times;</button>
+                </div>
+
+                <form class="landing-photo-form" id="landing-photos-form" enctype="multipart/form-data">
+                    <p class="landing-photo-status" id="landing-photo-status" role="status" hidden></p>
+
+                    <section class="landing-photo-section" aria-labelledby="main-landing-photo-heading">
+                        <div class="landing-photo-section-heading">
+                            <div>
+                                <h4 id="main-landing-photo-heading">Main Landing Page Images</h4>
+                                <p>Choose a new image only when you want to replace the current one.</p>
+                            </div>
+                        </div>
+                        <div class="landing-fixed-photo-grid" id="landing-fixed-photo-grid"></div>
+                    </section>
+
+                    <section class="landing-photo-section" aria-labelledby="gallery-photo-heading">
+                        <div class="landing-photo-section-heading">
+                            <div>
+                                <h4 id="gallery-photo-heading">Past Health Projects Gallery</h4>
+                                <p>Replace or remove existing photos, then add new photos if needed.</p>
+                            </div>
+                        </div>
+                        <div class="landing-gallery-list" id="landing-gallery-list"></div>
+
+                        <label class="landing-add-photo">
+                            <span>Add New Gallery Photos</span>
+                            <input type="file" id="new-gallery-photos" name="new_gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
+                            <small>JPG, PNG, or WebP. Maximum 5 MB per image. Up to 12 gallery photos total.</small>
+                        </label>
+                        <div class="landing-new-preview" id="landing-new-preview"></div>
+                    </section>
+
+                    <div class="landing-photo-actions">
+                        <button type="button" class="landing-cancel-button" id="landing-photos-cancel">Cancel</button>
+                        <button type="submit" class="landing-save-button" id="landing-photos-save">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php require_once __DIR__ . "/../components/mainFooter.php"; ?>
 
-
-    <!-- Dashboard JavaScript -->
     <script
-        src="/iBHIMS/Assets/js/dashboard.js?v=inventory-status-2"
+        src="/iBHIMS/Assets/js/dashboard.js"
         defer></script>
 
 </body>
