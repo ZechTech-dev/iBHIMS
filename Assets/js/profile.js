@@ -7,7 +7,6 @@ const AVATAR_PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><pa
 const overlay = document.getElementById('editOverlay');
 const form = document.getElementById('editForm');
 const saveBtn = document.getElementById('saveEdit');
-const toast = document.getElementById('toast');
 const uploadBox = document.getElementById('uploadBox');
 const uploadPreview = document.getElementById('uploadPreview');
 const uploadPlaceholder = document.getElementById('uploadPlaceholder');
@@ -29,15 +28,6 @@ const fields = {
 let profile = null;
 let selectedPhoto = null;
 let previewDataUrl = null;
-let toastTimer;
-
-function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
-}
-
 function displayValue(id, value) {
     document.getElementById(id).textContent = value === null || value === undefined || value === '' ? '—' : value;
 }
@@ -143,17 +133,17 @@ function closeModal() {
 function handlePhoto(file) {
     if (!file || !profile) return;
     if (!IMAGE_TYPES.has(file.type)) {
-        showToast('Choose a JPG, PNG, GIF, or WebP image.');
+        AppToast.show('Choose a JPG, PNG, GIF, or WebP image.', 'error');
         return;
     }
     if (file.size <= 0 || file.size >= MAX_PHOTO_BYTES) {
-        showToast('Choose an image under 5 MB.');
+        AppToast.show('Choose an image under 5 MB.', 'error');
         return;
     }
     const reader = new FileReader();
     reader.onload = () => {
         if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
-            showToast('Unable to read this image.');
+            AppToast.show('Unable to read this image.', 'error');
             return;
         }
         const image = new Image();
@@ -162,12 +152,12 @@ function handlePhoto(file) {
             previewDataUrl = reader.result;
             renderAvatar();
             openModal();
-            showToast('Photo ready. Select Save Edit to upload it.');
+            AppToast.show('Photo ready. Select Save Edit to upload it.');
         };
-        image.onerror = () => showToast('Choose a valid image file.');
+        image.onerror = () => AppToast.show('Choose a valid image file.', 'error');
         image.src = reader.result;
     };
-    reader.onerror = () => showToast('Unable to read this image.');
+    reader.onerror = () => AppToast.show('Unable to read this image.', 'error');
     reader.readAsDataURL(file);
 }
 
@@ -178,11 +168,11 @@ async function saveProfile() {
     const email = fields.email.value.trim();
     const contact = fields.contact.value.trim();
     if (name.split(/\s+/).length < 2 || !email) {
-        showToast('Enter a full name and email address.');
+        AppToast.show('Enter a full name and email address.', 'error');
         return;
     }
     if (!fields.email.checkValidity()) {
-        showToast('Enter a valid email address.');
+        AppToast.show('Enter a valid email address.', 'error');
         return;
     }
 
@@ -213,9 +203,9 @@ async function saveProfile() {
         if (!response.ok) throw new Error(result.error || 'Unable to update profile.');
         await loadProfile();
         closeModal();
-        showToast(result.message || 'Profile updated.');
+        AppToast.show(result.message || 'Profile updated.');
     } catch (error) {
-        showToast(error.message || 'Unable to update profile.');
+        AppToast.show(error.message || 'Unable to update profile.', 'error');
     } finally {
         saveBtn.disabled = false;
     }
@@ -282,7 +272,7 @@ passwordForm.addEventListener('submit', async event => {
     const newPassword = document.getElementById('newPassword').value;
     const confirmation = document.getElementById('confirmPassword').value;
     if (newPassword !== confirmation) {
-        showToast('New passwords do not match.');
+        AppToast.show('New passwords do not match.', 'error');
         return;
     }
     savePasswordBtn.disabled = true;
@@ -296,12 +286,12 @@ passwordForm.addEventListener('submit', async event => {
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || 'Unable to change password.');
         closePasswordModal();
-        showToast(result.message || 'Password changed.');
+        AppToast.show(result.message || 'Password changed.');
     } catch (error) {
-        showToast(error.message || 'Unable to change password.');
+        AppToast.show(error.message || 'Unable to change password.', 'error');
     } finally {
         savePasswordBtn.disabled = false;
     }
 });
 
-loadProfile().catch(error => showToast(error.message || 'Unable to load profile.'));
+loadProfile().catch(error => AppToast.show(error.message || 'Unable to load profile.', 'error'));

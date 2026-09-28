@@ -127,6 +127,17 @@ try {
         throw $error;
     }
 
+    // Remove the replaced photo only after the new path is saved in the database.
+    $oldPicture = $user['profile_picture'];
+    if ($newFile !== null && is_string($oldPicture)
+        && preg_match('#^uploads/profile-pictures/[a-f0-9]{32}\.(?:jpg|png|gif|webp)$#i', $oldPicture)
+        && $oldPicture !== $newPicture) {
+        $oldFile = __DIR__ . '/../' . $oldPicture;
+        if (is_file($oldFile) && !unlink($oldFile)) {
+            error_log('Unable to remove replaced profile photo: ' . $oldFile);
+        }
+    }
+
     $_SESSION['email'] = $email;
     echo json_encode(['message' => 'Profile updated.']);
 } catch (mysqli_sql_exception $error) {
