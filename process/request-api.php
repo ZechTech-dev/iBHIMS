@@ -1,6 +1,7 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/access-control.php';
+requireApiRole(['SUPERADMIN', 'ADMIN', 'NURSE', 'BHW', 'BARANGAYCAPTAIN']);
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../config/db.php';
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         "SELECT r.request_id, r.request_date, r.status,
                 r.requester_first_name, r.requester_last_name,
                 r.proxy_first_name, r.proxy_last_name,
-                n.nature_name, r.id_front_path, r.id_back_path
+                n.nature_name
          FROM document_requests r
          INNER JOIN request_natures n ON n.nature_id = r.nature_id
          WHERE r.status = 'Pending'
@@ -44,9 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $item = [
             'id' => (int) $request['request_id'],
             'requester' => trim($request['requester_first_name'] . ' ' . $request['requester_last_name']),
-            'date' => date('m-d-Y', strtotime($request['request_date'])),
-            'file' => $request['id_front_path'],
-            'backFile' => $request['id_back_path']
+            'date' => date('m-d-Y', strtotime($request['request_date']))
         ];
 
         if ($request['nature_name'] === 'Immediate Family') {

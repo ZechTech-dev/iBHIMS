@@ -1,9 +1,10 @@
 <?php
 // Manage login.
-session_start();
+require_once __DIR__ . "/../process/access-control.php";
 
-if(isset($_SESSION['user_id'])){
-header("Location: ../pages/dashboard.php");
+if (isset($_SESSION["user_id"])) {
+    header("Location: ../pages/dashboard.php");
+    exit();
 }
 ?>
 
@@ -71,7 +72,7 @@ header("Location: ../pages/dashboard.php");
                 <div class="input-cont">
 
                     <!-- Username -->
-                    <label for="username">Username or Email</label>
+                    <label for="username">Username</label>
 
                     <div class="input-wrapper">
 
@@ -84,8 +85,8 @@ header("Location: ../pages/dashboard.php");
                             type="text"
                             id="username"
                             name="username"
-                            placeholder="example@gmail.com"
-                            value="<?php echo $_SESSION['old_username'] ?? ''; ?>"
+                            placeholder="Enter your username"
+                            value="<?php echo $_SESSION["old_username"] ?? ""; ?>"
                             required>
 
                     </div>
@@ -117,7 +118,9 @@ header("Location: ../pages/dashboard.php");
                     <!-- Error Message -->
                     <?php
                     if (isset($_SESSION["error"])) {
-                        echo "<p style='color:red; text-align:center; margin:10px 0;'>" . $_SESSION["error"] . "</p>";
+                        echo "<p style='color:red; text-align:center; margin:10px 0;'>" .
+                            $_SESSION["error"] .
+                            "</p>";
                         unset($_SESSION["error"]);
                     }
 

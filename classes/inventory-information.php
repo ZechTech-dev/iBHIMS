@@ -24,10 +24,13 @@ public function getExpiringMedicine()
     $query = "SELECT 
                 medicine_name,
                 expiration_date,
-                DATEDIFF(expiration_date, CURDATE()) AS days_left
+                DATEDIFF(LAST_DAY(expiration_date), CURDATE()) AS days_left
             FROM medicines
-            WHERE expiration_date >= CURDATE()
-            AND expiration_date <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)
+            WHERE status <> 'Inactive'
+            AND status <> 'Expired'
+            AND expiration_date IS NOT NULL
+            AND LAST_DAY(expiration_date) >= CURDATE()
+            AND LAST_DAY(expiration_date) <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)
             ORDER BY expiration_date ASC
             LIMIT 3";
 
@@ -45,13 +48,17 @@ public function getExpiringMedicine()
     // Get statistics
     public function getStatistics()
     {
-        $query = "SELECT
-                    COUNT(*) AS total,
-                    SUM(CASE WHEN status = 'In Stock' THEN 1 ELSE 0 END) AS in_stock,
-                    SUM(CASE WHEN status = 'Low Stock' THEN 1 ELSE 0 END) AS low_stock,
-                    SUM(CASE WHEN status = 'Out of Stock' THEN 1 ELSE 0 END) AS out_of_stock,
-                    SUM(CASE WHEN status = 'Expired' THEN 1 ELSE 0 END) AS expired
-                FROM medicines";
+        $query = "SELECT COUNT(*) AS total,
+                    COALESCE(SUM(CASE WHEN display_status = 'In Stock' THEN 1 ELSE 0 END), 0) AS in_stock,
+                    COALESCE(SUM(CASE WHEN display_status = 'Low Stock' THEN 1 ELSE 0 END), 0) AS low_stock,
+                    COALESCE(SUM(CASE WHEN display_status = 'Out of Stock' THEN 1 ELSE 0 END), 0) AS out_of_stock,
+                    COALESCE(SUM(CASE WHEN display_status = 'Expired' THEN 1 ELSE 0 END), 0) AS expired
+                FROM (SELECT CASE
+                    WHEN status = 'Expired' OR (expiration_date IS NOT NULL AND LAST_DAY(expiration_date) < CURDATE()) THEN 'Expired'
+                    WHEN stock_units <= 0 THEN 'Out of Stock'
+                    WHEN stock_units <= reorder_level THEN 'Low Stock'
+                    ELSE 'In Stock' END AS display_status
+                    FROM medicines WHERE status <> 'Inactive') inventory";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         return $stmt->get_result();
@@ -64,13 +71,16 @@ public function getExpiringMedicine()
     $query = "SELECT
                 m.medicine_name,
                 c.category_name AS category,
-                m.status,
+                CASE WHEN m.status = 'Expired' OR (m.expiration_date IS NOT NULL AND LAST_DAY(m.expiration_date) < CURDATE()) THEN 'Expired'
+                     WHEN m.stock_units <= 0 THEN 'Out of Stock'
+                     WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
+                     ELSE 'In Stock' END AS status,
                 m.stock_units,
                 m.expiration_date
             FROM medicines m
             INNER JOIN medicine_categories c
                 ON m.category_id = c.category_id
-            WHERE 1=1";
+            WHERE m.status <> 'Inactive'";
 
     if ($category_id != '') {
         $query .= " AND m.category_id = ?";
@@ -138,7 +148,7 @@ public function getExpiringMedicine()
     // Total  medicines
     public function Total_Medicines()
     {
-        $query = "SELECT COUNT(*) AS total_medicines FROM medicines";
+        $query = "SELECT COUNT(*) AS total_medicines FROM medicines WHERE status <> 'Inactive'";
 
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
@@ -152,7 +162,7 @@ public function getExpiringMedicine()
     public function Total_Stock()
     {
 
-        $query = "SELECT SUM(stock_units) AS total_stock FROM medicines";
+        $query = "SELECT COALESCE(SUM(stock_units), 0) AS total_stock FROM medicines WHERE status <> 'Inactive'";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -164,7 +174,7 @@ public function getExpiringMedicine()
     public function Low_Stock()
     {
 
-        $query = "SELECT COUNT(*) AS low_stock FROM medicines where status = 'Low Stock'";
+        $query = "SELECT COUNT(*) AS low_stock FROM medicines WHERE status <> 'Inactive' AND (status = 'Low Stock' OR (stock_units > 0 AND stock_units <= reorder_level AND (expiration_date IS NULL OR LAST_DAY(expiration_date) >= CURDATE())))";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -176,17 +186,8 @@ public function getExpiringMedicine()
     public function Expired()
     {
 
-        $updatesql = "UPDATE medicines
-                    SET status = 'Expired'
-                    WHERE expiration_date < CURDATE()
-                    AND status != 'Expired'";
-
-        $updatestmt = $this->connection->prepare($updatesql);
-        $updatestmt->execute();
-
         $query = "SELECT COUNT(*) AS expiring FROM medicines
-        WHERE
-        status = 'Expired'";
+        WHERE status <> 'Inactive' AND (status = 'Expired' OR (expiration_date IS NOT NULL AND LAST_DAY(expiration_date) < CURDATE()))";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -198,7 +199,7 @@ public function getExpiringMedicine()
     public function Recent_Counts()
     {
 
-        $query = "SELECT count_date, counted_by, status, notes FROM stock_counts";
+        $query = "SELECT count_date, counted_by, status, notes FROM stock_counts ORDER BY count_date DESC, stock_count_id DESC LIMIT 10";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         return $stmt->get_result();
@@ -211,13 +212,13 @@ $category_id = $_GET['category'] ?? '';
 
 $medical_information = new Medical_Information($connection);
 
-$page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+$page = isset($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
 $limit = 10;
 $set = ($page - 1) * $limit;
 
 $result = $medical_information->getAllMedicine($limit, $set, $category_id);
 
-$total_sql = "SELECT COUNT(*) AS total FROM medicines";
+$total_sql = "SELECT COUNT(*) AS total FROM medicines WHERE status <> 'Inactive'";
 $total_result = $connection->query($total_sql);
 $total_row = $total_result->fetch_assoc();
 $total_medicine = $total_row['total'];

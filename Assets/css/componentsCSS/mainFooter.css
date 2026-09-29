@@ -1,22 +1,22 @@
 /* Style main footer. */
 .footer {
-    /* background-image: linear-gradient(135deg, #b9d69c, #f8fec0, #7dc96f ); */
-    background: #2E8B57;
-    width: 100%;
-    height: 100px;
-    border-top: 1px solid  #dce8d8;
-    padding: 20px;    
-    box-sizing: border-box;
-    display: flex;
+  /* background-image: linear-gradient(135deg, #b9d69c, #f8fec0, #7dc96f ); */
+  background: #2e8b57;
+  width: 100%;
+  height: 100px;
+  border-top: 1px solid #dce8d8;
+  padding: 20px;
+  box-sizing: border-box;
+  display: flex;
 }
 
 .footer-content {
-    width: 100%;
+  width: 100%;
 }
 
-.footer-content h1{
-    padding-top: 14px;
-    font-size: 1rem;
-    color: #fff;
-    font-weight: 500;
+.footer-content h1 {
+  padding-top: 14px;
+  font-size: 1rem;
+  color: #fff;
+  font-weight: 500;
 }

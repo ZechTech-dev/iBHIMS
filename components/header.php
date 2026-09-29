@@ -4,7 +4,7 @@
     <div class="navigation">
 
         <div class="logo">
-            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" width="100% alt=" Barangay Logo">
+            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" width="100%" alt="Barangay Logo">
 
             <div class="logoText">
                 <h2>Barangay Magtanggol</h2>

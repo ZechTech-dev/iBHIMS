@@ -2,7 +2,46 @@
 // Check login status and role permissions.
 
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps =
+        (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ||
+        strtolower((string) ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "")) === "https";
+    session_set_cookie_params([
+        "lifetime" => 0,
+        "path" => "/",
+        "secure" => $isHttps,
+        "httponly" => true,
+        "samesite" => "Lax",
+    ]);
     session_start();
+}
+
+// Browser writes must originate from this host to block cross-site form/fetch requests.
+function isSameOriginMutation(): bool
+{
+    $method = strtoupper((string) ($_SERVER["REQUEST_METHOD"] ?? "GET"));
+    if (in_array($method, ["GET", "HEAD", "OPTIONS"], true)) {
+        return true;
+    }
+
+    $source = $_SERVER["HTTP_ORIGIN"] ?? ($_SERVER["HTTP_REFERER"] ?? "");
+    $hostHeader = (string) ($_SERVER["HTTP_HOST"] ?? "");
+    if ($source === "" || $hostHeader === "" || strtolower($source) === "null") {
+        return false;
+    }
+
+    $sourceHost = strtolower((string) parse_url($source, PHP_URL_HOST));
+    $requestHost = strtolower((string) parse_url("http://" . $hostHeader, PHP_URL_HOST));
+    if ($sourceHost === "" || $requestHost === "" || !hash_equals($requestHost, $sourceHost)) {
+        return false;
+    }
+
+    $sourcePort = parse_url($source, PHP_URL_PORT);
+    $requestPort = parse_url("http://" . $hostHeader, PHP_URL_PORT);
+    $isHttps =
+        (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ||
+        strtolower((string) ($_SERVER["HTTP_X_FORWARDED_PROTO"] ?? "")) === "https";
+    $defaultPort = $isHttps ? 443 : 80;
+    return (int) ($sourcePort ?? $defaultPort) === (int) ($requestPort ?? $defaultPort);
 }
 
 // Get the current username.
@@ -63,6 +102,11 @@ function requireRole(array $allowedRoles): void
         header("Location: ../pages/dashboard.php");
         exit();
     }
+
+    if (!isSameOriginMutation()) {
+        http_response_code(403);
+        exit("This request could not be verified. Reload the page and try again.");
+    }
 }
 
 // Require one of the supplied roles for an API endpoint.
@@ -72,7 +116,7 @@ function requireApiRole(array $allowedRoles): void
         http_response_code(401);
         echo json_encode([
             "success" => false,
-            "message" => "Please log in first."
+            "message" => "Please log in first.",
         ]);
         exit();
     }
@@ -81,7 +125,17 @@ function requireApiRole(array $allowedRoles): void
         http_response_code(403);
         echo json_encode([
             "success" => false,
-            "message" => "You do not have permission to perform this action."
+            "message" => "You do not have permission to perform this action.",
+        ]);
+        exit();
+    }
+
+    if (!isSameOriginMutation()) {
+        http_response_code(403);
+        header("Content-Type: application/json; charset=utf-8");
+        echo json_encode([
+            "success" => false,
+            "message" => "This request could not be verified. Reload the page and try again.",
         ]);
         exit();
     }
@@ -96,12 +150,7 @@ function requireAdmin(): void
 // Pages that are available to all staff roles shown in the main header.
 function requireManagement(): void
 {
-    requireRole([
-        "SUPERADMIN",
-        "ADMIN",
-        "NURSE",
-        "BHW"
-    ]);
+    requireRole(["SUPERADMIN", "ADMIN", "NURSE", "BHW"]);
 }
 
 ?>

@@ -14,7 +14,10 @@ const ICON_TRASH =
 
 // Escape text before adding it to the page.
 const escapeHtml = (str) =>
-  String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  String(str).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
 
 // Build the request action buttons.
 function actionCell(table, id, who) {
@@ -43,7 +46,7 @@ const TABLES = {
       <tr>
         <td class="name">${escapeHtml(r.requester)}</td>
         <td>${r.date}</td>
-        <td><a class="file-link" href="#" data-file="${escapeHtml(r.file)}">${escapeHtml(r.file)}</a></td>
+        <td><a class="file-link" href="../Api/request-file.php?id=${Number(r.id)}&amp;side=front" target="_blank" rel="noopener noreferrer">Front ID</a> · <a class="file-link" href="../Api/request-file.php?id=${Number(r.id)}&amp;side=back" target="_blank" rel="noopener noreferrer">Back ID</a></td>
         ${actionCell("personal", r.id, r.requester)}
       </tr>`,
   },
@@ -63,7 +66,7 @@ const TABLES = {
         <td class="name">${escapeHtml(r.proxy)}</td>
         <td class="name">${escapeHtml(r.requester)}</td>
         <td>${r.date}</td>
-        <td><a class="file-link" href="#" data-file="${escapeHtml(r.file)}">${escapeHtml(r.file)}</a></td>
+        <td><a class="file-link" href="../Api/request-file.php?id=${Number(r.id)}&amp;side=front" target="_blank" rel="noopener noreferrer">Front ID</a> · <a class="file-link" href="../Api/request-file.php?id=${Number(r.id)}&amp;side=back" target="_blank" rel="noopener noreferrer">Back ID</a></td>
         ${actionCell("family", r.id, r.requester)}
       </tr>`,
   },
@@ -110,7 +113,6 @@ function renderOverview() {
   const personalPct = total ? Math.round((personal / total) * 100) : 0;
   const familyPct = total ? Math.round((family / total) * 100) : 0;
 
-
   const slices = [
     { share: 0.5, color: "#ffb042" },
     { share: 0.5, color: "#2e8b57" },
@@ -140,7 +142,7 @@ function renderOverview() {
         <span class="dot" style="background:${r.color}"></span>
         <span class="label">${r.label}</span>
         <span class="value">${r.value} (${r.pct}%)</span>
-      </div>`
+      </div>`,
     )
     .join("");
 
@@ -170,13 +172,6 @@ document.addEventListener("click", (e) => {
     openConfirm(action, table, Number(id), actionBtn);
     return;
   }
-
-  // Verification file links (hook up a preview modal or file URL here)
-  const fileLink = e.target.closest(".file-link");
-  if (fileLink) {
-    e.preventDefault();
-    showToast(`Opening ${fileLink.dataset.file}`);
-  }
 });
 
 // confirmation boxes
@@ -184,15 +179,17 @@ document.addEventListener("click", (e) => {
 const CONFIRM = {
   reject: {
     title: "Reject Request?",
-    description: "You are about to permanently delete the following request.\nThis action cannot be undone.",
+    description:
+      "You are about to decline the following request. The record will remain available for review.",
     noticeTitle: "Warning!",
-    noticeText: "Request will be rejected and will be permanently removed from the system.",
+    noticeText: "Request will be marked as declined and removed from the pending list.",
     confirmLabel: "Delete Permanently",
     toast: (name) => `Request from ${name} rejected`,
   },
   approve: {
     title: "Approve Request?",
-    description: "You are about to approve the following request.\nPlease review the details before continuing.",
+    description:
+      "You are about to approve the following request.\nPlease review the details before continuing.",
     noticeTitle: "Note",
     noticeText: "Request will be approved and removed from the pending list.",
     confirmLabel: "Approve",
@@ -236,7 +233,6 @@ function openConfirm(action, table, id, trigger) {
   confirmModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("confirm-open");
 
-  
   confirmCancel.focus();
 }
 
@@ -271,7 +267,11 @@ function submitConfirm() {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ id: String(id), action }),
   })
-    .then((response) => response.ok ? response.json() : response.json().then((data) => Promise.reject(new Error(data.error))))
+    .then((response) =>
+      response.ok
+        ? response.json()
+        : response.json().then((data) => Promise.reject(new Error(data.error))),
+    )
     .then(async () => {
       closeConfirm(false);
       await loadRequests();
@@ -280,11 +280,12 @@ function submitConfirm() {
       if (next) next.focus();
     })
     .catch((error) => showToast(error.message || "Unable to update request"))
-    .finally(() => { confirmOk.disabled = false; });
+    .finally(() => {
+      confirmOk.disabled = false;
+    });
 }
 
 confirmOk.addEventListener("click", submitConfirm);
-
 
 confirmModal.addEventListener("click", (e) => {
   if (e.target.closest("[data-confirm-close]")) closeConfirm();
@@ -313,7 +314,6 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
-
 
 // Apply pagination metadata returned by the centralized PHP Pagination class.
 function applyPagination(key, meta) {

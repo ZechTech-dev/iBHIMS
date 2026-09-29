@@ -28,18 +28,15 @@ requireManagement(); */
 </head>
 
 <body>
-    <?php require_once("../components/mainHeader.php") ;
-    
-    include '../config/db.php';
+    <?php
+    require_once "../components/mainHeader.php";
+    include "../config/db.php";
     $db = new Database();
     $connection = $db->getConnection();
-    
-    
-
-    
-    if(!isset($_SESSION['user_id'])){
+    if (!isset($_SESSION["user_id"])) {
         header("Location: ../auth/login.php");
-    }?>
+    }
+    ?>
     <main class="page">
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -237,7 +234,7 @@ requireManagement(); */
         </div>
     </main>
 
-    <?php require_once("../components/mainfooter.php") ?>
+    <?php require_once "../components/mainFooter.php"; ?>
     <script src="/iBHIMS/Assets/js/requests.js"></script>
 </body>
 

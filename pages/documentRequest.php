@@ -1,6 +1,6 @@
 <?php
 // Manage document request.
- session_start(); ?>
+require_once __DIR__ . "/../process/access-control.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -24,17 +24,17 @@
 
 <body>
 
-    <?php include '../components/header.php';
+    <?php
+    include "../components/header.php";
 
-    include '../config/db.php';
+    include "../config/db.php";
     $db = new Database();
     $connection = $db->getConnection();
-    
 
-
-    if (!isset($_SESSION['user_id'])) {
+    if (!isset($_SESSION["user_id"])) {
         header("Location: ../auth/login.php");
-    } ?>
+    }
+    ?>
 
     <section class="title-cont">
         <div class="logoSm-cont">
@@ -59,10 +59,13 @@
     <main class="docreq-Main">
 
         <?php
-        $requestToast = $_SESSION['request_success'] ?? $_SESSION['request_error'] ?? '';
-        unset($_SESSION['request_success'], $_SESSION['request_error']);
+        $requestToast = $_SESSION["request_success"] ?? ($_SESSION["request_error"] ?? "");
+        unset($_SESSION["request_success"], $_SESSION["request_error"]);
         ?>
-        <div id="toast" class="toast" role="status" aria-live="polite" <?php echo $requestToast !== '' ? 'data-message="' . htmlspecialchars($requestToast, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>></div>
+        <div id="toast" class="toast" role="status" aria-live="polite" <?php echo $requestToast !==
+        ""
+            ? 'data-message="' . htmlspecialchars($requestToast, ENT_QUOTES, "UTF-8") . '"'
+            : ""; ?>></div>
 
         <form action="../process/document-request.php" method="POST" enctype="multipart/form-data">
 
@@ -142,15 +145,11 @@
                     </div>
 
                     <div class="form-row">
-                        <div class="input-group">
+                        <div class="input-group full-width">
                             <label>Contact No.</label>
                             <input type="text" placeholder="+63" id="contact" name="contact">
                         </div>
 
-                        <div class="input-group">
-                            <label>Email Address (Optional)</label>
-                            <input type="email" placeholder="example@gmail.com" id="email" name="email">
-                        </div>
                     </div>
                 </section>
                 <section class="form-section">
@@ -160,22 +159,10 @@
 
                         <div class="input-group">
                             <label>Document to be Requested <span>*</span></label>
-                            <!-- insert options -->
                             <select name="document_type_id" required>
-                                <option value="">Select</option>
+                                <option value="">Select a document</option>
                                 <option value="1">Child Immunization Record</option>
-
-                            <select>
-                                <option>Select </option>
-                                <option value="">Ako</option>
-                                <option value="">Brent</option>
-                                <option value="">Stanley</option>
-                                <!-- insert options -->
-                                <select name="document_type_id" required>
-                                    <option value="">Select</option>
-                                    <option value="1">Child Immunization Record</option>
-
-                                </select>
+                            </select>
                         </div>
 
                         <input type="hidden" id="nature_id" name="nature_id" value="1">

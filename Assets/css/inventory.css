@@ -8,7 +8,7 @@
   --red-dark: #8a1f1f;
   --yellow-bg: #fdf3d8;
   --yellow-text: #b99d30;
-  --green-bg: #e4f7ea;  
+  --green-bg: #e4f7ea;
   --green-text: #1f7a49;
   --red-bg: #fbe4e4;
   --red-text: #c23c3c;
@@ -118,7 +118,6 @@ body {
   transform: scale(1.03);
 }
 
-
 /* Recent stock counts */
 .stock-count-heading {
   display: flex;
@@ -147,7 +146,9 @@ body {
   color: #526459;
   background: transparent;
   padding: 0;
-  font: 600 13px Georgia, serif;
+  font:
+    600 13px Georgia,
+    serif;
   cursor: pointer;
 }
 
@@ -156,7 +157,7 @@ body {
   outline-offset: 3px;
 }
 
-.stock-retention-info>span {
+.stock-retention-info > span {
   display: none;
   position: absolute;
   top: 27px;
@@ -175,9 +176,9 @@ body {
   line-height: 1.5;
 }
 
-.stock-retention-info.is-open>span,
-.stock-retention-info:hover>span,
-.stock-retention-info:focus-within>span {
+.stock-retention-info.is-open > span,
+.stock-retention-info:hover > span,
+.stock-retention-info:focus-within > span {
   display: block;
 }
 
@@ -188,7 +189,6 @@ body {
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
-
 
 .stock-count-list li:last-child {
   border-bottom: none;
@@ -452,7 +452,6 @@ body {
   border-color: var(--green);
   color: var(--green);
   transition: background 0.3s ease;
-
 }
 
 .btn-outline:hover {
@@ -472,7 +471,6 @@ body {
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   margin-bottom: 20px;
-
 }
 
 .stat-card {
@@ -513,7 +511,7 @@ body {
 
 .stat-orange {
   background: linear-gradient(135deg, #d7c061, #b99d30);
-} 
+}
 
 .stat-red {
   background: linear-gradient(135deg, #ea6a6a, #c23c3c);
@@ -544,7 +542,9 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
 }
 
 .expired-delete-btn:hover {
@@ -810,8 +810,6 @@ body {
     grid-template-columns: 1fr;
   }
 
-
-
   .inven-page {
     width: 100%;
     max-width: 1400px;
@@ -930,14 +928,12 @@ body {
 
   padding: 20px 22px 22px;
 
-  box-shadow:
-    0 20px 50px rgba(15, 25, 40, 0.25);
+  box-shadow: 0 20px 50px rgba(15, 25, 40, 0.25);
 
   animation: modal-in 0.15s ease;
 }
 
 @keyframes modal-in {
-
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -947,7 +943,6 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-
 }
 
 .modal-header {
@@ -1086,7 +1081,6 @@ body.modal-open {
 }
 
 @media (max-width: 600px) {
-
   .top-row {
     grid-template-columns: 1fr;
   }
@@ -1128,7 +1122,6 @@ body.modal-open {
 
     padding: 18px;
   }
-
 }
 
 .expiring-card {
@@ -1289,7 +1282,7 @@ body.modal-open {
   background: #ffffff;
   border-radius: 14px;
   padding: 24px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.20);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
 }
 
 .expiring-modal-header {
@@ -1347,7 +1340,8 @@ body.modal-open {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: box-shadow 0.2s ease,
+  transition:
+    box-shadow 0.2s ease,
     transform 0.2s ease;
 }
 
@@ -1405,15 +1399,12 @@ body.modal-open {
 }
 
 @media (max-width: 800px) {
-
   .expiring-medicine-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-
 }
 
 @media (max-width: 520px) {
-
   #expiring-medicines-overlay {
     padding: 12px;
   }
@@ -1430,9 +1421,7 @@ body.modal-open {
   .expiring-modal-header h2 {
     font-size: 19px;
   }
-
 }
-
 
 /* for bhw edit button design */
 
@@ -1544,7 +1533,6 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 
-
 #expiring-medicines-overlay .expiring-medicine-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1576,7 +1564,9 @@ body.modal-open {
 
 .top-row .card,
 .stat-card {
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .top-row .card:hover,
@@ -1594,7 +1584,9 @@ body.modal-open {
 
 .search-box {
   background: var(--card-bg);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .search-box:focus-within,
@@ -1631,7 +1623,7 @@ body.modal-open {
   padding: 12px 14px;
   background: var(--card-bg);
   color: var(--ink-soft);
-  font-size: .89rem;
+  font-size: 0.89rem;
   line-height: 1.35;
 }
 
@@ -1639,7 +1631,7 @@ body.modal-open {
   padding: 13px 14px;
   color: var(--ink);
   font-weight: 500;
-  font-size: .87rem;
+  font-size: 0.87rem;
   line-height: 1.4;
 }
 
@@ -1761,7 +1753,6 @@ body.modal-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .top-row .card,
   .stat-card,
   .inventory-table tbody tr,

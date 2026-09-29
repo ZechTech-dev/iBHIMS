@@ -50,22 +50,6 @@
             </div>
 
 
-            <div class="email">
-
-                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=brgymagtanggolscm@gmail.com" target="_blank"
-                    rel="noopener noreferrer">
-
-                    <span class="material-symbols-outlined">
-                        mail
-                    </span>
-
-                    <span>
-                        brgymagtanggolscm@gmail.com
-                    </span>
-
-                </a>
-
-            </div>
 
         </div>
 

@@ -1,90 +1,78 @@
 /* Style footer. */
 .footer {
-    background-image: url("/iBHIMS/Assets/src/background.png");
-    background-size: cover;
-    height: 200px;
-    background-repeat: no-repeat;
-    padding: 20px;    
-    box-sizing: border;
-    display: flex;
-    font-size: .9rem;
-
+  background-image: url("/iBHIMS/Assets/src/background.png");
+  background-size: cover;
+  height: 200px;
+  background-repeat: no-repeat;
+  padding: 20px;
+  box-sizing: border;
+  display: flex;
+  font-size: 0.9rem;
 }
 
 .footer-content {
-    height: 100%;
-    
-    display: flex;
-    align-items: flex-start;
-    color: white;
-    margin: 3px 0 0;
-    color:  #1E3A5F;
-    justify-content: center;
+  height: 100%;
 
-    padding: 0px 50px;
+  display: flex;
+  align-items: flex-start;
+  color: white;
+  margin: 3px 0 0;
+  color: #1e3a5f;
+  justify-content: center;
 
-    gap: 150px;
+  padding: 0px 50px;
 
+  gap: 150px;
 }
 
 .footer-content img {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
 }
 
-.styleText{
-    color:  #1E3A5F;
-    padding: 5px 0px
+.styleText {
+  color: #1e3a5f;
+  padding: 5px 0px;
 }
 
-.brgySocials{
-font-size: 14px;
-
+.brgySocials {
+  font-size: 14px;
 }
-.brgySocials img{
-    width: 25px;
-    height: 30px;
-    object-fit: contain;
+.brgySocials img {
+  width: 25px;
+  height: 30px;
+  object-fit: contain;
 }
 
 .location {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    line-height: 25px;
-    color:  #1E3A5F;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 25px;
+  color: #1e3a5f;
 }
 
 .facebook {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    line-height: 25px;
-    color:  #1E3A5F;
-
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 25px;
+  color: #1e3a5f;
 }
 
 .brgySocials a {
-   color:  #1E3A5F;
-}
-
-.email{
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    line-height: 25px;
-    color:  #1E3A5F;
+  color: #1e3a5f;
 }
 
 .aboutBrgy {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
 .aboutBrgy,
 .brgySocials,
 .clinicHours {
-    margin-top: 0;
+  margin-top: 0;
 }

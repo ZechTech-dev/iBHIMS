@@ -1,6 +1,6 @@
 <?php
 // Manage forgot password.
-session_start();
+require_once __DIR__ . "/../process/access-control.php";
 
 $error = $_SESSION["forgot_error"] ?? "";
 unset($_SESSION["forgot_error"]);
@@ -13,9 +13,9 @@ unset($_SESSION["forgot_error"]);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forgot Password | iBHIMS</title>
 
-    <link rel="stylesheet" href="../Assets/css/login.css">
-    <link rel="stylesheet" href="../Assets/css/componentsCSS/styles.css">
-    <link rel="stylesheet" href="../Assets/css/forgotPassword.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/login.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/forgotPassword.css?v=login-match-1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,71 +25,57 @@ unset($_SESSION["forgot_error"]);
 <body>
     <main class="main-cont">
         <div class="card">
-
             <div class="left-panel">
-                <img class="logo" src="../Assets/src/brgyLogo.jpg" alt="Barangay Logo">
-
-                <h1 class="title">
-                    Brgy. Magtanggol's Health Center Management System
-                </h1>
-
+                <img class="logo" src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Magtanggol logo">
+                <h1 class="title">Brgy. Magtanggol's Health Center Management System</h1>
                 <p class="address">
-                    3119 Brgy. Magtanggol,
-                    Science City of Muñoz,
+                    3119 Brgy. Magtanggol,<br>
+                    Science City of Muñoz,<br>
                     Nueva Ecija, Philippines
                 </p>
             </div>
 
-            <div class="forgot-cont">
-
-                <button type="button" class="back-btn" onclick="window.location.href='../auth/login.php'">
-                    <svg height="16" width="16" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-                        <path fill="#000000" d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z"></path>
-                        <path fill="#000000" d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z"></path>
+            <section class="login-cont forgot-cont" aria-labelledby="forgotTitle">
+                <a class="back-btn" href="/iBHIMS/auth/login.php">
+                    <svg height="16" width="16" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                        <path d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z"></path>
+                        <path d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z"></path>
                     </svg>
                     <span>Back to Login Page</span>
-                </button>
+                </a>
 
-                <div class="forgot-content">
-                    <h2 class="forgot-title">Forgot Password?</h2>
+                <h2 class="welcome-msg" id="forgotTitle">Reset your password</h2>
+                <p class="forgot-description">Enter your username to verify your account and continue to the security questions.</p>
 
-                    <p class="forgot-description">
-                        Enter your username or email to verify your account and continue to the security question.
-                    </p>
+                <?php if ($error): ?>
+                    <p class="form-error" role="alert" aria-live="assertive"><?php echo htmlspecialchars(
+                        $error,
+                        ENT_QUOTES,
+                        "UTF-8",
+                    ); ?></p>
+                <?php endif; ?>
 
-                    <?php if ($error): ?>
-                        <p class="form-error"><?php echo htmlspecialchars($error); ?></p>
-                    <?php endif; ?>
+                <form class="input-cont forgot-form" method="POST" action="/iBHIMS/process/forgotPassword.php">
+                    <label for="login">Username</label>
+                    <div class="input-wrapper">
+                        <svg height="20" width="20" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z"></path>
+                            <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z"></path>
+                        </svg>
+                        <input
+                            type="text"
+                            id="login"
+                            name="login"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            aria-describedby="forgotNote"
+                            required>
+                    </div>
+                    <button type="submit" class="login-btn">Continue</button>
+                </form>
 
-                    <form class="forgot-form" method="POST" action="../process/forgotPassword.php">
-
-                        <label for="login">Username or Email</label>
-                        
-                        <div class="input-wrapper forgot-input-wrapper">
-                            <!-- <svg height="20" width="20" viewBox="0 0 16 16" aria-hidden="true">
-                                <path d="M8 7C9.65685 7 11 5.65685 11 4C11 2.34315 9.65685 1 8 1C6.34315 1 5 2.34315 5 4C5 5.65685 6.34315 7 8 7Z" fill="#000000"></path>
-                                <path d="M14 12C14 10.3431 12.6569 9 11 9H5C3.34315 9 2 10.3431 2 12V15H14V12Z" fill="#000000"></path>
-                            </svg> -->
-
-                            <input
-                                type="text"
-                                id="login"
-                                name="login"
-                                placeholder="Enter your username or email"
-                                autocomplete="username"
-                                required>
-                        </div>
-                        
-                        <button type="submit" class="send-btn">
-                            Continue
-                        </button>
-                    </form>
-
-                    <p class="forgot-note">
-                        You will be asked to answer all four registered security questions before creating a new password.
-                    </p>
-                </div>
-            </div>
+                <p class="forgot-note" id="forgotNote">You will answer all four registered security questions before creating a new password.</p>
+            </section>
         </div>
     </main>
 </body>

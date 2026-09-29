@@ -10,9 +10,7 @@
             </div>
 
         </div>
-        <?php
-// Manage main header.
- require_once "../process/access-control.php"; ?>
+        <?php require_once "../process/access-control.php"; ?>
         <nav id="main-navigation">
             <a href="../pages/dashboard.php">Home</a>
             <?php if (hasAnyRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"])): ?>

@@ -20,7 +20,9 @@ SET time_zone = "+00:00";
 --
 -- Database: `ibhims`
 --
-
+drop database if exists ibhims;
+create database if not exists ibhims;
+use ibhims
 -- --------------------------------------------------------
 
 --
