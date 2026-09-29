@@ -124,24 +124,6 @@ $_SESSION["email"] = $user["email"];
 $_SESSION["role_id"] = (int)$user["role_id"];
 $_SESSION["role"] = $role;
 
-// Find the patient record linked to this user, if one exists.
-$patient = $connection->prepare(
-    "SELECT patient_id FROM patients WHERE user_id = ? LIMIT 1"
-);
-
-if ($patient) {
-    $patient->bind_param("i", $user["user_id"]);
-    $patient->execute();
-    $patientResult = $patient->get_result();
-
-    if ($patientResult->num_rows > 0) {
-        $patientRow = $patientResult->fetch_assoc();
-        $_SESSION["patient_id"] = $patientRow["patient_id"];
-    }
-
-    $patient->close();
-}
 
 header("Location: ../pages/dashboard.php");
 exit();
-?>

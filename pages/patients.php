@@ -5,10 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patients & Consultations</title>
+
+    <!-- Styles -->
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/patients.css">
+
+    <!-- Fonts & icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,14 +25,19 @@
     <main>
         <div class="page patients-page">
 
+            <!-- Page heading -->
             <div class="page-head">
                 <h1>Patients &amp; Consultations</h1>
                 <p>Consultation records, patient masterlist and this month's summary</p>
             </div>
 
+            <!-- Dashboard: monthly summary + type overview -->
             <div class="dashboard-row">
                 <div class="stat-grid two-col">
-                    <div class="stat-head"><span>Monthly Summary</span><span id="statMonth"></span></div>
+                    <div class="stat-head">
+                        <span>Monthly Summary</span>
+                        <span id="statMonth"></span>
+                    </div>
                     <div class="stat-card">
                         <p class="stat-label">Total Consultations</p>
                         <p class="stat-value" id="totalConsultations">0</p>
@@ -46,7 +55,10 @@
                         <p class="stat-value" id="completedConsultations">0</p>
                     </div>
                     <div class="stat-progress">
-                        <div><span>Completion rate</span><strong id="completionRate">0%</strong></div>
+                        <div>
+                            <span>Completion rate</span>
+                            <strong id="completionRate">0%</strong>
+                        </div>
                         <div class="progress-track"><i id="completionBar"></i></div>
                     </div>
                 </div>
@@ -57,41 +69,64 @@
                     </div>
                     <div class="consultation-overview-content">
                         <div class="consultation-donut" id="consultationDonut">
-                            <div class="donut-center"><strong id="consultationTotal">0</strong><span>Total</span></div>
+                            <div class="donut-center">
+                                <strong id="consultationTotal">0</strong>
+                                <span>Total</span>
+                            </div>
                         </div>
                         <div class="consultation-legend">
-                            <div class="legend-row"><span class="legend-label"><span class="legend-dot blood-sugar"></span>Blood Sugar</span><span class="legend-value" id="bloodSugarCount">0 (0%)</span></div>
-                            <div class="legend-row"><span class="legend-label"><span class="legend-dot prescription"></span>Prescription</span><span class="legend-value" id="prescriptionCount">0 (0%)</span></div>
-                            <div class="legend-row"><span class="legend-label"><span class="legend-dot prenatal"></span>Pre-Natal</span><span class="legend-value" id="prenatalCount">0 (0%)</span></div>
-                            <div class="legend-row"><span class="legend-label"><span class="legend-dot family-planning"></span>Family Planning</span><span class="legend-value" id="familyPlanningCount">0 (0%)</span></div>
-                            <div class="legend-row"><span class="legend-label"><span class="legend-dot child-immunization"></span>Child Immunization</span><span class="legend-value" id="childImmunizationCount">0 (0%)</span></div>
+                            <div class="legend-row">
+                                <span class="legend-label"><span class="legend-dot blood-sugar"></span>Blood Sugar</span>
+                                <span class="legend-value" id="bloodSugarCount">0 (0%)</span>
+                            </div>
+                            <div class="legend-row">
+                                <span class="legend-label"><span class="legend-dot prescription"></span>Prescription</span>
+                                <span class="legend-value" id="prescriptionCount">0 (0%)</span>
+                            </div>
+                            <div class="legend-row">
+                                <span class="legend-label"><span class="legend-dot prenatal"></span>Pre-Natal</span>
+                                <span class="legend-value" id="prenatalCount">0 (0%)</span>
+                            </div>
+                            <div class="legend-row">
+                                <span class="legend-label"><span class="legend-dot family-planning"></span>Family Planning</span>
+                                <span class="legend-value" id="familyPlanningCount">0 (0%)</span>
+                            </div>
+                            <div class="legend-row">
+                                <span class="legend-label"><span class="legend-dot child-immunization"></span>Child Immunization</span>
+                                <span class="legend-value" id="childImmunizationCount">0 (0%)</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Table -->
+            <!-- Table: toolbar, rows, pagination -->
             <div class="card inventory-panel">
                 <div class="inventory-toolbar">
                     <div class="toolbar-left">
-                        <div class="search-box"><i class="bi bi-search"></i><input type="text" id="patientSearch" placeholder="Search patient..." autocomplete="off"></div>
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="text" id="patientSearch" placeholder="Search patient..." autocomplete="off">
+                        </div>
                         <select id="purokFilter" class="filter-select" aria-label="Filter by purok">
-                            <span class="table-view-label" id="tableViewLabel">Showing: All consultations</span>
                             <option value="">All Puroks</option>
-                            <option value="">Centro</option>
-                            <option value="">Maligaya East</option>
-                            <option value="">Maligaya West</option>
-                            <option value="">Siniguelas</option>
-                            <option value="">Ramirez</option>
-                            <option value="">Hilltop</option>
-                            <option value="">Doctors Group and Diaz</option>
-                            
-                            </select>
+                        </select>
+                        <!-- Options are filled by patients.js; hidden in masterlist view -->
+                        <select id="typeFilter" class="filter-select" aria-label="Filter by consultation type">
+                            <option value="">All Consultation Types</option>
+                        </select>
+                        <span class="table-view-label" id="tableViewLabel">Showing: All consultations</span>
                     </div>
                     <div class="toolbar-controls">
-                        <button type="button" id="newConsultationBtn" class="btn btn-outline"><i class="bi bi-plus-circle"></i> New Consultation</button>
-                        <button type="button" id="viewMasterlistBtn" class="btn btn-solid"><i class="bi bi-people-fill"></i> View Masterlist</button>
-                        <button type="button" id="showConsultationsBtn" class="btn btn-solid hidden"><i class="bi bi-clipboard2-pulse"></i> View Consultations</button>
+                        <button type="button" id="newConsultationBtn" class="btn btn-outline">
+                            <i class="bi bi-plus-circle"></i> New Consultation
+                        </button>
+                        <button type="button" id="viewMasterlistBtn" class="btn btn-solid">
+                            <i class="bi bi-people-fill"></i> View Masterlist
+                        </button>
+                        <button type="button" id="showConsultationsBtn" class="btn btn-solid hidden">
+                            <i class="bi bi-clipboard2-pulse"></i> View Consultations
+                        </button>
                     </div>
                 </div>
 
@@ -113,11 +148,11 @@
             </div>
 
         </div>
-</main>
+    </main>
 
     <?php require_once __DIR__ . '/../components/mainfooter.php'; ?>
 
-    <!-- Consultation wizard -->
+    <!-- Modal: new consultation wizard -->
     <div class="modal-overlay" id="consultation-overlay" aria-hidden="true">
         <div class="wizard-box" role="dialog" aria-modal="true" aria-labelledby="consultation-modal-title">
             <div class="wizard-header">
@@ -152,7 +187,7 @@
         </div>
     </div>
 
-    <!-- Patient modal (all patient info + consultation history) -->
+    <!-- Modal: patient info + consultation history -->
     <div class="modal-overlay" id="patient-overlay" aria-hidden="true">
         <div class="detail-box patient-box" role="dialog" aria-modal="true" aria-labelledby="patient-title">
             <div class="modal-header">
@@ -177,7 +212,28 @@
         </div>
     </div>
 
-    <!-- Consultation detail modal (kept after the patient modal so it opens on top of it) -->
+    <!-- Modal: edit consultation / patient (Save Changes + Archive) -->
+    <div class="modal-overlay" id="manage-overlay" aria-hidden="true">
+        <div class="detail-box" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+            <div class="modal-header">
+                <h3 id="manageTitle">Edit</h3>
+                <button type="button" class="modal-close" id="manage-close" aria-label="Close">&times;</button>
+            </div>
+            <form id="manage-form" autocomplete="off">
+                <div id="manageBody"></div>
+                <p class="form-error hidden" id="manage-error"></p>
+                <div class="manage-actions">
+                    <button type="button" class="btn btn-danger" id="manageArchiveBtn"><i class="bi bi-archive"></i> Archive</button>
+                    <div class="wizard-action-right">
+                        <button type="button" class="btn btn-cancel" id="manageCancelBtn">Cancel</button>
+                        <button type="button" class="btn btn-solid" id="manageSaveBtn">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: consultation detail (after the patient modal so it opens on top) -->
     <div class="modal-overlay" id="detail-overlay" aria-hidden="true">
         <div class="detail-box" role="dialog" aria-modal="true" aria-labelledby="detail-title">
             <div class="modal-header">
