@@ -11,7 +11,6 @@ CREATE TABLE roles (
     role_name VARCHAR(50) NOT NULL UNIQUE
 );
 
-
 -- users
 CREATE TABLE users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -24,7 +23,7 @@ CREATE TABLE users (
     last_name VARCHAR(100) NOT NULL,
     birth_date DATE NULL,
     sex ENUM('Male', 'Female', 'Other') NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
+    email VARCHAR(100) NULL UNIQUE,
     contact_no VARCHAR(30) NULL,
     address TEXT NULL,
     profile_picture VARCHAR(255) NULL,
@@ -228,68 +227,6 @@ CREATE TABLE stock_count_items (
     UNIQUE (stock_count_id, medicine_id)
 );
 
-
--- document types
-CREATE TABLE document_types (
-    document_type_id INT AUTO_INCREMENT PRIMARY KEY,
-    document_name VARCHAR(100) NOT NULL UNIQUE,
-    description TEXT
-);
-
-
--- request natures
-CREATE TABLE request_natures (
-    nature_id INT AUTO_INCREMENT PRIMARY KEY,
-    nature_name VARCHAR(100) NOT NULL UNIQUE
-);
-
-
--- document requests
-CREATE TABLE document_requests (
-    request_id INT AUTO_INCREMENT PRIMARY KEY,
-    patient_id INT NULL,
-    document_type_id INT NOT NULL,
-    nature_id INT NOT NULL,
-    request_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status ENUM(
-        'Pending',
-        'Approved',
-        'Declined'
-    ) NOT NULL DEFAULT 'Pending',
-
-    requester_first_name VARCHAR(100) NOT NULL,
-    requester_last_name VARCHAR(100) NOT NULL,
-    requester_middle_name VARCHAR(100),
-    requester_address TEXT NOT NULL,
-    requester_contact VARCHAR(30),
-    requester_email VARCHAR(100),
-
-    proxy_first_name VARCHAR(100),
-    proxy_last_name VARCHAR(100),
-
-    copies INT NOT NULL DEFAULT 1,
-
-    id_front_path VARCHAR(255),
-    id_back_path VARCHAR(255),
-
-    processed_by INT NULL,
-    processed_date DATETIME NULL,
-    remarks TEXT,
-
-    FOREIGN KEY (patient_id)
-        REFERENCES patients(patient_id),
-
-    FOREIGN KEY (document_type_id)
-        REFERENCES document_types(document_type_id),
-
-    FOREIGN KEY (nature_id)
-        REFERENCES request_natures(nature_id),
-
-    FOREIGN KEY (processed_by)
-        REFERENCES users(user_id)
-);
-
-
 -- insert roles
 INSERT INTO roles (role_name) VALUES
 ('Super Administrator'),
@@ -297,7 +234,6 @@ INSERT INTO roles (role_name) VALUES
 ('Nurse'),
 ('BHW'),
 ('Barangay Captain');
-
 
 -- insert users
 INSERT INTO users (
@@ -381,7 +317,6 @@ VALUES
     NULL,
     'Active'
 );
-
 
 -- security questions
 INSERT INTO security_questions
@@ -723,186 +658,6 @@ VALUES
 (1, 2, 80, 80),
 (1, 3, 60, 59),
 (1, 4, 15, 15);
-
-
--- document types
-INSERT INTO document_types (
-    document_name,
-    description
-)
-VALUES
-(
-    'Child Immunization Record',
-    'Child immunization record'
-),
-(
-    'Medical Certificate',
-    'Medical certificate'
-);
-
-
--- request natures
-INSERT INTO request_natures (
-    nature_name
-)
-VALUES
-('Personal'),
-('Immediate Family');
-
-
--- document requests
-INSERT INTO document_requests (
-    patient_id,
-    document_type_id,
-    nature_id,
-    request_date,
-    status,
-
-    requester_first_name,
-    requester_last_name,
-    requester_middle_name,
-    requester_address,
-    requester_contact,
-    requester_email,
-
-    proxy_first_name,
-    proxy_last_name,
-
-    copies,
-    id_front_path,
-    id_back_path,
-
-    processed_by,
-    processed_date,
-    remarks
-)
-VALUES
-(
-    1,
-    1,
-    1,
-    DATE_SUB(NOW(), INTERVAL 5 DAY),
-    'Approved',
-
-    'Juan',
-    'Dela Cruz',
-    'M.',
-    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
-    '09171234567',
-    'juan.delacruz@example.test',
-
-    NULL,
-    NULL,
-
-    1,
-    'uploads/request-ids/test-front.png',
-    'uploads/request-ids/test-back.png',
-
-    2,
-    DATE_SUB(NOW(), INTERVAL 4 DAY),
-    'Ready for release'
-),
-(
-    2,
-    2,
-    1,
-    DATE_SUB(NOW(), INTERVAL 2 DAY),
-    'Pending',
-
-    'Maria',
-    'Santos',
-    'R.',
-    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
-    '09170000102',
-    'maria.santos@example.test',
-
-    NULL,
-    NULL,
-
-    1,
-    NULL,
-    NULL,
-
-    NULL,
-    NULL,
-    NULL
-),
-(
-    3,
-    1,
-    2,
-    NOW(),
-    'Pending',
-
-    'Jose',
-    'Ramos',
-    'L.',
-    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
-    '09170000103',
-    'jose.ramos@example.test',
-
-    'Pedro',
-    'Ramos',
-
-    1,
-    NULL,
-    NULL,
-
-    NULL,
-    NULL,
-    NULL
-),
-(
-    4,
-    2,
-    1,
-    DATE_SUB(NOW(), INTERVAL 12 DAY),
-    'Declined',
-
-    'Lina',
-    'Torres',
-    'T.',
-    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
-    '09170000104',
-    'lina.torres@example.test',
-
-    NULL,
-    NULL,
-
-    1,
-    NULL,
-    NULL,
-
-    2,
-    DATE_SUB(NOW(), INTERVAL 11 DAY),
-    'Incomplete requirements'
-),
-(
-    1,
-    2,
-    2,
-    DATE_SUB(NOW(), INTERVAL 1 DAY),
-    'Approved',
-
-    'Juan',
-    'Dela Cruz',
-    'M.',
-    'Barangay Magtanggol, Science City of Munoz, Nueva Ecija',
-    '09171234567',
-    'juan.delacruz@example.test',
-
-    'Pedro',
-    'Dela Cruz',
-
-    1,
-    'uploads/request-ids/test-front.png',
-    'uploads/request-ids/test-back.png',
-
-    2,
-    NOW(),
-    'Approved for immediate family request'
-);
-
 
 -- audit logs
 INSERT INTO audit_logs (

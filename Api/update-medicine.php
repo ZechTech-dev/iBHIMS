@@ -277,7 +277,13 @@ if (!$category_exists) {
 
 // Update medicine
 
-$status = medicineStockStatus($quantity, $reorder_level, $expiration_date, $medicine_exists['status']);
+// Expiration takes priority and must not change the stored stock quantity.
+if (medicineIsExpired($expiration_date)) {
+    $status = 'Expired';
+} else {
+    // A manually selected status controls the stock quantity for editable medicine records.
+    $quantity = medicineStockForManualStatus($status, $quantity, $reorder_level);
+}
 
 $query = '
     UPDATE medicines
