@@ -168,11 +168,13 @@ try {
     $manager->savePhotos($photos);
 
     foreach (array_unique($oldFilesToDelete) as $oldPath) {
-        if (!in_array($oldPath, [
-            $photos['hero_background'],
-            $photos['health_center_photo'],
-            $photos['projects_banner']
-        ], true)) {
+        if (
+            !in_array($oldPath, [
+                $photos['hero_background'],
+                $photos['health_center_photo'],
+                $photos['projects_banner']
+            ], true)
+        ) {
             $stillUsed = false;
             foreach ($photos['project_gallery'] as $photo) {
                 if ($photo['path'] === $oldPath) {

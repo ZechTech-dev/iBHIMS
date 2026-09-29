@@ -6,10 +6,7 @@
         <!-- barangay info -->
         <div class="aboutBrgy">
 
-            <img
-                src="/iBHIMS/Assets/src/brgyLogo.jpg"
-                alt="Barangay Logo"
-            >
+            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Logo">
 
             <div>
                 <h1>Brgy. Magtanggol</h1>
@@ -32,10 +29,7 @@
 
             <div class="location">
 
-                <img
-                    src="/iBHIMS/Assets/src/pin.png"
-                    alt="Location"
-                >
+                <img src="/iBHIMS/Assets/src/pin.png" alt="Location">
 
                 <p>
                     119 Brgy. Magtanggol, Science City<br>
@@ -47,16 +41,9 @@
 
             <div class="facebook">
 
-                <img
-                    src="/iBHIMS/Assets/src/fb.png"
-                    alt="Facebook"
-                >
+                <img src="/iBHIMS/Assets/src/fb.png" alt="Facebook">
 
-                <a
-                    href="https://www.facebook.com/share/1F5CbthDgx/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
+                <a href="https://www.facebook.com/share/1F5CbthDgx/" target="_blank" rel="noopener noreferrer">
                     Facebook
                 </a>
 
@@ -65,11 +52,8 @@
 
             <div class="email">
 
-                <a
-                    href="https://mail.google.com/mail/?view=cm&fs=1&to=brgymagtanggolscm@gmail.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=brgymagtanggolscm@gmail.com" target="_blank"
+                    rel="noopener noreferrer">
 
                     <span class="material-symbols-outlined">
                         mail
@@ -96,7 +80,7 @@
                 8:00 AM - 4:00 PM
             </p>
 
-        
+
 
         </div>
 

@@ -16,7 +16,8 @@ if (empty($_SESSION['user_id'])) {
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
-    <link rel="stylesheet" href="/iBHIMS/Assets/css/profile.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/profile.css?v=photo-field-1">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/toast.css?v=1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +39,7 @@ if (empty($_SESSION['user_id'])) {
                         <path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.3 0-9.8 1.6-9.8 4.9v2.5h19.6v-2.5c0-3.3-6.5-4.9-9.8-4.9z" />
                     </svg>
                 </div>
-                <button class="avatar-badge" id="avatarBadge" title="Change photo">+</button>
+                <button class="avatar-badge" id="avatarBadge" type="button" title="Change photo" aria-label="Change profile photo">+</button>
             </div>
             <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
             <h2 id="displayFullShortName"></h2>
@@ -66,7 +67,7 @@ if (empty($_SESSION['user_id'])) {
                 </div>
             </div>
 
-            <form class="logout-form" action="../process/logout.php" method="post">
+            <form class="logout-form" action="" method="post">
                 <button class="logout-btn" type="submit">Logout</button>
             </form>
         </section>
@@ -160,20 +161,30 @@ if (empty($_SESSION['user_id'])) {
 
     <!-- Edit Information Modal -->
     <div class="modal-overlay" id="editOverlay">
-        <div class="modal">
-            <button class="modal-close" id="closeEdit">✕</button>
-            <h2>Edit Information</h2>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+            <button class="modal-close" id="closeEdit" type="button" aria-label="Close">&times;</button>
+            <h2 id="editTitle">Edit Information</h2>
             <p class="sub">Fill in the details below to edit your information</p>
             <div class="modal-body">
-                <div class="upload-box" id="uploadBox" role="button" tabindex="0" aria-label="Choose profile photo">
-                    <img class="upload-preview" id="uploadPreview" alt="Profile preview" hidden>
-                    <div class="upload-placeholder" id="uploadPlaceholder">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
-                            <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-                        </svg>
-                        Profile Picture
-                        <small>Drag or click to upload photo</small>
+                <div class="photo-field" id="photoField">
+                    <button class="upload-box" id="uploadBox" type="button" aria-label="Choose profile photo" aria-describedby="photoHint">
+                        <img class="upload-preview" id="uploadPreview" alt="Profile photo preview" hidden>
+                        <span class="upload-placeholder" id="uploadPlaceholder">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M12 16V4M12 4l-4 4M12 4l4 4" />
+                                <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+                            </svg>
+                            Add photo
+                        </span>
+                    </button>
+                    <div class="photo-details">
+                        <h3>Profile picture</h3>
+                        <p class="photo-status" id="photoStatus" aria-live="polite">No profile photo yet.</p>
+                        <p class="photo-hint" id="photoHint">JPG, PNG, GIF, or WebP under 5 MB. Choose a photo or drag one here.</p>
+                        <div class="photo-actions">
+                            <button class="photo-choose" id="choosePhoto" type="button">Choose photo</button>
+                            <button class="photo-discard" id="discardPhoto" type="button" hidden>Discard selection</button>
+                        </div>
                     </div>
                 </div>
                 <form class="form-grid" id="editForm">
@@ -199,7 +210,7 @@ if (empty($_SESSION['user_id'])) {
                         </select>
                     </div>
                     <div class="form-field full">
-                        <label for="address">Address *</label>
+                        <label for="address">Address</label>
                         <input type="text" id="address" placeholder="Enter address">
                     </div>
                     <div class="form-field">
@@ -207,7 +218,7 @@ if (empty($_SESSION['user_id'])) {
                         <input type="email" id="email" placeholder="Enter email address">
                     </div>
                     <div class="form-field">
-                        <label for="contact">Contact Number *</label>
+                        <label for="contact">Contact Number</label>
                         <input type="tel" id="contact" placeholder="Enter number">
                     </div>
                 </form>
@@ -244,9 +255,9 @@ if (empty($_SESSION['user_id'])) {
         </div>
     </div>
 
-    <div class="toast" id="toast"></div>
+    <?php require __DIR__ . '/../components/toast.php'; ?>
     <?php require_once("../components/mainfooter.php") ?>
-    <script src="/iBHIMS/Assets/js/profile.js"></script>
+    <script src="/iBHIMS/Assets/js/profile.js?v=photo-field-1"></script>
 </body>
 
 </html>

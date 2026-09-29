@@ -1185,9 +1185,7 @@ function renderMedicineTable(records) {
                     const medicineId =
                         this.dataset.id;
 
-                    deleteMedicine(
-                        medicineId
-                    );
+                    openDeleteMedicineModal(medicineId, medicineName, this);
 
                 }
             );
@@ -1381,27 +1379,94 @@ async function editMedicine(medicineId) {
 
 }
 
-// Delete medicine
+let deleteMedicineReturnFocus = null;
 
-// delete medicine
-async function deleteMedicine(medicineId) {
-
+function openDeleteMedicineModal(medicineId, medicineName, trigger) {
     if (!medicineId) {
-
-        alert(
-            'Invalid medicine ID.'
-        );
-
+        AppToast.show('Invalid medicine ID.', 'error');
         return;
     }
 
-    const confirmed =
-        confirm(
-            'Are you sure you want to delete this medicine?'
-        );
+    const overlay = document.getElementById('delete-medicine-overlay');
+    if (!overlay || overlay.classList.contains('open')) return;
 
-    if (!confirmed) {
-        return;
+    overlay.dataset.medicineId = medicineId;
+    document.getElementById('delete-medicine-message').textContent =
+        `Are you sure you want to delete ${medicineName}?`;
+    deleteMedicineReturnFocus = trigger;
+    overlay.classList.add('open');
+    document.body.classList.add('modal-open');
+    document.getElementById('delete-medicine-cancel').focus();
+}
+
+function setupDeleteMedicineModal() {
+    const overlay = document.getElementById('delete-medicine-overlay');
+    const cancel = document.getElementById('delete-medicine-cancel');
+    const close = document.getElementById('delete-medicine-close');
+    const confirmButton = document.getElementById('delete-medicine-confirm');
+    if (!overlay || !cancel || !close || !confirmButton) return;
+
+    let busy = false;
+
+    function closeModal() {
+        if (busy) return;
+        overlay.classList.remove('open');
+        delete overlay.dataset.medicineId;
+        document.body.classList.remove('modal-open');
+        if (deleteMedicineReturnFocus?.isConnected) {
+            deleteMedicineReturnFocus.focus();
+        } else {
+            document.getElementById('medicine-search')?.focus();
+        }
+        deleteMedicineReturnFocus = null;
+    }
+
+    cancel.addEventListener('click', closeModal);
+    close.addEventListener('click', closeModal);
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', event => {
+        if (!overlay.classList.contains('open')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeModal();
+        }
+        if (event.key === 'Tab') {
+            const buttons = [close, cancel, confirmButton].filter(button => !button.disabled);
+            if (!buttons.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    confirmButton.addEventListener('click', async () => {
+        if (busy || !overlay.dataset.medicineId) return;
+        busy = true;
+        cancel.disabled = close.disabled = confirmButton.disabled = true;
+        const deleted = await deleteMedicine(overlay.dataset.medicineId);
+        busy = false;
+        cancel.disabled = close.disabled = confirmButton.disabled = false;
+        if (deleted) closeModal();
+    });
+}
+
+// Delete medicine after confirmation.
+async function deleteMedicine(medicineId) {
+
+    if (!medicineId) {
+        AppToast.show('Invalid medicine ID.', 'error');
+        return false;
     }
 
     try {
@@ -1448,14 +1513,13 @@ async function deleteMedicine(medicineId) {
 
         }
 
-        alert(
-            result.message ||
-            'Medicine processed successfully.'
-        );
+        AppToast.show(result.message || 'Medicine deleted successfully.');
 
         // Inventory
 
         loadInventory();
+
+        return true;
 
     } catch (error) {
 
@@ -1464,10 +1528,9 @@ async function deleteMedicine(medicineId) {
             error
         );
 
-        alert(
-            error.message ||
-            'Unable to delete medicine.'
-        );
+        AppToast.show(error.message || 'Unable to delete medicine.', 'error');
+
+        return false;
 
     }
 
@@ -1488,29 +1551,164 @@ function updatePagination(data) {
         return;
     }
 
-    const page = Number(data.page) || 1;
-    const limit = Number(data.limit) || 10;
-    const totalItems = Number(data.total_items) || 0;
-    const totalPages = Number(data.total_pages) || 1;
+    pagination.innerHTML = '';
 
-    currentPage = page;
+    if (!data) {
+        return;
+    }
 
-    Pagination.updateInfo(
-        showingText,
-        page,
-        limit,
-        totalItems,
-        'items'
+    const page =
+        Number(data.page) || 1;
+
+    const limit =
+        Number(data.limit) || 10;
+
+    const totalItems =
+        Number(data.total_items) || 0;
+
+    const totalPages =
+        Number(data.total_pages) || 0;
+
+    if (totalItems === 0) {
+
+        showingText.textContent =
+            'Showing 0 to 0 of 0 items';
+
+        return;
+
+    }
+
+    const start =
+        ((page - 1) * limit) + 1;
+
+    const end =
+        Math.min(
+            page * limit,
+            totalItems
+        );
+
+    showingText.textContent =
+        `Showing ${start} to ${end} of ${totalItems} items`;
+
+    const previous =
+        document.createElement('button');
+
+    previous.className =
+        'page-btn';
+
+    previous.type = 'button';
+    previous.setAttribute('aria-label', 'Previous page');
+
+    previous.textContent =
+        '‹';
+
+    previous.disabled =
+        page <= 1;
+
+    previous.addEventListener(
+        'click',
+        
+        () => {
+
+            if (page > 1) {
+
+                currentPage =
+                    page - 1;
+
+                loadInventory();
+
+            }
+
+        }
     );
 
-    Pagination.render(pagination, {
-        page,
-        totalPages,
-        onPageChange: (nextPage) => {
-            currentPage = nextPage;
-            loadInventory();
+    pagination.appendChild(
+        previous
+    );
+
+    for (
+        let i = 1;
+        i <= totalPages;
+        i++
+    ) {
+
+        const button =
+            document.createElement('button');
+
+        button.className =
+            'page-btn';
+
+        button.type = 'button';
+        button.setAttribute('aria-label', `Page ${i}`);
+
+        if (i === page) {
+
+            button.setAttribute('aria-current', 'page');
+
+            button.classList.add(
+                'active'
+            );
+
         }
-    });
+
+        button.textContent =
+            i;
+
+        button.addEventListener(
+            'click',
+            
+            () => {
+
+                currentPage =
+                    i;
+
+                loadInventory();
+
+            }
+        );
+
+        pagination.appendChild(
+            button
+        );
+
+    }
+
+    const next =
+        document.createElement('button');
+
+    next.className =
+        'page-btn';
+
+    next.type = 'button';
+    next.setAttribute('aria-label', 'Next page');
+
+    next.textContent =
+        '›';
+
+    next.disabled =
+        page >= totalPages;
+
+    next.addEventListener(
+        'click',
+        
+        () => {
+
+            if (page < totalPages) {
+
+                currentPage =
+                    page + 1;
+
+                loadInventory();
+
+            }
+
+        }
+    );
+
+    pagination.appendChild(
+        next
+    );
+
 }
 
 // Search and filters
@@ -1988,9 +2186,7 @@ function setupEditMedicineModal() {
 
                 }
 
-                alert(
-                    'Medicine updated successfully.'
-                );
+                AppToast.show(result.message || 'Medicine updated successfully.');
 
                 closeModal();
 
@@ -2298,6 +2494,7 @@ document.addEventListener(
 
         setupStatusFilter();
     setupDeleteAllExpired();
+        setupDeleteMedicineModal();
 
         setupAddMedicineModal();
 

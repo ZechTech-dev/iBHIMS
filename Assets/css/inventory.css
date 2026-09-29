@@ -237,7 +237,7 @@ body {
 }
 
 .pill-green {
-  background: var(--green);
+  background: var(--green-bg);
   color: var(--green-text);
 }
 
@@ -1492,17 +1492,20 @@ body.modal-open {
 }
 
 /* Match the inventory modal buttons and spacing. */
-.delete-expired-actions {
+.delete-expired-actions,
+.delete-medicine-actions {
   display: flex;
   gap: 10px;
 }
 
-#delete-expired-cancel {
+#delete-expired-cancel,
+#delete-medicine-cancel {
   background: var(--bg, #f3f4f6);
-  color: var(--text, #374151);
+  color: var(--ink);
 }
 
-#delete-expired-confirm {
+#delete-expired-confirm,
+#delete-medicine-confirm {
   background: var(--red-text, #b91c1c);
   color: #fff;
 }
@@ -1511,12 +1514,14 @@ body.modal-open {
   display: none;
 }
 
-#delete-expired-overlay button:disabled {
+#delete-expired-overlay button:disabled,
+#delete-medicine-overlay button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 
-#delete-expired-message {
+#delete-expired-message,
+#delete-medicine-message {
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
@@ -1529,6 +1534,16 @@ body.modal-open {
   max-height: min(680px, 88vh);
   box-sizing: border-box;
 }
+
+#expiring-medicines-overlay .expiring-medicine-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#expiring-medicines-overlay .expiring-medicine-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 
 #expiring-medicines-overlay .expiring-medicine-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));

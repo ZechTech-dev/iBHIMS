@@ -1,0 +1,39 @@
+{
+    "hero_background": "/iBHIMS/Assets/src/bg.jpg",
+    "health_center_photo": "/iBHIMS/Assets/src/magtanggol.jpg",
+    "projects_banner": "/iBHIMS/uploads/landing-page/projects-banner-e60c5771abdcbb4a.jpg",
+    "project_gallery": [
+        {
+            "id": "gallery_821393b88e1c",
+            "path": "/iBHIMS/uploads/landing-page/gallery-4bc8c1b74cd7a0b1.jpg"
+        },
+        {
+            "id": "gallery_d3c350da725a",
+            "path": "/iBHIMS/uploads/landing-page/gallery-fb5b153098ae8e77.jpg"
+        },
+        {
+            "id": "gallery_f76ca7ca735d",
+            "path": "/iBHIMS/uploads/landing-page/gallery-810ee852fbf419ca.jpg"
+        },
+        {
+            "id": "gallery_a957d2378236",
+            "path": "/iBHIMS/uploads/landing-page/gallery-80653c237590f2e2.jpg"
+        },
+        {
+            "id": "gallery_fe617c1c7d58",
+            "path": "/iBHIMS/uploads/landing-page/gallery-dfccd112e368d6ec.jpg"
+        },
+        {
+            "id": "gallery_231c1c6dfceb",
+            "path": "/iBHIMS/uploads/landing-page/gallery-392c6b4c51a44318.jpg"
+        },
+        {
+            "id": "gallery_6bde4c61d62b",
+            "path": "/iBHIMS/uploads/landing-page/gallery-8686f865d594609a.jpg"
+        },
+        {
+            "id": "gallery_0fac06e771f7",
+            "path": "/iBHIMS/uploads/landing-page/gallery-828367ff69cc8183.jpg"
+        }
+    ]
+}

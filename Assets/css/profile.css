@@ -1,31 +1,34 @@
 :root {
-    --green-dark: #1f7a3f;
-    --green: #2f9e52;
-    --green-mid: #4caf6b;
-    --green-light: #e9f7ee;
-    --green-pale: #d8f0e0;
-    --ink: #1c2521;
-    --ink-soft: #5b6b61;
-    --line: #e2e8e3;
-    --card: #ffffff;
-    --bg: #f4f7f5;
-    --radius: 14px;
-    --shadow: 0 4px 18px rgba(31, 122, 63, 0.08);
-    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-}
-
-* {
-    box-sizing: border-box;
+  --green: #2f9e5f;
+  --green-dark: #1f7a49;
+  --blue: #2e6fdb;
+  --orange: #f2a83c;
+  --red: #e05656;
+  --red-dark: #8a1f1f;
+  --yellow-bg: #fdf3d8;
+  --yellow-text: #d4b845; 
+  --green-bg: #e4f7ea;  
+  --green-text: #209858;
+  --red-bg: #fbe4e4;
+  --red-text: #c23c3c;
+  --ink: #202832;
+  --ink-soft: #6b7480;
+  --border: #e7eaee;
+  --bg: #e9f4ee;
+  --card-bg: #ffffff;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 3px rgba(20, 30, 45, 0.06), 0 1px 2px rgba(20, 30, 45, 0.04);
 }
 
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    -webkit-font-smoothing: antialiased;
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
 }
 
-a {
+main.layout a {
     color: inherit;
     text-decoration: none;
 }
@@ -46,10 +49,10 @@ main.layout {
 }
 
 .card {
-    background: var(--card);
-    border-radius: var(--radius);
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow);
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
     padding: 22px;
 }
 
@@ -68,25 +71,25 @@ main.layout {
     margin-bottom: 14px;
 }
 
-.avatar {
+.profile-card .avatar {
     width: 96px;
     height: 96px;
     border-radius: 50%;
-    background: #eef1ef;
+    background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #b8c2bd;
+    color: var(--ink-soft);
     overflow: hidden;
-    border: 3px solid var(--green-pale);
+    border: 3px solid var(--green-bg);
 }
 
-.avatar svg {
+.profile-card .avatar svg {
     width: 52px;
     height: 52px;
 }
 
-.avatar img {
+.profile-card .avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -101,13 +104,13 @@ main.layout {
     height: 26px;
     border-radius: 50%;
     background: var(--green);
-    color: #fff;
+    color: var(--card-bg);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
     font-weight: 700;
-    border: 3px solid #fff;
+    border: 3px solid var(--card-bg);
     cursor: pointer;
 }
 
@@ -138,7 +141,7 @@ main.layout {
     letter-spacing: .2px;
     margin: 6px 0 10px;
     padding-top: 14px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--border);
 }
 
 .acct-row {
@@ -169,7 +172,7 @@ main.layout {
 
 .change-pw-btn {
     font-size: 10.5px;
-    background: var(--green-light);
+    background: var(--green-bg);
     color: var(--green-dark);
     border: none;
     border-radius: 20px;
@@ -196,10 +199,10 @@ main.layout {
 .logout-btn {
     width: 100%;
     background: var(--green);
-    color: #fff;
+    color: var(--card-bg);
     border: none;
     padding: 12px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
@@ -278,8 +281,8 @@ main.layout {
 }
 
 .contact-box {
-    background: var(--green-light);
-    border-radius: 10px;
+    background: var(--green-bg);
+    border-radius: var(--radius-md);
     padding: 16px 18px;
     margin-top: 6px;
 }
@@ -321,9 +324,9 @@ main.layout {
 }
 
 .action-tile {
-    background: var(--green-light);
-    border: 1px solid var(--green-pale);
-    border-radius: 12px;
+    background: var(--green-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     padding: 18px 10px;
     text-align: center;
     cursor: pointer;
@@ -340,7 +343,7 @@ main.layout {
     height: 38px;
     margin: 0 auto 10px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--card-bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -376,8 +379,8 @@ main.layout {
 }
 
 .modal {
-    background: #fff;
-    border-radius: 16px;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
     width: 100%;
     max-width: 640px;
     max-height: 90vh;
@@ -433,40 +436,65 @@ main.layout {
 }
 
 .modal-body {
+    display: block;
+}
+
+.photo-field {
     display: grid;
-    grid-template-columns: 150px 1fr;
-    gap: 20px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--green-bg);
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.photo-field.drag-over,
+.photo-field:focus-within {
+    border-color: var(--green);
+    background: var(--bg);
 }
 
 .upload-box {
-    border: 2px dashed var(--green-pale);
-    border-radius: 12px;
-    background: var(--green-light);
+    width: 96px;
+    height: 96px;
+    border: 2px dashed var(--green);
+    border-radius: var(--radius-md);
+    background: var(--card-bg);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 14px 8px;
-    font-size: 11px;
+    padding: 8px;
+    font: inherit;
+    font-size: 12px;
     color: var(--green-dark);
     font-weight: 600;
     cursor: pointer;
-    min-height: 150px;
     position: relative;
     overflow: hidden;
-    transition: border-color .15s ease, background .15s ease;
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
 
-.upload-box.drag-over {
-    border-color: var(--green);
-    background: var(--green-pale);
+.upload-box:hover {
+    border-color: var(--green-dark);
+}
+
+.upload-box:focus-visible,
+.photo-actions button:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
 }
 
 .upload-placeholder {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
 }
 
 .upload-box [hidden] {
@@ -479,18 +507,82 @@ main.layout {
     margin-bottom: 8px;
 }
 
-.upload-box small {
-    font-weight: 400;
-    color: var(--ink-soft);
-    margin-top: 4px;
-}
-
 .upload-preview {
     width: 100%;
     height: 100%;
     position: absolute;
     inset: 0;
     object-fit: cover;
+}
+
+.photo-details h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.photo-status {
+    margin: 0;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.photo-hint {
+    margin: 6px 0 10px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.photo-actions button {
+    border: 1px solid var(--green);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.avatar-badge:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+.photo-choose {
+    background: var(--green-dark);
+    color: var(--card-bg);
+}
+
+.photo-choose:hover {
+    filter: brightness(.9);
+}
+
+.photo-discard {
+    background: var(--card-bg);
+    color: var(--green-dark);
+}
+
+.photo-discard:hover {
+    background: var(--bg);
+}
+
+.photo-discard[hidden] {
+    display: none;
+}
+
+.photo-actions button:disabled,
+.upload-box:disabled {
+    opacity: .6;
+    cursor: wait;
 }
 
 .form-grid {
@@ -517,20 +609,20 @@ main.layout {
 
 .form-field input,
 .form-field select {
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 9px 11px;
     font-size: 13px;
     font-family: inherit;
     color: var(--ink);
-    background: #fbfdfc;
+    background: var(--card-bg);
 }
 
 .form-field input:focus,
 .form-field select:focus {
     outline: none;
     border-color: var(--green);
-    box-shadow: 0 0 0 3px var(--green-pale);
+    box-shadow: 0 0 0 3px var(--green-bg);
 }
 
 .modal-actions {
@@ -542,7 +634,7 @@ main.layout {
 
 .btn {
     padding: 10px 22px;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
@@ -550,8 +642,8 @@ main.layout {
 }
 
 .btn-outline {
-    background: #fff;
-    border-color: var(--line);
+    background: var(--card-bg);
+    border-color: var(--border);
     color: var(--ink);
 }
 
@@ -561,32 +653,11 @@ main.layout {
 
 .btn-solid {
     background: var(--green);
-    color: #fff;
+    color: var(--card-bg);
 }
 
 .btn-solid:hover {
     background: var(--green-dark);
-}
-
-.toast {
-    position: fixed;
-    bottom: 26px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--ink);
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 13px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s ease, transform .2s ease;
-    z-index: 200;
-}
-
-.toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
 }
 
 /* ---------- Responsive ---------- */
@@ -603,11 +674,13 @@ main.layout {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .modal-body {
+    .form-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    .form-grid {
+@media (max-width: 480px) {
+    .photo-field {
         grid-template-columns: 1fr;
     }
 }
