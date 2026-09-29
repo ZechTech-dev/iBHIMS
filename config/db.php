@@ -6,7 +6,7 @@ class Database
 
     private $host = 'localhost';
     private $user = 'root';
-    private $password = '123';
+    private $password = 'Zech12345@';
     private $db = 'iBHIMS';
 
     private $connection;
@@ -27,9 +27,6 @@ class Database
             die("Database Connection Failed:" . $this->connection->connect_error);
             return;
         }
-
-
-
     }
 
     // get connection
@@ -37,7 +34,5 @@ class Database
     {
 
         return $this->connection;
-
     }
-
 }
