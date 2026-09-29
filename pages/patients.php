@@ -20,7 +20,7 @@
 </head>
 
 <body>
-    <?php require_once __DIR__ . '/../components/mainHeader.php'; ?>
+    <?php require_once __DIR__ . "/../components/mainHeader.php"; ?>
 
     <main>
         <div class="page patients-page">
@@ -150,7 +150,7 @@
         </div>
     </main>
 
-    <?php require_once __DIR__ . '/../components/mainfooter.php'; ?>
+    <?php require_once __DIR__ . "/../components/mainFooter.php"; ?>
 
     <!-- Modal: new consultation wizard -->
     <div class="modal-overlay" id="consultation-overlay" aria-hidden="true">

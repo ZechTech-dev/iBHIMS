@@ -1,135 +1,134 @@
 /* Style header. */
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
 body {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
 header {
-    width: 100%;
-    background: #fff;
-    padding: 15px 55px;
+  width: 100%;
+  background: #fff;
+  padding: 15px 55px;
 
-    position: sticky; 
-    top: 0;
-    z-index: 1000;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 
-    box-shadow:
-        0 4px 8px rgba(0,0,0,0.2),
-        0 12px 30px rgba(0,0,0,0.05);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.2),
+    0 12px 30px rgba(0, 0, 0, 0.05);
 }
-.navigation{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0px;
-}
-
-.logo{
-    display: flex;
-    align-items: center;
-    gap: 15px;
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0px;
 }
 
-.logo img{
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
-.logo h2{
-    color: rgb(0, 0, 0);
-    font-size: 20px;
-    font-family: Arial, Helvetica, sans-serif;
+.logo img {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+}
+
+.logo h2 {
+  color: rgb(0, 0, 0);
+  font-size: 20px;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 nav {
-    display: flex;
-    align-items: center;
-    gap: 35px;
-    margin-left: auto;
-    margin-right: 40px;
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  margin-left: auto;
+  margin-right: 40px;
 }
 
 nav a:not(.login-btn) {
-    position: relative;
-    display: inline-block;
-    color: #222;
-    text-decoration: none;
-    font-size: 18px;
-    font-weight: 500;
-    padding: 8px 0;
-    transition: color .3s ease;
+  position: relative;
+  display: inline-block;
+  color: #222;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 8px 0;
+  transition: color 0.3s ease;
 }
 
 nav a:not(.login-btn)::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -4px;
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
 
-    width: 0;
-    height: 3px;
+  width: 0;
+  height: 3px;
 
-    background: #2E8B57;
-    border-radius: 10px;
+  background: #2e8b57;
+  border-radius: 10px;
 
-    transform: translateX(-50%);
-    transition: width .3s ease;
+  transform: translateX(-50%);
+  transition: width 0.3s ease;
 }
 
 nav a:not(.login-btn):hover {
-    color: #2E8B57;
+  color: #2e8b57;
 }
 
 nav a:not(.login-btn):hover::after {
-    width: 100%;
+  width: 100%;
 }
 
-.system-logo img{
-    width: 120px;
-    height: auto;
+.system-logo img {
+  width: 120px;
+  height: auto;
 }
 
-.logo-text p{
-    margin: 3px 0 0;
-    color: green;
-    font-size: 14px;
+.logo-text p {
+  margin: 3px 0 0;
+  color: green;
+  font-size: 14px;
 }
 
 .login-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
-    background-color: #2E8B57;
-    color: #ffffff;
+  background-color: #2e8b57;
+  color: #ffffff;
 
-    padding: 12px 25px;
-    border-radius: 30px;
+  padding: 12px 25px;
+  border-radius: 30px;
 
-    text-decoration: none;
-    font-weight: 500;
+  text-decoration: none;
+  font-weight: 500;
 
-    transition: 
-        background-color 0.3s ease,
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .login-btn:hover {
-    background-color: #256f46;
-    transform: scale(1.1);
-    transform: translateY(-3px);
+  background-color: #256f46;
+  transform: scale(1.1);
+  transform: translateY(-3px);
 
-    box-shadow:
-        0 8px 18px rgba(46, 139, 87, 0.35);
+  box-shadow: 0 8px 18px rgba(46, 139, 87, 0.35);
 }

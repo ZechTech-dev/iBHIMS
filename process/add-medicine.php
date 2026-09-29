@@ -1,75 +1,110 @@
 <?php
-// Manage add-medicine.
+
 require_once __DIR__ . "/access-control.php";
 requireRole(["NURSE", "ADMIN", "SUPERADMIN"]);
-?>
-<?php
+require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/medicine-status.php";
 
-include '../config/db.php';
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Allow: POST");
+    http_response_code(405);
+    exit("Method not allowed.");
+}
 
-$db = new Database;
-$connection = $db->getConnection();
+function addMedicineFailure(string $message): void
+{
+    $_SESSION["flash_toast"] = ["message" => $message, "type" => "error"];
+    header("Location: ../pages/inventory.php?page=1");
+    exit();
+}
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+$medicineName = trim($_POST["medicineName"] ?? "");
+$genericName = trim($_POST["genericName"] ?? "");
+$categoryId = trim((string) ($_POST["category"] ?? ""));
+$status = trim($_POST["status"] ?? "");
+$dosage = trim($_POST["dosage"] ?? "");
+$unit = trim($_POST["unit"] ?? "");
+$quantityText = trim((string) ($_POST["quantity"] ?? ""));
+$reorderText = trim((string) ($_POST["reorderLevel"] ?? ""));
+$expirationMonth = trim($_POST["expirationDate"] ?? "");
+$allowedStatuses = ["In Stock", "Low Stock", "Out of Stock", "Expired", "Inactive"];
 
-    $medicine_name = $_POST['medicineName'];
-    $generic_name  = $_POST['genericName'];
-    $category      = (int)$_POST['category']; // Convert category ID to integer.
-    $status        = $_POST['status'];
-    $dosage        = $_POST['dosage'];
-    $unit          = $_POST['unit'];
-    $quantity      = (int)$_POST['quantity'];
-    $reorder_level = (int)$_POST['reorderLevel'];
-    $expiration    = $_POST['expirationDate']; 
+if (
+    $medicineName === "" ||
+    strlen($medicineName) > 150 ||
+    $genericName === "" ||
+    strlen($genericName) > 150
+) {
+    addMedicineFailure("Enter a medicine and generic name up to 150 characters.");
+}
+if (!ctype_digit($categoryId) || (int) $categoryId < 1) {
+    addMedicineFailure("Choose a valid category.");
+}
+if (!in_array($status, $allowedStatuses, true)) {
+    addMedicineFailure("Choose a valid stock status.");
+}
+if ($dosage === "" || strlen($dosage) > 100 || $unit === "" || strlen($unit) > 50) {
+    addMedicineFailure("Enter a valid dosage and unit.");
+}
+if (
+    !ctype_digit($quantityText) ||
+    !ctype_digit($reorderText) ||
+    (float) $quantityText > 2147483647 ||
+    (float) $reorderText > 2147483646
+) {
+    addMedicineFailure("Stock and reorder level must be whole numbers of 0 or greater.");
+}
+if (!preg_match('/^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/', $expirationMonth)) {
+    addMedicineFailure("Choose a valid expiration month.");
+}
 
+$categoryId = (int) $categoryId;
+$quantity = (int) $quantityText;
+$reorderLevel = (int) $reorderText;
+$expirationDate = $expirationMonth . "-01";
+if (medicineIsExpired($expirationDate)) {
+    $status = "Expired";
+} else {
+    $quantity = medicineStockForManualStatus($status, $quantity, $reorderLevel);
+}
 
-    $stmt = $connection->prepare("
-        INSERT INTO medicines
-        (
-            medicine_name,
-            generic_name,
-            category_id,
-            status,
-            dosage,
-            unit,
-            stock_units,
-            reorder_level,
-            expiration_date
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ");
-
-    if (!$stmt) {
-        die("Prepare failed: " . $connection->error); 
+try {
+    $connection = (new Database())->getConnection();
+    $connection->set_charset("utf8mb4");
+    $categoryCheck = $connection->prepare(
+        "SELECT category_id FROM medicine_categories WHERE category_id = ? LIMIT 1",
+    );
+    $categoryCheck->bind_param("i", $categoryId);
+    $categoryCheck->execute();
+    $validCategory = $categoryCheck->get_result()->num_rows === 1;
+    $categoryCheck->close();
+    if (!$validCategory) {
+        addMedicineFailure("The selected category no longer exists. Refresh and try again.");
     }
 
-    $stmt->bind_param(
+    $statement = $connection->prepare(
+        'INSERT INTO medicines (medicine_name, generic_name, category_id, status, dosage, unit, stock_units, reorder_level, expiration_date)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+    $statement->bind_param(
         "ssisssiis",
-        $medicine_name,
-        $generic_name,
-        $category,
+        $medicineName,
+        $genericName,
+        $categoryId,
         $status,
         $dosage,
         $unit,
         $quantity,
-        $reorder_level,
-        $expiration
+        $reorderLevel,
+        $expirationDate,
     );
+    $statement->execute();
+    $statement->close();
 
-    if ($stmt->execute()) {
-        $_SESSION['flash_toast'] = [
-            'message' => 'Medicine added successfully.',
-            'type' => 'success'
-        ];
-        header("Location: ../pages/inventory.php?page=1");
-        exit;
-    } else {
-        echo "Error: " . $stmt->error;
-    }
-
-    $stmt->close(); 
+    $_SESSION["flash_toast"] = ["message" => "Medicine added successfully.", "type" => "success"];
+    header("Location: ../pages/inventory.php?page=1");
+    exit();
+} catch (Throwable $error) {
+    error_log("Add medicine: " . $error->getMessage());
+    addMedicineFailure("Unable to add the medicine. Check the details and try again.");
 }
-
-$connection->close(); 
-
-?>

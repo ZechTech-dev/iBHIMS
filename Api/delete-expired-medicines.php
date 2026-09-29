@@ -30,7 +30,7 @@ $query = "
     WHERE status = 'Expired'
        OR (
             expiration_date IS NOT NULL
-            AND expiration_date < CURDATE()
+            AND LAST_DAY(expiration_date) < CURDATE()
             AND status != 'Inactive'
        )
 ";

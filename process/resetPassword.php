@@ -1,6 +1,10 @@
 <?php
 // Manage reset password.
-session_start();
+require_once __DIR__ . "/../process/access-control.php";
+if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST" || !isSameOriginMutation()) {
+    http_response_code(403);
+    exit("Please submit the password reset form again.");
+}
 
 if (
     !isset($_SESSION["reset_user_id"]) ||
@@ -34,20 +38,14 @@ $db = new Database();
 $connection = $db->getConnection();
 $passwordReset = new PasswordReset($connection);
 
-if (
-    !$passwordReset->isReady()
-) {
+if (!$passwordReset->isReady()) {
     $_SESSION["forgot_error"] = "Password reset is not available.";
-    unset(
-        $_SESSION["reset_user_id"],
-        $_SESSION["reset_attempts"],
-        $_SESSION["reset_verified"]
-    );
+    unset($_SESSION["reset_user_id"], $_SESSION["reset_attempts"], $_SESSION["reset_verified"]);
     header("Location: ../auth/forgotPassword.php");
     exit();
 }
 
-$user_id = (int)$_SESSION["reset_user_id"];
+$user_id = (int) $_SESSION["reset_user_id"];
 
 if (!$passwordReset->updatePassword($user_id, $new_password)) {
     $_SESSION["reset_error"] = "Unable to update the password. Please try again.";
@@ -60,7 +58,7 @@ unset(
     $_SESSION["reset_attempts"],
     $_SESSION["reset_verified"],
     $_SESSION["security_error"],
-    $_SESSION["reset_error"]
+    $_SESSION["reset_error"],
 );
 
 $_SESSION["reset_success"] = "Password successfully updated.";

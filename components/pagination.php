@@ -12,7 +12,7 @@ class Pagination
         int $totalRecords,
         int $currentPage = 1,
         int $recordsPerPage = 10,
-        string $pageParam = 'page'
+        string $pageParam = "page",
     ) {
         $this->totalRecords = max(0, $totalRecords);
         $this->recordsPerPage = max(1, $recordsPerPage);
@@ -67,28 +67,36 @@ class Pagination
     public function toArray(): array
     {
         return [
-            'page' => $this->currentPage,
-            'per_page' => $this->recordsPerPage,
-            'total_items' => $this->totalRecords,
-            'total_pages' => $this->totalPages,
-            'start_item' => $this->getStartItem(),
-            'end_item' => $this->getEndItem(),
+            "page" => $this->currentPage,
+            "per_page" => $this->recordsPerPage,
+            "total_items" => $this->totalRecords,
+            "total_pages" => $this->totalPages,
+            "start_item" => $this->getStartItem(),
+            "end_item" => $this->getEndItem(),
         ];
     }
 
     public function render(): string
     {
         if ($this->totalRecords === 0) {
-            return '';
+            return "";
         }
 
         $html = '<div class="pagination-container">';
         $html .= '<div class="pagination-info">';
-        $html .= 'Showing ' . $this->getStartItem() . '–' . $this->getEndItem() . ' of ' . $this->totalRecords . ' records';
-        $html .= '</div>';
+        $html .=
+            "Showing " .
+            $this->getStartItem() .
+            "–" .
+            $this->getEndItem() .
+            " of " .
+            $this->totalRecords .
+            " records";
+        $html .= "</div>";
 
         $html .= '<div class="pagination"';
-        $html .= ' data-page-param="' . htmlspecialchars($this->pageParam, ENT_QUOTES, 'UTF-8') . '"';
+        $html .=
+            ' data-page-param="' . htmlspecialchars($this->pageParam, ENT_QUOTES, "UTF-8") . '"';
         $html .= ' data-current-page="' . $this->currentPage . '"';
         $html .= ' data-total-pages="' . $this->totalPages . '">';
 
@@ -96,22 +104,18 @@ class Pagination
             $this->currentPage - 1,
             '<i class="bi bi-chevron-left"></i>',
             $this->currentPage === 1,
-            'Previous'
+            "Previous",
         );
 
         for ($i = 1; $i <= $this->totalPages; $i++) {
-            if (
-                $i === 1 ||
-                $i === $this->totalPages ||
-                abs($i - $this->currentPage) <= 1
-            ) {
-                $active = $i === $this->currentPage ? ' active' : '';
-                $ariaCurrent = $i === $this->currentPage ? ' aria-current="page"' : '';
+            if ($i === 1 || $i === $this->totalPages || abs($i - $this->currentPage) <= 1) {
+                $active = $i === $this->currentPage ? " active" : "";
+                $ariaCurrent = $i === $this->currentPage ? ' aria-current="page"' : "";
 
                 $html .= '<button type="button" class="page-number' . $active . '"';
-                $html .= ' data-page="' . $i . '"' . $ariaCurrent . '>';
+                $html .= ' data-page="' . $i . '"' . $ariaCurrent . ">";
                 $html .= $i;
-                $html .= '</button>';
+                $html .= "</button>";
             } elseif (
                 ($i === 2 && $this->currentPage > 4) ||
                 ($i === $this->totalPages - 1 && $this->currentPage < $this->totalPages - 3)
@@ -124,25 +128,27 @@ class Pagination
             $this->currentPage + 1,
             '<i class="bi bi-chevron-right"></i>',
             $this->currentPage === $this->totalPages,
-            'Next'
+            "Next",
         );
 
-        $html .= '</div>';
-        $html .= '</div>';
+        $html .= "</div>";
+        $html .= "</div>";
 
         return $html;
     }
 
-    private function renderButton(
-        int $page,
-        string $content,
-        bool $disabled,
-        string $label
-    ): string {
-        $disabledAttribute = $disabled ? ' disabled' : '';
+    private function renderButton(int $page, string $content, bool $disabled, string $label): string
+    {
+        $disabledAttribute = $disabled ? " disabled" : "";
 
-        return '<button type="button" class="pagination-arrow" data-page="' . $page . '" aria-label="' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '"' . $disabledAttribute . '>'
-            . $content .
-            '</button>';
+        return '<button type="button" class="pagination-arrow" data-page="' .
+            $page .
+            '" aria-label="' .
+            htmlspecialchars($label, ENT_QUOTES, "UTF-8") .
+            '"' .
+            $disabledAttribute .
+            ">" .
+            $content .
+            "</button>";
     }
 }

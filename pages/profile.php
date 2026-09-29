@@ -1,8 +1,8 @@
 <?php
-session_start();
-if (empty($_SESSION['user_id'])) {
-    header('Location: ../auth/login.php');
-    exit;
+require_once __DIR__ . "/../process/access-control.php";
+if (empty($_SESSION["user_id"])) {
+    header("Location: ../auth/login.php");
+    exit();
 }
 ?>
 <!DOCTYPE html>
@@ -16,7 +16,7 @@ if (empty($_SESSION['user_id'])) {
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
-    <link rel="stylesheet" href="/iBHIMS/Assets/css/profile.css?v=photo-field-1">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/profile.css?v=security-questions-modal-1">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/toast.css?v=1">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@ if (empty($_SESSION['user_id'])) {
 </head>
 
 <body>
-    <?php include("../components/mainHeader.php") ?>
+    <?php include "../components/mainHeader.php"; ?>
 
     <main class="layout">
         <!-- LEFT: Profile card -->
@@ -67,7 +67,7 @@ if (empty($_SESSION['user_id'])) {
                 </div>
             </div>
 
-            <form class="logout-form" action="" method="post">
+            <form class="logout-form" action="../process/logout.php" method="post">
                 <button class="logout-btn" type="submit">Logout</button>
             </form>
         </section>
@@ -113,12 +113,14 @@ if (empty($_SESSION['user_id'])) {
                             <div class="label">Contact Number</div>
                             <div class="value" id="infoContact"></div>
                         </div>
-                        <div>
-                            <div class="label">Email Address</div>
-                            <div class="value" id="infoEmail"></div>
-                        </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="card quick-actions">
+                <h3>Account Recovery Questions</h3>
+                <p class="security-note">Add or update your recovery answers so you can verify your account if you forget your password.</p>
+                <button class="btn btn-solid security-open-btn" id="changeSecurityQuestionsBtn" type="button" aria-haspopup="dialog" aria-controls="securityQuestionsOverlay">Change Security Questions</button>
             </div>
 
             <div class="card quick-actions">
@@ -158,6 +160,40 @@ if (empty($_SESSION['user_id'])) {
             </div>
         </section>
     </main>
+
+    <div class="modal-overlay security-questions-overlay" id="securityQuestionsOverlay" aria-hidden="true">
+        <section class="modal security-questions-modal" role="dialog" aria-modal="true" aria-labelledby="securityQuestionsTitle" aria-describedby="securityQuestionsDescription" tabindex="-1">
+            <button class="modal-close" id="closeSecurityQuestions" type="button" aria-label="Close security questions dialog">&times;</button>
+            <h2 id="securityQuestionsTitle">Change Security Questions</h2>
+            <p class="sub" id="securityQuestionsDescription">Enter all four recovery answers. Saving requires your current password. Answers are stored securely.</p>
+            <form id="securityQuestionsForm" class="form-grid security-questions-form">
+                <div class="form-field">
+                    <label for="securityFavoriteColor">What is your favorite color?</label>
+                    <input id="securityFavoriteColor" name="favorite_color" type="password" autocomplete="off" minlength="2" maxlength="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="securityPetName">What was the name of your first pet?</label>
+                    <input id="securityPetName" name="pet_name" type="password" autocomplete="off" minlength="2" maxlength="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="securityBirthCity">In what city were you born?</label>
+                    <input id="securityBirthCity" name="birth_city" type="password" autocomplete="off" minlength="2" maxlength="100" required>
+                </div>
+                <div class="form-field">
+                    <label for="securityMotherMaiden">What is your mother's maiden name?</label>
+                    <input id="securityMotherMaiden" name="mother_maiden" type="password" autocomplete="off" minlength="2" maxlength="100" required>
+                </div>
+                <div class="form-field full">
+                    <label for="securityCurrentPassword">Current password</label>
+                    <input id="securityCurrentPassword" name="current_password" type="password" autocomplete="current-password" required>
+                </div>
+                <div class="modal-actions security-actions form-field full">
+                    <button class="btn btn-outline" id="cancelSecurityQuestions" type="button">Cancel</button>
+                    <button class="btn btn-solid" id="saveSecurityQuestions" type="submit">Save Answers</button>
+                </div>
+            </form>
+        </section>
+    </div>
 
     <!-- Edit Information Modal -->
     <div class="modal-overlay" id="editOverlay">
@@ -214,10 +250,6 @@ if (empty($_SESSION['user_id'])) {
                         <input type="text" id="address" placeholder="Enter address">
                     </div>
                     <div class="form-field">
-                        <label for="email">Email *</label>
-                        <input type="email" id="email" placeholder="Enter email address">
-                    </div>
-                    <div class="form-field">
                         <label for="contact">Contact Number</label>
                         <input type="tel" id="contact" placeholder="Enter number">
                     </div>
@@ -255,9 +287,9 @@ if (empty($_SESSION['user_id'])) {
         </div>
     </div>
 
-    <?php require __DIR__ . '/../components/toast.php'; ?>
-    <?php require_once("../components/mainfooter.php") ?>
-    <script src="/iBHIMS/Assets/js/profile.js?v=photo-field-1"></script>
+    <?php require __DIR__ . "/../components/toast.php"; ?>
+    <?php require_once "../components/mainFooter.php"; ?>
+    <script src="/iBHIMS/Assets/js/profile.js?v=security-questions-modal-1"></script>
 </body>
 
 </html>

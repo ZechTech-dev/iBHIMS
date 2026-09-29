@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../classes/LandingPagePhotos.php';
+require_once __DIR__ . "/../classes/LandingPagePhotos.php";
 $landingPhotoManager = new LandingPagePhotos();
 $landingPhotos = $landingPhotoManager->getPhotos();
 ?>
@@ -33,24 +33,24 @@ $landingPhotos = $landingPhotoManager->getPhotos();
 
     <?php
     // Manage landing page.
-    include '../components/header.php';
+    include "../components/header.php";
 
-    require_once __DIR__ . '/../process/access-control.php';
+    require_once __DIR__ . "/../process/access-control.php";
 
-    include '../config/db.php';
+    include "../config/db.php";
     $db = new Database();
     $connection = $db->getConnection();
-
-
-
-
-   ?>
+    ?>
 
     <main class="content">
 
         <section class="front" id="home">
             <div class="welcome">
-                <img src="<?= htmlspecialchars($landingPhotos['hero_background'], ENT_QUOTES, 'UTF-8') ?>"
+                <img src="<?= htmlspecialchars(
+                    $landingPhotos["hero_background"],
+                    ENT_QUOTES,
+                    "UTF-8",
+                ) ?>"
                     alt="Barangay Magtanggol">
             </div>
 
@@ -62,7 +62,11 @@ $landingPhotos = $landingPhotoManager->getPhotos();
                 </div>
 
                 <div class="home-right">
-                    <img src="<?= htmlspecialchars($landingPhotos['health_center_photo'], ENT_QUOTES, 'UTF-8') ?>"
+                    <img src="<?= htmlspecialchars(
+                        $landingPhotos["health_center_photo"],
+                        ENT_QUOTES,
+                        "UTF-8",
+                    ) ?>"
                         alt="Barangay Magtanggol Health Center">
                 </div>
             </div>
@@ -133,7 +137,11 @@ $landingPhotos = $landingPhotoManager->getPhotos();
 
         <section class="projects" id="projects">
             <div class="project">
-                <img src="<?= htmlspecialchars($landingPhotos['projects_banner'], ENT_QUOTES, 'UTF-8') ?>"
+                <img src="<?= htmlspecialchars(
+                    $landingPhotos["projects_banner"],
+                    ENT_QUOTES,
+                    "UTF-8",
+                ) ?>"
                     alt="Past health projects">
                 <div class="title">
                     <h1>PAST HEALTH PROJECTS</h1>
@@ -142,9 +150,9 @@ $landingPhotos = $landingPhotoManager->getPhotos();
 
             <div class="image-document">
                 <?php for ($copy = 0; $copy < 2; $copy++): ?>
-                    <?php foreach ($landingPhotos['project_gallery'] as $photo): ?>
+                    <?php foreach ($landingPhotos["project_gallery"] as $photo): ?>
                         <div class="image-proof">
-                            <img src="<?= htmlspecialchars($photo['path'], ENT_QUOTES, 'UTF-8') ?>"
+                            <img src="<?= htmlspecialchars($photo["path"], ENT_QUOTES, "UTF-8") ?>"
                                 alt="Barangay health project photo">
                         </div>
                     <?php endforeach; ?>
@@ -153,7 +161,7 @@ $landingPhotos = $landingPhotoManager->getPhotos();
         </section>
 
         <section id="contact-us">
-            <?php include '../components/footer.php'; ?>
+            <?php include "../components/footer.php"; ?>
         </section>
     </main>
 

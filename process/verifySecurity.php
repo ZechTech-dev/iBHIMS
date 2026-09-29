@@ -1,6 +1,10 @@
 <?php
 // Manage verify security.
-session_start();
+require_once __DIR__ . "/../process/access-control.php";
+if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST" || !isSameOriginMutation()) {
+    http_response_code(403);
+    exit("Please submit the security answers again.");
+}
 
 if (!isset($_SESSION["reset_user_id"]) || !isset($_SESSION["reset_attempts"])) {
     $_SESSION["forgot_error"] = "Please start the password reset process again.";
@@ -36,10 +40,10 @@ if (!$passwordReset->isReady()) {
 }
 
 foreach ($answers as $key => $answer) {
-    $answers[$key] = trim((string)$answer);
+    $answers[$key] = trim((string) $answer);
 }
 
-if (!$passwordReset->verifyAnswers((int)$_SESSION["reset_user_id"], $answers)) {
+if (!$passwordReset->verifyAnswers((int) $_SESSION["reset_user_id"], $answers)) {
     $_SESSION["reset_attempts"]++;
 
     if ($_SESSION["reset_attempts"] >= 5) {

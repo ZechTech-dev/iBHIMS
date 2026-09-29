@@ -32,25 +32,25 @@ class Dashboard
     // Count distinct patients and classify them by their first recorded consultation.
     public function patients($start, $end)
     {
-        return $this->rows("SELECT COUNT(*) AS total, COALESCE(SUM(first_visit >= ?), 0) AS new_patients FROM (SELECT patient_id, MIN(consultation_date) AS first_visit FROM consultations WHERE consultation_date < ? GROUP BY patient_id HAVING MAX(consultation_date) >= ?) visits", 'sss', [$start, $end, $start])[0];
+        return $this->rows("SELECT COUNT(*) AS total, COALESCE(SUM(first_visit >= ?), 0) AS new_patients FROM (SELECT c.patient_id, MIN(c.consultation_date) AS first_visit FROM consultations c JOIN patients p ON p.patient_id = c.patient_id WHERE c.is_archived = 0 AND p.is_archived = 0 AND c.consultation_date < ? GROUP BY c.patient_id HAVING MAX(c.consultation_date) >= ?) visits", 'sss', [$start, $end, $start])[0];
     }
 
     // Read consultations recorded this month, excluding future dates.
     public function services($start, $end)
     {
-        return $this->rows("SELECT COALESCE(NULLIF(TRIM(type), ''), 'Unspecified service') AS name, COUNT(*) AS total FROM consultations WHERE consultation_date >= ? AND consultation_date < ? GROUP BY COALESCE(NULLIF(TRIM(type), ''), 'Unspecified service') ORDER BY total DESC, name", 'ss', [$start, $end]);
+        return $this->rows("SELECT ct.type_name AS name, COUNT(*) AS total FROM consultations c JOIN consultation_types ct ON ct.consultation_type_id = c.consultation_type_id WHERE c.consultation_date >= ? AND c.consultation_date < ? GROUP BY ct.consultation_type_id, ct.type_name ORDER BY total DESC, name", 'ss', [$start, $end]);
     }
 
     // Show recent consultation IDs and dates without listing patient identities.
     public function recent($end)
     {
-        return $this->rows("SELECT consultation_id, consultation_date, COALESCE(NULLIF(TRIM(type), ''), 'Unspecified service') AS type FROM consultations WHERE consultation_date < ? ORDER BY consultation_date DESC, consultation_id DESC LIMIT 4", 's', [$end]);
+        return $this->rows("SELECT c.consultation_id, c.consultation_date, ct.type_name AS type FROM consultations c JOIN consultation_types ct ON ct.consultation_type_id = c.consultation_type_id JOIN patients p ON p.patient_id = c.patient_id WHERE c.consultation_date < ? AND c.is_archived = 0 AND p.is_archived = 0 ORDER BY c.consultation_date DESC, c.consultation_id DESC LIMIT 4", 's', [$end]);
     }
 
     // Search medicine records and calculate their current display status.
     public function medicines($search, $today)
     {
-        return $this->rows("SELECT medicine_name, stock_units, CASE WHEN expiration_date < ? THEN 'Expired' ELSE status END AS display_status FROM medicines WHERE status <> 'Inactive' AND (LOCATE(?, medicine_name) > 0 OR LOCATE(?, COALESCE(generic_name, '')) > 0) ORDER BY medicine_name, medicine_id LIMIT 20", 'sss', [$today, $search, $search]);
+        return $this->rows("SELECT medicine_name, stock_units, CASE WHEN status = 'Expired' OR (expiration_date IS NOT NULL AND LAST_DAY(expiration_date) < ?) THEN 'Expired' WHEN stock_units <= 0 THEN 'Out of Stock' WHEN stock_units <= reorder_level THEN 'Low Stock' ELSE 'In Stock' END AS display_status FROM medicines WHERE status <> 'Inactive' AND (LOCATE(?, medicine_name) > 0 OR LOCATE(?, COALESCE(generic_name, '')) > 0) ORDER BY medicine_name, medicine_id LIMIT 20", 'sss', [$today, $search, $search]);
     }
 
     // List staff for administrators and include puroks only if assignments exist.

@@ -1,26 +1,26 @@
 /* Style styles. */
-*{
-        margin: 0;
-        padding: 0 ;
-        box-sizing: border-box;
-    }
-
-    html {
-    scroll-behavior: smooth;
-
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-    html, body{
-        min-height: 100%;
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    body{
-        font-family: "Inter";
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
+html,
+body {
+  min-height: 100%;
+}
 
-    main{
-        flex:1;
-    }
+body {
+  font-family: "Inter";
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}

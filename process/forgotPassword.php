@@ -1,6 +1,10 @@
 <?php
 // Manage forgot password.
-session_start();
+require_once __DIR__ . "/../process/access-control.php";
+if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST" || !isSameOriginMutation()) {
+    http_response_code(403);
+    exit("Please submit the password reset form again.");
+}
 
 require_once "../config/db.php";
 require_once "../classes/PasswordReset.php";
@@ -8,7 +12,7 @@ require_once "../classes/PasswordReset.php";
 $login = trim($_POST["login"] ?? "");
 
 if ($login === "") {
-    $_SESSION["forgot_error"] = "Please enter your username or email.";
+    $_SESSION["forgot_error"] = "Please enter your username.";
     header("Location: ../auth/forgotPassword.php");
     exit();
 }
@@ -18,7 +22,8 @@ $connection = $db->getConnection();
 $passwordReset = new PasswordReset($connection);
 
 if (!$passwordReset->isReady()) {
-    $_SESSION["forgot_error"] = "Password reset is not available for the current database structure.";
+    $_SESSION["forgot_error"] =
+        "Password reset is not available for the current database structure.";
     header("Location: ../auth/forgotPassword.php");
     exit();
 }
@@ -31,11 +36,12 @@ if (!$user) {
     exit();
 }
 
-$user_id = (int)$user["user_id"];
+$user_id = (int) $user["user_id"];
 $questions = $passwordReset->getSecurityQuestions($user_id);
 
 if (count($questions) !== 4) {
-    $_SESSION["forgot_error"] = "Four security questions must be registered for this account.";
+    $_SESSION["forgot_error"] =
+        "This account has not set up all four recovery answers. Sign in and add them under Profile > Account Recovery Questions, or contact an administrator if you cannot sign in.";
     header("Location: ../auth/forgotPassword.php");
     exit();
 }

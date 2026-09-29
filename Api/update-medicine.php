@@ -4,287 +4,178 @@ require_once __DIR__ . "/../process/access-control.php";
 requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 ?>
 <?php
-
-require_once '../config/db.php';
-require_once __DIR__ . '/../process/medicine-status.php';
-
-header('Content-Type: application/json');
-
+require_once "../config/db.php";
+require_once __DIR__ . "/../process/medicine-status.php";
+header("Content-Type: application/json");
 $db = new Database();
 $connection = $db->getConnection();
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Only POST requests are allowed.'
-    ]);
-
-    exit;
-
+    echo json_encode(["success" => false, "message" => "Only POST requests are allowed."]);
+    exit();
 }
-
-$medicine_id = $_POST['medicine_id'] ?? '';
-$medicine_name = trim($_POST['medicineName'] ?? '');
-$generic_name = trim($_POST['genericName'] ?? '');
-$category_id = $_POST['category'] ?? '';
-$status = trim($_POST['status'] ?? '');
-$dosage = trim($_POST['dosage'] ?? '');
-$unit = trim($_POST['unit'] ?? '');
-$quantity = $_POST['quantity'] ?? '';
-$reorder_level = $_POST['reorderLevel'] ?? '';
-$expiration_date = $_POST['expirationDate'] ?? '';
-
-// Validation
-
-if (!ctype_digit((string)$medicine_id) || (int)$medicine_id <= 0) {
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Invalid medicine ID.'
-    ]);
-
-    exit;
-
+$medicine_id = $_POST["medicine_id"] ?? "";
+$medicine_name = trim($_POST["medicineName"] ?? "");
+$generic_name = trim($_POST["genericName"] ?? "");
+$category_id = $_POST["category"] ?? "";
+$status = trim($_POST["status"] ?? "");
+$dosage = trim($_POST["dosage"] ?? "");
+$unit = trim($_POST["unit"] ?? "");
+$quantity = $_POST["quantity"] ?? "";
+$reorder_level = $_POST["reorderLevel"] ?? "";
+$expiration_month = trim($_POST["expirationDate"] ?? ""); // Validation
+if (!ctype_digit((string) $medicine_id) || (int) $medicine_id <= 0) {
+    echo json_encode(["success" => false, "message" => "Invalid medicine ID."]);
+    exit();
 }
-
-$medicine_id = (int)$medicine_id;
-
-// BHW users can update stock count only. Other medicine details remain protected.
+$medicine_id = (int) $medicine_id; // BHW users can update stock count only. Other medicine details remain protected.
 if (isRole("BHW")) {
     $stockUnits = $_POST["quantity"] ?? "";
-
-    if ($stockUnits === "" || !ctype_digit((string)$stockUnits)) {
+    if (
+        $stockUnits === "" ||
+        !ctype_digit((string) $stockUnits) ||
+        (float) $stockUnits > 2147483647
+    ) {
         echo json_encode([
             "success" => false,
-            "message" => "Stock count must be a whole number of 0 or greater."
+            "message" => "Stock count must be a whole number of 0 or greater.",
         ]);
-        exit;
+        exit();
     }
-
-    $stockUnits = (int)$stockUnits;
-
+    $stockUnits = (int) $stockUnits;
     $currentQuery = $connection->prepare(
-        "SELECT reorder_level, status, expiration_date FROM medicines WHERE medicine_id = ? LIMIT 1"
+        "SELECT reorder_level, status, expiration_date FROM medicines WHERE medicine_id = ? LIMIT 1",
     );
-
     if (!$currentQuery) {
         echo json_encode([
             "success" => false,
-            "message" => "Unable to update stock level."
+            "message" => "Unable to update stock level.",
         ]);
-        exit;
+        exit();
     }
-
     $currentQuery->bind_param("i", $medicine_id);
     $currentQuery->execute();
     $currentResult = $currentQuery->get_result();
     $currentMedicine = $currentResult->fetch_assoc();
     $currentQuery->close();
-
     if (!$currentMedicine) {
         echo json_encode([
             "success" => false,
-            "message" => "Medicine not found."
+            "message" => "Medicine not found.",
         ]);
-        exit;
+        exit();
     }
-
-    $newStatus = medicineStockStatus($stockUnits, (int)$currentMedicine['reorder_level'],
-        $currentMedicine['expiration_date'], $currentMedicine['status']);
-
-    $stockUpdate = $connection->prepare(
-        "UPDATE medicines SET stock_units = ?, status = ? WHERE medicine_id = ?"
+    $newStatus = medicineStockStatus(
+        $stockUnits,
+        (int) $currentMedicine["reorder_level"],
+        $currentMedicine["expiration_date"],
+        $currentMedicine["status"],
     );
-
+    $stockUpdate = $connection->prepare(
+        "UPDATE medicines SET stock_units = ?, status = ? WHERE medicine_id = ?",
+    );
     if (!$stockUpdate) {
         echo json_encode([
             "success" => false,
-            "message" => "Unable to update stock level."
+            "message" => "Unable to update stock level.",
         ]);
-        exit;
+        exit();
     }
-
     $stockUpdate->bind_param("isi", $stockUnits, $newStatus, $medicine_id);
-
     if (!$stockUpdate->execute()) {
         echo json_encode([
             "success" => false,
-            "message" => "Unable to update stock level."
+            "message" => "Unable to update stock level.",
         ]);
-        exit;
+        exit();
     }
-
     $stockUpdate->close();
-
-    echo json_encode([
-        "success" => true,
-        "message" => "Stock level updated successfully."
-    ]);
-    exit;
+    echo json_encode(["success" => true, "message" => "Stock level updated successfully."]);
+    exit();
 }
-
-if ($medicine_name === '') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Medicine name is required.'
-    ]);
-    exit;
+if ($medicine_name === "" || strlen($medicine_name) > 150) {
+    echo json_encode(["success" => false, "message" => "Medicine name is required."]);
+    exit();
 }
-
-if ($generic_name === '') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Generic name is required.'
-    ]);
-    exit;
+if ($generic_name === "" || strlen($generic_name) > 150) {
+    echo json_encode(["success" => false, "message" => "Generic name is required."]);
+    exit();
 }
-
-if (!ctype_digit((string)$category_id) || (int)$category_id <= 0) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please select a valid category.'
-    ]);
-    exit;
+if (!ctype_digit((string) $category_id) || (int) $category_id <= 0) {
+    echo json_encode(["success" => false, "message" => "Please select a valid category."]);
+    exit();
 }
-
-$category_id = (int)$category_id;
-
-$allowed_statuses = [
-    'In Stock',
-    'Low Stock',
-    'Out of Stock',
-    'Expired',
-    'Inactive'
-];
-
+$category_id = (int) $category_id;
+$allowed_statuses = ["In Stock", "Low Stock", "Out of Stock", "Expired", "Inactive"];
 if (!in_array($status, $allowed_statuses, true)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please select a valid medicine status.'
-    ]);
-    exit;
+    echo json_encode(["success" => false, "message" => "Please select a valid medicine status."]);
+    exit();
 }
-
-if ($dosage === '') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Dosage is required.'
-    ]);
-    exit;
+if ($dosage === "" || strlen($dosage) > 100) {
+    echo json_encode(["success" => false, "message" => "Dosage is required."]);
+    exit();
 }
-
-if ($unit === '') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unit is required.'
-    ]);
-    exit;
+if ($unit === "" || strlen($unit) > 50) {
+    echo json_encode(["success" => false, "message" => "Unit is required."]);
+    exit();
 }
-
-if ($quantity === '' || !is_numeric($quantity) || (int)$quantity < 0) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Quantity must be 0 or greater.'
-    ]);
-    exit;
+if (!ctype_digit((string) $quantity) || (float) $quantity > 2147483647) {
+    echo json_encode(["success" => false, "message" => "Quantity must be 0 or greater."]);
+    exit();
 }
-
-$quantity = (int)$quantity;
-
-if ($reorder_level === '' || !is_numeric($reorder_level) || (int)$reorder_level < 0) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Reorder level must be 0 or greater.'
-    ]);
-    exit;
+$quantity = (int) $quantity;
+if (!ctype_digit((string) $reorder_level) || (float) $reorder_level > 2147483646) {
+    echo json_encode(["success" => false, "message" => "Reorder level must be 0 or greater."]);
+    exit();
 }
-
-$reorder_level = (int)$reorder_level;
-
-if ($expiration_date === '') {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Expiration date is required.'
-    ]);
-    exit;
+$reorder_level = (int) $reorder_level;
+if (!preg_match('/^(19\d{2}|[2-9]\d{3})-(0[1-9]|1[0-2])$/', $expiration_month)) {
+    echo json_encode(["success" => false, "message" => "Choose a valid expiration month."]);
+    exit();
 }
-
-$date_object = DateTime::createFromFormat('Y-m-d', $expiration_date);
-
-if (!$date_object || $date_object->format('Y-m-d') !== $expiration_date) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please provide a valid expiration date.'
-    ]);
-    exit;
-}
-
+$expiration_date = $expiration_month . "-01";
 $check_medicine = $connection->prepare(
-    'SELECT medicine_id, status FROM medicines WHERE medicine_id = ? LIMIT 1'
+    "SELECT medicine_id, status FROM medicines WHERE medicine_id = ? LIMIT 1",
 );
-
 if (!$check_medicine) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to prepare medicine check.'
-    ]);
-    exit;
+    echo json_encode(["success" => false, "message" => "Unable to prepare medicine check."]);
+    exit();
 }
-
-$check_medicine->bind_param('i', $medicine_id);
+$check_medicine->bind_param("i", $medicine_id);
 $check_medicine->execute();
 $medicine_result = $check_medicine->get_result();
 $medicine_exists = $medicine_result->fetch_assoc();
 $check_medicine->close();
-
 if (!$medicine_exists) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Medicine record not found.'
-    ]);
-    exit;
+    echo json_encode(["success" => false, "message" => "Medicine record not found."]);
+    exit();
 }
-
-
 $check_category = $connection->prepare(
-    'SELECT category_id FROM medicine_categories WHERE category_id = ? LIMIT 1'
+    "SELECT category_id FROM medicine_categories WHERE category_id = ? LIMIT 1",
 );
-
 if (!$check_category) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to prepare category check.'
-    ]);
-    exit;
+    echo json_encode(["success" => false, "message" => "Unable to prepare category check."]);
+    exit();
 }
-
-$check_category->bind_param('i', $category_id);
+$check_category->bind_param("i", $category_id);
 $check_category->execute();
 $category_result = $check_category->get_result();
 $category_exists = $category_result->fetch_assoc();
 $check_category->close();
-
 if (!$category_exists) {
     echo json_encode([
-        'success' => false,
-        'message' => 'Selected medicine category does not exist.'
+        "success" => false,
+        "message" => "Selected medicine category does not exist.",
     ]);
-    exit;
-}
-
-// Update medicine
-
+    exit();
+} // Update medicine
 // Expiration takes priority and must not change the stored stock quantity.
 if (medicineIsExpired($expiration_date)) {
-    $status = 'Expired';
+    $status = "Expired";
 } else {
     // A manually selected status controls the stock quantity for editable medicine records.
     $quantity = medicineStockForManualStatus($status, $quantity, $reorder_level);
 }
-
 $query = '
     UPDATE medicines
     SET
@@ -300,19 +191,13 @@ $query = '
         updated_at = CURRENT_TIMESTAMP
     WHERE medicine_id = ?
 ';
-
 $stmt = $connection->prepare($query);
-
 if (!$stmt) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to prepare medicine update: ' . $connection->error
-    ]);
-    exit;
+    echo json_encode(["success" => false, "message" => "Unable to prepare the medicine update."]);
+    exit();
 }
-
 $stmt->bind_param(
-    'ssisssiisi',
+    "ssisssiisi",
     $medicine_name,
     $generic_name,
     $category_id,
@@ -322,26 +207,24 @@ $stmt->bind_param(
     $quantity,
     $reorder_level,
     $expiration_date,
-    $medicine_id
+    $medicine_id,
 );
-
 if (!$stmt->execute()) {
     echo json_encode([
-        'success' => false,
-        'message' => 'Unable to update medicine: ' . $stmt->error
+        "success" => false,
+        "message" => "Unable to update the medicine. Please retry.",
     ]);
     $stmt->close();
-    exit;
+    exit();
 }
-
 $affected_rows = $stmt->affected_rows;
 $stmt->close();
-
 echo json_encode([
-    'success' => true,
-    'message' => $affected_rows > 0
-        ? 'Medicine updated successfully.'
-        : 'Medicine information is already up to date.'
+    "success" => true,
+    "message" =>
+        $affected_rows > 0
+            ? "Medicine updated successfully."
+            : "Medicine information is already up to date.",
 ]);
+exit();
 
-exit;

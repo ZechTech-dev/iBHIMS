@@ -4,34 +4,17 @@ require_once __DIR__ . "/../process/access-control.php";
 requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
 ?>
 <?php
-
-require_once '../config/db.php';
-
-header('Content-Type: application/json');
-
+require_once "../config/db.php";
+header("Content-Type: application/json");
 $db = new Database();
 $connection = $db->getConnection();
-
-$medicine_id = $_GET['medicine_id'] ?? '';
-
-if (
-    !ctype_digit((string)$medicine_id) ||
-    (int)$medicine_id <= 0
-) {
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Invalid medicine ID.'
-    ]);
-
-    exit;
-
+$medicine_id = $_GET["medicine_id"] ?? "";
+if (!ctype_digit((string) $medicine_id) || (int) $medicine_id <= 0) {
+    echo json_encode(["success" => false, "message" => "Invalid medicine ID."]);
+    exit();
 }
-
-$medicine_id = (int)$medicine_id;
-
+$medicine_id = (int) $medicine_id;
 // Get medicine
-
 $query = "
     SELECT
 
@@ -40,7 +23,11 @@ $query = "
         m.generic_name,
         m.category_id,
         c.category_name,
-        m.status,
+        CASE WHEN m.status = 'Inactive' THEN 'Inactive'
+             WHEN m.status = 'Expired' OR (m.expiration_date IS NOT NULL AND LAST_DAY(m.expiration_date) < CURDATE()) THEN 'Expired'
+             WHEN m.stock_units <= 0 THEN 'Out of Stock'
+             WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
+             ELSE 'In Stock' END AS status,
         m.dosage,
         m.unit,
         m.stock_units,
@@ -52,57 +39,23 @@ $query = "
 
     WHERE m.medicine_id = ?
 ";
-
 $stmt = $connection->prepare($query);
-
 if (!$stmt) {
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to prepare medicine query.'
-    ]);
-
-    exit;
-
+    echo json_encode(["success" => false, "message" => "Unable to prepare medicine query."]);
+    exit();
 }
-
-$stmt->bind_param(
-    'i',
-    $medicine_id
-);
-
+$stmt->bind_param("i", $medicine_id);
 if (!$stmt->execute()) {
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to retrieve medicine.'
-    ]);
-
-    exit;
-
+    echo json_encode(["success" => false, "message" => "Unable to retrieve medicine."]);
+    exit();
 }
-
 $result = $stmt->get_result();
-
 $medicine = $result->fetch_assoc();
-
 $stmt->close();
-
-
 if (!$medicine) {
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Medicine record not found.'
-    ]);
-
-    exit;
-
+    echo json_encode(["success" => false, "message" => "Medicine record not found."]);
+    exit();
 }
+echo json_encode(["success" => true, "medicine" => $medicine]);
+exit();
 
-echo json_encode([
-    'success' => true,
-    'medicine' => $medicine
-]);
-
-exit;

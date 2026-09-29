@@ -35,7 +35,7 @@ requireLogin();
                 <p>Centralized Health overview for Barangay Magtanggol</p>
             </div>
 
-            <?php if (hasAnyRole(['ADMIN', 'SUPERADMIN'])): ?>
+            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
                 <button type="button" class="landing-photo-button" id="manage-landing-photos-button">
                     Manage Landing Page Photos
                 </button>
@@ -76,13 +76,13 @@ requireLogin();
                             View Profile
                         </a>
 
-                        <a class="logout-button" href="../process/logout.php">
+                        <form action="../process/logout.php" method="post"><button class="logout-button" type="submit">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <path d="M16 17l5-5-5-5M21 12H9"></path>
                             </svg>
                             <span>Logout</span>
-                        </a>
+                        </button></form>
                     </div>
                 </div>
 
@@ -276,7 +276,7 @@ requireLogin();
                         Employees
                     </h2>
 
-                    <?php if (hasAnyRole(['ADMIN', 'SUPERADMIN'])): ?>
+                    <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
 
                         <a href="../pages/employees.php">
                             View All Employees
@@ -321,7 +321,7 @@ requireLogin();
     </main>
 
 
-    <?php if (hasAnyRole(['ADMIN', 'SUPERADMIN'])): ?>
+    <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
         <div class="modal-overlay" id="landing-photos-overlay" aria-hidden="true">
             <div class="modal-box landing-photos-modal" role="dialog" aria-modal="true" aria-labelledby="landing-photos-title">
                 <div class="modal-header">

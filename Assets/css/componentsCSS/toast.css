@@ -13,7 +13,9 @@
   text-align: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .2s ease, transform .2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
   z-index: 10000;
 }
 
@@ -27,5 +29,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-toast { transition: none; }
+  .app-toast {
+    transition: none;
+  }
 }

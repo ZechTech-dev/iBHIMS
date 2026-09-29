@@ -15,9 +15,8 @@ class PasswordReset
     public function isReady()
     {
         return $this->hasColumn("users", "username") &&
-               $this->hasColumn("users", "email") &&
-               $this->hasColumn("users", "password_hash") &&
-               $this->tableExists("security_questions");
+            $this->hasColumn("users", "password_hash") &&
+            $this->tableExists("security_questions");
     }
 
     // Check if a database column exists.
@@ -28,7 +27,7 @@ class PasswordReset
              FROM information_schema.columns
              WHERE table_schema = DATABASE()
              AND table_name = ?
-             AND column_name = ?"
+             AND column_name = ?",
         );
 
         if (!$stmt) {
@@ -40,7 +39,7 @@ class PasswordReset
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
 
-        return (int)$row["total"] > 0;
+        return (int) $row["total"] > 0;
     }
 
     // Table exists.
@@ -50,7 +49,7 @@ class PasswordReset
             "SELECT COUNT(*) AS total
              FROM information_schema.tables
              WHERE table_schema = DATABASE()
-             AND table_name = ?"
+             AND table_name = ?",
         );
 
         if (!$stmt) {
@@ -62,19 +61,19 @@ class PasswordReset
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
 
-        return (int)$row["total"] > 0;
+        return (int) $row["total"] > 0;
     }
 
     // Find user.
-    public function findUser($login)
+    public function findUser($username)
     {
         if (!$this->isReady()) {
             return null;
         }
 
-        $query = "SELECT user_id, username, email, password_hash
+        $query = "SELECT user_id, username, password_hash
                   FROM users
-                  WHERE username = ? OR email = ?
+                  WHERE username = ?
                   LIMIT 1";
 
         $stmt = $this->connection->prepare($query);
@@ -83,7 +82,7 @@ class PasswordReset
             return null;
         }
 
-        $stmt->bind_param("ss", $login, $login);
+        $stmt->bind_param("s", $username);
         $stmt->execute();
         $result = $stmt->get_result();
 
