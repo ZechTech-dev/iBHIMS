@@ -108,7 +108,6 @@
 }
 .back-btn:focus-visible,
 .login-btn:focus-visible,
-.request-btn:focus-visible,
 form a:focus-visible,
 .input-wrapper input:focus-visible {
   outline: 3px solid rgba(48, 126, 75, 0.35);
@@ -197,8 +196,7 @@ form a:hover {
   color: #1d5631;
   text-decoration: underline;
 }
-.login-btn,
-.request-btn {
+.login-btn {
   display: flex;
   width: 100%;
   min-height: 48px;
@@ -216,6 +214,68 @@ form a:hover {
     box-shadow 0.18s ease,
     background 0.18s ease;
 }
+.login-alert {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 11px 12px;
+  border: 1px solid #efc2c2;
+  border-radius: 9px;
+  background: #fff5f4;
+  color: #8f2d2d;
+}
+
+.login-alert-icon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #fbe3e1;
+  color: #b33a3a;
+}
+
+.login-alert-icon svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.login-alert-icon .alert-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.login-alert-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.login-alert-copy strong {
+  color: #852525;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.login-alert-copy span {
+  color: #9d3a3a;
+  font-size: 12.5px;
+}
+
+.login-alert + .login-btn {
+  margin-top: 16px;
+}
+
 .login-btn {
   margin-top: 26px;
   background: #287345;
@@ -226,17 +286,6 @@ form a:hover {
   transform: translateY(-1px);
   background: #205f39;
   box-shadow: 0 8px 18px rgba(40, 115, 69, 0.24);
-}
-.request-btn {
-  min-height: 46px;
-  margin-top: 12px;
-  border: 1px solid #c9ddce;
-  background: #f3f8f4;
-  color: #28643c;
-}
-.request-btn:hover {
-  transform: translateY(-1px);
-  background: #e8f3ea;
 }
 @media (max-width: 700px) {
   .main-cont {

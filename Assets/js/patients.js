@@ -13,7 +13,8 @@
     viewMode = "consultations",
     currentPage = 1,
     searchSeq = 0,
-    editing = null;
+    editing = null,
+    followUp = null;
 
   /* ---------- helpers ---------- */
   const $ = (id) => document.getElementById(id);
@@ -404,7 +405,7 @@
         F("status", "Status", "select", { options: [FOLLOW_UP, DONE] }),
       ]);
     body(
-      `${banner()}${heading(`${c.label} Details`, "Enter the information for this consultation.")}${[...c.sections, status].map(sectionHTML).join("")}`,
+      `${banner()}${heading(`${c.label} Details`, wizard.patientName ? `Follow-up consultation for ${titleCase(wizard.patientName)}.` : "Enter the information for this consultation.")}${[...c.sections, status].map(sectionHTML).join("")}`,
     );
     fill($("wizardBody"), {
       consultation_date: today(),
@@ -655,7 +656,28 @@
       ["Status", d.status],
       ...(d.details || []).map((x) => [x.label, x.value]),
     ]);
+    followUp =
+      d.status === FOLLOW_UP
+        ? { patientId: d.patient.id, type: d.type_key, name: d.patient.name }
+        : null;
+    $("detailFollowUp").classList.toggle("hidden", !followUp);
     toggleModal("detail-overlay", true);
+  }
+
+  function startFollowUp() {
+    if (!followUp || !TYPE_CONFIG[followUp.type]) return;
+
+    wizard = {
+      ...freshWizard(),
+      type: followUp.type,
+      selectedPatient: { id: followUp.patientId },
+      patientName: followUp.name,
+    };
+
+    toggleModal("detail-overlay", false);
+    toggleModal("patient-overlay", false);
+    toggleModal("consultation-overlay", true);
+    goToStep(4);
   }
 
   const historyRow = (h) =>
@@ -797,6 +819,7 @@
   on("manage-form", "submit", (e) => e.preventDefault());
   on("manageSaveBtn", "click", saveEdit);
   on("manageArchiveBtn", "click", archiveEdit);
+  on("detailFollowUpBtn", "click", startFollowUp);
   on("viewMasterlistBtn", "click", () => setView("masterlist"));
   on("showConsultationsBtn", "click", () => setView("consultations"));
   on("purokFilter", "change", firstPage);

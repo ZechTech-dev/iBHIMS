@@ -23,6 +23,7 @@ $connection = $db->getConnection();
 
 $login = trim($_POST["username"] ?? "");
 $password = $_POST["password"] ?? "";
+$_SESSION["old_username"] = $login;
 
 if ($login === "" || $password === "") {
     $_SESSION["error"] = "Please enter your username and password.";
@@ -121,6 +122,7 @@ $_SESSION["user_id"] = $user["user_id"];
 $_SESSION["username"] = $user["username"];
 $_SESSION["role_id"] = (int) $user["role_id"];
 $_SESSION["role"] = $role;
+unset($_SESSION["old_username"]);
 
 header("Location: ../pages/dashboard.php");
 exit();

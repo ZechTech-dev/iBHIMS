@@ -241,6 +241,11 @@
                 <button type="button" class="modal-close" id="detail-close" aria-label="Close">&times;</button>
             </div>
             <dl class="detail-list" id="detailBody"></dl>
+            <div class="detail-followup hidden" id="detailFollowUp">
+                <button type="button" class="btn btn-solid" id="detailFollowUpBtn">
+                    <i class="bi bi-plus-circle"></i> Add Follow-up Consultation
+                </button>
+            </div>
         </div>
     </div>
 
