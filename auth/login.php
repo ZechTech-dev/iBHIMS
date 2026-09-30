@@ -6,6 +6,10 @@ if (isset($_SESSION["user_id"])) {
     header("Location: ../pages/dashboard.php");
     exit();
 }
+
+$loginError = $_SESSION["error"] ?? "";
+$oldUsername = $_SESSION["old_username"] ?? "";
+unset($_SESSION["error"], $_SESSION["old_username"]);
 ?>
 
 <!DOCTYPE html>
@@ -86,7 +90,7 @@ if (isset($_SESSION["user_id"])) {
                             id="username"
                             name="username"
                             placeholder="Enter your username"
-                            value="<?php echo $_SESSION["old_username"] ?? ""; ?>"
+                            value="<?php echo htmlspecialchars($oldUsername, ENT_QUOTES, "UTF-8"); ?>"
                             required>
 
                     </div>
@@ -115,32 +119,26 @@ if (isset($_SESSION["user_id"])) {
                     <!-- Open the password reset page. -->
                     <a href="/iBHIMS/auth/forgotPassword.php">Forgot Password?</a>
 
-                    <!-- Error Message -->
-                    <?php
-                    if (isset($_SESSION["error"])) {
-                        echo "<p style='color:red; text-align:center; margin:10px 0;'>" .
-                            $_SESSION["error"] .
-                            "</p>";
-                        unset($_SESSION["error"]);
-                    }
-
-                    unset($_SESSION["old_username"]);
-                    ?>
+                    <?php if ($loginError !== ""): ?>
+                        <div class="login-alert" role="alert" aria-live="assertive">
+                            <span class="login-alert-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M12 7.5v5"></path>
+                                    <circle cx="12" cy="16.5" r=".8" class="alert-dot"></circle>
+                                </svg>
+                            </span>
+                            <div class="login-alert-copy">
+                                <strong>Unable to log in</strong>
+                                <span><?php echo htmlspecialchars($loginError, ENT_QUOTES, "UTF-8"); ?></span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
                     <!-- Login -->
                     <button type="submit" class="login-btn">
                         Login
                     </button>
-
-                    <!-- Request Document (no code) -->
-                    <a
-                        type="button"
-                        class="request-btn"
-                        href="../pages/documentRequest.php">
-
-                        Request Health Document
-
-                    </a>
 
                 </div>
 

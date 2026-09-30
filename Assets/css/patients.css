@@ -1282,6 +1282,15 @@ body.modal-open {
   word-break: break-word;
 }
 
+/* Follow-up action in consultation details */
+.detail-followup {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
 /* Edit modal: form error + Archive / Cancel / Save row */
 .detail-box .form-error {
   margin: 12px 0 0;
