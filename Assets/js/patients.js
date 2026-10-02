@@ -36,7 +36,7 @@
     String(s ?? "")
       .toLowerCase()
       .replace(/(^|[\s-])\S/g, (c) => c.toUpperCase());
-  const fullName = (p) => [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" ");
+  const fullName = (p) => [p.first_name, p.middle_name, p.last_name].filter((v) => v && String(v).trim().toLowerCase() !== "not stated").join(" ");
   const initials = (n) =>
     n
       .split(" ")
@@ -71,6 +71,7 @@
     newPatient: {},
     patientSearchTerm: "",
     patientResults: [],
+    followUpOf: null,
   });
 
   async function api(action, { method = "GET", params = {}, body } = {}) {
@@ -92,6 +93,7 @@
     }
     if (!res.ok || !json.success)
       throw new Error(json.message || `Request failed (HTTP ${res.status}).`);
+    if (method !== "GET") document.dispatchEvent(new Event("notifications:refresh"));
     return json.data;
   }
 
@@ -99,8 +101,8 @@
   const F = (id, label, type = "text", o = {}) => ({ id, label, type, ...o });
   const DATE = (label, id = "consultation_date") => F(id, label, "date", { required: true });
   const NUM = (id, label, o = {}) => F(id, label, "number", { min: 0, ...o });
-  const CM = (id, label) => F(id, label, "number", { suffix: "cm", step: "0.01" });
-  const KG = (id, label) => F(id, label, "number", { suffix: "kg", step: "0.01" });
+  const CM = (id, label, o = {}) => F(id, label, "number", { min: 0, suffix: "cm", step: "0.01", ...o });
+  const KG = (id, label, o = {}) => F(id, label, "number", { min: 0, suffix: "kg", step: "0.01", ...o });
   const SIGN = (id, label) => F(id, label, "text", { placeholder: "Name or initials" });
   const SECTION = (title, ...rows) => ({ title, rows });
 
@@ -119,6 +121,8 @@
               required: true,
               suffix: "mg/dL",
               step: "0.01",
+              min: 20,
+              max: 600,
             }),
             F("unit", "Unit", "select", { options: ["mg/dL", "mmol/L"] }),
           ],
@@ -130,30 +134,8 @@
       label: "Prescription",
       icon: "bi-capsule",
       color: "#f2a33a",
-      description: "Record medicine prescribed during the consultation.",
-      sections: [
-        SECTION(
-          "Prescription",
-          [DATE("Consultation date")],
-          [
-            F("medicine_name", "Medicine", "text", {
-              required: true,
-              placeholder: "Medicine name",
-            }),
-          ],
-          [
-            F("dosage", "Dosage", "text", { placeholder: "e.g. 500 mg" }),
-            F("frequency", "Frequency", "text", { placeholder: "e.g. 3x daily" }),
-          ],
-          [F("duration", "Duration", "text", { placeholder: "e.g. 5 days" })],
-          [
-            F("instructions", "Instructions", "textarea", {
-              placeholder: "Additional instructions",
-            }),
-          ],
-          [SIGN("signature", "Prescribed by")],
-        ),
-      ],
+      description: "Record medicines prescribed during the consultation.",
+      sections: [],
     },
     prenatal: {
       label: "Pre-Natal Check-up",
@@ -163,26 +145,22 @@
       sections: [
         SECTION(
           "Maternal Record",
-          [F("husband_name", "Husband name"), F("philhealth_number", "PhilHealth number")],
+          [F("husband_name", "Husband name", "text", { maxLength: 150 }), F("philhealth_number", "PhilHealth number", "text", { inputmode: "numeric", pattern: "\\d{12}", maxlength: 12, minlength: 12, placeholder: "12-digit PhilHealth number" })],
           [F("lmp", "LMP", "date"), F("edc", "EDC", "date")],
-          [NUM("gravida", "Gravida"), NUM("para", "Para")],
-          [F("tt_status", "TT status", "text", { placeholder: "e.g. TT2 completed" })],
+          [F("gpa", "GPA", "text", { required: true, inputmode: "numeric", pattern: "\\d{1,2}\\s*-\\s*\\d{1,2}\\s*-\\d{1,2}", placeholder: "e.g. 2-1-0" }), F("tt_status", "TT status", "text", { placeholder: "e.g. TT2 completed", maxLength: 100 })],
         ),
         SECTION(
           "Visit Details",
           [DATE("Visit date")],
           [
-            F("blood_pressure", "Blood pressure", "text", { placeholder: "e.g. 120/80" }),
-            KG("weight_kg", "Weight"),
+            F("blood_pressure", "Blood pressure", "text", { required: true, inputmode: "numeric", pattern: "\\d{2,3}\\/\\d{2,3}", placeholder: "e.g. 120/80" }),
+            KG("weight_kg", "Weight", { min: 20, max: 300 }),
           ],
-          [CM("height_cm", "Height"), F("bmi", "BMI", "number", { step: "0.01" })],
+          [CM("height_cm", "Height", { min: 50, max: 250 }), F("bmi", "BMI", "number", { min: 10, max: 80, step: "0.01", required: true })],
+          [F("aog", "AOG", "text", { required: true, pattern: "\\d{1,2}\\s*(weeks?|w)?(?:\\s+and?\\s*|\\s*[,-]\\s*)?\\d{1,2}\\s*(days?|d)?", placeholder: "e.g. 14 weeks 2 days" })],
           [
-            NUM("age_of_gestation_weeks", "AOG weeks"),
-            NUM("age_of_gestation_days", "AOG days", { max: 6 }),
-          ],
-          [
-            CM("fundal_height_cm", "Fundal height"),
-            F("fetal_heart_rate", "Fetal heart rate", "number", { suffix: "bpm" }),
+            CM("fundal_height_cm", "Fundal height", { min: 1, max: 60 }),
+            F("fetal_heart_rate", "Fetal heart rate", "number", { min: 80, max: 220, suffix: "bpm" }),
           ],
           [
             F("health_teaching", "Health teaching", "textarea", {
@@ -208,10 +186,10 @@
             }),
           ],
           [
-            NUM("quantity_received", "Quantity received"),
-            NUM("quantity_issued", "Quantity issued", { required: true }),
+            NUM("quantity_received", "Quantity received", { required: true, min: 0, max: 100000, step: 1 }),
+            NUM("quantity_issued", "Quantity issued", { required: true, min: 0, max: 100000, step: 1 }),
           ],
-          [NUM("balance", "Balance")],
+          [F("balance", "Balance", "number", { readonly: true, min: 0, step: 1 })],
           [F("signature", "Client signature")],
         ),
       ],
@@ -225,8 +203,8 @@
         SECTION(
           "Growth Monitoring",
           [DATE("Visit date")],
-          [CM("height_cm", "Height"), KG("weight_kg", "Weight")],
-          [F("age_in_months", "Age", "number", { suffix: "months", step: "0.01" })],
+          [CM("height_cm", "Height", { min: 30, max: 200 }), KG("weight_kg", "Weight", { min: 1, max: 100 })],
+          [F("age_in_months", "Age", "number", { min: 0, max: 120, suffix: "months", step: "1" })],
         ),
         SECTION(
           "Vaccine Given",
@@ -235,13 +213,13 @@
               required: true,
               options: () => VACCINES.map((v) => ({ value: v.id, label: v.name })),
             }),
-            NUM("dose_number", "Dose number", { min: 1 }),
+            NUM("dose_number", "Dose number", { min: 1, max: 10, step: 1 }),
           ],
           [DATE("Date administered", "administered_date")],
         ),
         SECTION(
           "Visit Notes",
-          [F("paracetamol_dose_ml", "Paracetamol dose", "number", { suffix: "mL", step: "0.01" })],
+          [F("paracetamol_dose_ml", "Paracetamol dose", "number", { min: 0, max: 50, suffix: "mL", step: "0.01" })],
           [F("cold_compress", "Cold compress advised", "checkbox")],
           [F("advised", "Advice", "textarea", { placeholder: "Post-vaccination advice" })],
           [F("next_visit_date", "Next visit date", "date")],
@@ -260,31 +238,78 @@
   // Patient fields, shared by the wizard (new patient) and the edit form
   const patientRows = () => [
     [
-      F("first_name", "First name", "text", { required: true }),
-      F("last_name", "Last name", "text", { required: true }),
+      F("first_name", "First name", "text", { required: true, maxlength: 100, pattern: "[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ '-]*" }),
+      F("last_name", "Last name", "text", { required: true, maxlength: 100, pattern: "[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ '-]*" }),
     ],
     [
-      F("middle_name", "Middle name"),
+      F("middle_name", "Middle name", "text", { maxlength: 100, pattern: "[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ '-]*" }),
       F("birth_date", "Birth date", "date", { required: true, max: today() }),
     ],
     [
-      F("sex", "Sex", "select", { required: true, options: ["Male", "Female", "Other"] }),
+      F("sex", "Sex", "select", { required: true, options: wizard?.type === "prenatal" ? ["Female"] : ["Male", "Female", "Other"] }),
       F("purok_id", "Purok", "select", {
         required: true,
         options: PUROKS.map((p) => ({ value: p.id, label: p.name })),
       }),
     ],
-    [F("contact_number", "Contact number", "text", { placeholder: "09xx xxx xxxx" })],
+    [F("contact_number", "Contact number", "text", { placeholder: "09xxxxxxxxx", inputmode: "numeric", pattern: "\\d{10,13}", maxlength: 13 })],
   ];
 
   /* ---------- form builders ---------- */
+  const prescriptionHTML = (items = [{}], values = {}) => {
+    const rows = items.length ? items : [{}];
+    return `${rows.map((item, i) => `
+      <div class="medicine-card" data-medicine-row>
+        <div class="medicine-card-head">
+          <span>Medicine ${i + 1}</span>
+          ${i ? '<button type="button" class="medicine-remove" data-remove-medicine aria-label="Remove medicine"><i class="bi bi-x-lg"></i></button>' : ""}
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Medicine <b>*</b></label>
+            <input type="text" name="medicine_name[]" value="${esc(item.medicine_name || "")}" required maxlength="150" pattern="[A-Za-z0-9][A-Za-z0-9 .-]{1,149}" placeholder="Medicine name">
+          </div>
+          <div class="field">
+            <label class="field-label">Dosage <b>*</b></label>
+            <input type="text" name="dosage[]" value="${esc(item.dosage || "")}" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 500 mg">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Frequency <b>*</b></label>
+            <input type="text" name="frequency[]" value="${esc(item.frequency || "")}" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 3 times daily">
+          </div>
+          <div class="field">
+            <label class="field-label">Duration <b>*</b></label>
+            <input type="text" name="duration[]" value="${esc(item.duration || "")}" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 5 days">
+          </div>
+        </div>
+      </div>`).join("")}
+      <button type="button" class="btn btn-outline add-medicine-btn" id="addMedicineBtn"><i class="bi bi-plus-circle"></i> Add medicine</button>
+      <div class="field"><label class="field-label" for="instructions">Instructions <span class="optional">(general)</span></label><textarea id="instructions" name="instructions" maxlength="1000" placeholder="General instructions for all medicines"></textarea></div>
+      <div class="field"><label class="field-label" for="signature">Prescribed by <span class="optional">(optional)</span></label><input type="text" id="signature" name="signature" maxlength="255" placeholder="Name or initials"></div>`;
+  };
+
+  const collectPrescription = (root) => ({
+    prescriptions: [...root.querySelectorAll("[data-medicine-row]")].map((row) => ({
+      medicine_name: row.querySelector('[name="medicine_name[]"]').value.trim(),
+      dosage: row.querySelector('[name="dosage[]"]').value.trim(),
+      frequency: row.querySelector('[name="frequency[]"]').value.trim(),
+      duration: row.querySelector('[name="duration[]"]').value.trim(),
+    })),
+    instructions: root.querySelector('[name="instructions"]')?.value.trim() || "",
+    signature: root.querySelector('[name="signature"]')?.value.trim() || "",
+    consultation_date: root.querySelector('[name="consultation_date"]')?.value || "",
+    status: root.querySelector('[name="status"]')?.value || "",
+  });
+
   const fieldHTML = (f) => {
     if (f.type === "checkbox")
       return `<label class="field field-checkbox"><input type="checkbox" id="${f.id}" name="${f.id}"><span class="field-label">${esc(f.label)}</span></label>`;
     const req = f.required ? "required" : "",
-      attrs = ["min", "max", "step", "placeholder"]
-        .filter((k) => f[k] !== undefined)
-        .map((k) => `${k}="${esc(f[k])}"`)
+      attrs = ["min", "max", "step", "placeholder", "maxlength", "minlength", "pattern", "inputmode", "readonly"]
+        .filter((k) => f[k] !== undefined && f[k] !== false)
+        .map((k) => (f[k] === true ? k : `${k}="${esc(f[k])}"`))
         .join(" ");
     const opts = (typeof f.options === "function" ? f.options() : f.options || [])
       .map((o) => {
@@ -312,12 +337,18 @@
   const heading = (title, sub) =>
     `<h3 class="wizard-title">${esc(title)}</h3><p class="wizard-subtitle">${esc(sub)}</p>`;
   const body = (html) => ($("wizardBody").innerHTML = html);
-  const collect = (root) =>
-    Object.fromEntries(
-      [...root.querySelectorAll("input, select, textarea")]
-        .filter((el) => el.name && el.type !== "radio")
-        .map((el) => [el.name, el.type === "checkbox" ? el.checked : el.value]),
-    );
+  const collect = (root) => {
+    if (root.querySelector("[data-medicine-row]")) return collectPrescription(root);
+    const data = {};
+    [...root.querySelectorAll("input, select, textarea")]
+      .filter((el) => el.name && el.type !== "radio")
+      .forEach((el) => {
+        let value = el.type === "checkbox" ? el.checked : el.value;
+        if (el.type === "number" && value !== "") value = Number(value);
+        data[el.name] = value;
+      });
+    return data;
+  };
   const fill = (root, values) =>
     Object.entries(values).forEach(([k, v]) => {
       const el = root.querySelector(`[name="${k}"]`);
@@ -370,9 +401,9 @@
     if (!box) return;
     box.innerHTML = `<p class="no-results">Searching...</p>`;
     try {
-      const results = await api("patients", { params: { q: wizard.patientSearchTerm.trim() } });
+      const results = await api("patients", { params: { q: wizard.patientSearchTerm.trim(), type: wizard.type === "prenatal" ? "prenatal" : "" } });
       if (id !== searchSeq) return;
-      wizard.patientResults = results;
+      wizard.patientResults = wizard.type === "prenatal" ? results.filter((p) => String(p.sex).toLowerCase() === "female") : results;
       renderResults();
     } catch (e) {
       if (id === searchSeq) box.innerHTML = `<p class="no-results">${esc(e.message)}</p>`;
@@ -404,15 +435,27 @@
       status = SECTION("Consultation Status", [
         F("status", "Status", "select", { options: [FOLLOW_UP, DONE] }),
       ]);
+    const details = c.label === "Prescription" ? `<p class="form-section-label">Prescription</p>${prescriptionHTML()}` : c.sections.map(sectionHTML).join("");
     body(
-      `${banner()}${heading(`${c.label} Details`, wizard.patientName ? `Follow-up consultation for ${titleCase(wizard.patientName)}.` : "Enter the information for this consultation.")}${[...c.sections, status].map(sectionHTML).join("")}`,
+      `${banner()}${heading(`${c.label} Details`, wizard.patientName ? `Follow-up consultation for ${titleCase(wizard.patientName)}.` : "Enter the information for this consultation.")}${details}${sectionHTML(status)}`,
     );
     fill($("wizardBody"), {
       consultation_date: today(),
       administered_date: today(),
       status: FOLLOW_UP,
       unit: "mg/dL",
+      balance: "",
     });
+    if (wizard.type === "prenatal") {
+      const sex = wizard.selectedPatient?.sex;
+      if (sex && String(sex).toLowerCase() !== "female") {
+        showError("Pre-natal consultations are available for female patients only.");
+      }
+    }
+    if (wizard.type === "prescription") {
+      const area = $("wizardBody");
+      area.insertAdjacentHTML("afterbegin", `<div class="field prescription-date-field"><label class="field-label" for="consultation_date">Consultation date</label><input type="date" id="consultation_date" name="consultation_date" value="${today()}" required></div>`);
+    }
   }
 
   /* ---------- wizard navigation ---------- */
@@ -457,31 +500,31 @@
   };
 
   async function saveConsultation(consultation) {
-    const btn = $("wizardNextBtn");
-    btn.disabled = true;
-    btn.textContent = "Saving...";
+    if (AppConfirm.isOpen) return;
+    const isNewPatient = wizard.patientMode === "new";
+    const request = {
+      type: wizard.type,
+      patient_mode: wizard.patientMode,
+      patient_id: isNewPatient ? null : wizard.selectedPatient.id,
+      patient: isNewPatient ? wizard.newPatient : null,
+      follow_up_of: wizard.followUpOf,
+      consultation,
+    };
     showError("");
-    try {
-      // A new patient and the consultation are saved together in one transaction on the server.
-      await api("create", {
-        method: "POST",
-        body: {
-          type: wizard.type,
-          patient_mode: wizard.patientMode,
-          patient_id: wizard.patientMode === "existing" ? wizard.selectedPatient.id : null,
-          patient: wizard.patientMode === "new" ? wizard.newPatient : null,
-          consultation,
-        },
-      });
-      closeWizard();
-      currentPage = 1;
-      await refresh();
-    } catch (e) {
-      showError(e.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Save Consultation";
-    }
+    const saved = await AppConfirm.open({
+      title: isNewPatient ? "Add Patient" : "Save Consultation",
+      message: isNewPatient
+        ? `Add ${fullName(wizard.newPatient)} and save their consultation?`
+        : "Save this consultation to the patient's records?",
+      confirmText: isNewPatient ? "Add Patient" : "Save Consultation",
+      onConfirm: () => api("create", { method: "POST", body: request }),
+    });
+    if (!saved) return;
+    closeWizard();
+    AppToast.show(isNewPatient ? "Patient added and consultation saved successfully." : "Consultation saved successfully.");
+    currentPage = 1;
+    await refresh();
+    $("newConsultationBtn").focus();
   }
 
   /* ---------- modals ---------- */
@@ -583,8 +626,9 @@
         currentPage = totalPages;
         return loadTable();
       }
-      const items = data.items || [],
-        start = (data.page - 1) * PAGE_SIZE;
+      const start = (data.page - 1) * PAGE_SIZE;
+      const remaining = Math.max(0, Number(data.total) - start);
+      const items = Array.isArray(data.items) ? data.items.slice(0, Math.min(PAGE_SIZE, remaining)) : [];
       $("patientsBody").innerHTML = items.length
         ? items.map(master ? masterlistRow : consultationRow).join("")
         : message(master ? "No patients found." : "No consultations found.");
@@ -657,8 +701,9 @@
       ...(d.details || []).map((x) => [x.label, x.value]),
     ]);
     followUp =
-      d.status === FOLLOW_UP
-        ? { patientId: d.patient.id, type: d.type_key, name: d.patient.name }
+      (String(d.status).toLowerCase().replace(/[\s-]/g, "") === "forfollowup" ||
+        (d.details || []).some((item) => item.label === "Next Visit" && item.value))
+        ? { patientId: d.patient.id, type: d.type_key, name: d.patient.name, consultationId: id }
         : null;
     $("detailFollowUp").classList.toggle("hidden", !followUp);
     toggleModal("detail-overlay", true);
@@ -672,6 +717,7 @@
       type: followUp.type,
       selectedPatient: { id: followUp.patientId },
       patientName: followUp.name,
+      followUpOf: followUp.consultationId,
     };
 
     toggleModal("detail-overlay", false);
@@ -708,53 +754,74 @@
     const d = await api(isPatient ? "patient" : "edit", {
       params: isPatient ? { patient_id: id } : { consultation_id: id },
     });
-    $("manageBody").innerHTML = isPatient
-      ? patientRows().map(rowHTML).join("")
-      : TYPE_CONFIG[d.type].sections.map(sectionHTML).join("");
-    fill(
-      $("manageBody"),
-      isPatient ? d.patient.raw : { ...d.values, consultation_date: d.consultation_date },
-    );
+    if (isPatient) {
+      $("manageBody").innerHTML = patientRows().map(rowHTML).join("");
+      fill($("manageBody"), d.patient.raw);
+    } else if (d.type === "prescription") {
+      $("manageBody").innerHTML = `<p class="form-section-label">Prescription</p><div class="field"><label class="field-label" for="consultation_date">Consultation date</label><input type="date" id="consultation_date" name="consultation_date" required></div>${prescriptionHTML(d.values.prescriptions || [{}])}`;
+      fill($("manageBody"), { consultation_date: d.consultation_date, instructions: d.values.instructions || "", signature: d.values.signature || "" });
+    } else {
+      $("manageBody").innerHTML = TYPE_CONFIG[d.type].sections.map(sectionHTML).join("");
+      fill($("manageBody"), { ...d.values, consultation_date: d.consultation_date });
+    }
     $("manageTitle").textContent = isPatient ? "Edit Patient" : `Edit ${TYPE_CONFIG[d.type].label}`;
     editing = { kind, id };
     toggleModal("manage-overlay", true);
   }
 
   // Runs a write action from the edit modal, then closes it and reloads the page data
-  async function editAction(action, body) {
+  async function editAction(action, body, confirmation) {
     showError("", "manage-error");
-    try {
-      await api(action, { method: "POST", body });
-      closeEdit();
-      await refresh();
-    } catch (e) {
-      showError(e.message, "manage-error");
-    }
+    const completed = await AppConfirm.open({
+      ...confirmation,
+      onConfirm: () => api(action, { method: "POST", body }),
+    });
+    if (!completed) return;
+    closeEdit();
+    const messages = {
+      update_patient: "Patient updated successfully.",
+      update_consultation: "Consultation updated successfully.",
+      archive_patient: "Patient and their consultations archived successfully.",
+      archive_consultation: "Consultation archived successfully.",
+    };
+    AppToast.show(messages[action]);
+    await refresh();
+    $("patientSearch").focus();
   }
 
   function saveEdit() {
+    if (!editing || AppConfirm.isOpen) return;
     if (!$("manage-form").reportValidity()) return;
     const { kind, id } = editing,
       data = collect($("manageBody"));
-    return kind === "patient"
-      ? editAction("update_patient", { patient_id: id, patient: data })
-      : editAction("update_consultation", { consultation_id: id, consultation: data });
+    const isPatient = kind === "patient";
+    return editAction(
+      isPatient ? "update_patient" : "update_consultation",
+      isPatient ? { patient_id: id, patient: data } : { consultation_id: id, consultation: data },
+      {
+        title: isPatient ? "Save Patient Changes" : "Save Consultation Changes",
+        message: isPatient ? `Save the changes to ${fullName(data)}'s patient information?` : "Save the changes to this consultation?",
+        confirmText: "Save Changes",
+      },
+    );
   }
 
   function archiveEdit() {
+    if (!editing || AppConfirm.isOpen) return;
     const { kind, id } = editing,
       isPatient = kind === "patient";
-    if (
-      !confirm(
-        isPatient
-          ? "Archive this patient? All of their consultations will be archived too."
-          : "Archive this consultation? Only this record will be archived.",
-      )
-    )
-      return;
     return editAction(
       isPatient ? "archive_patient" : "archive_consultation",
       isPatient ? { patient_id: id } : { consultation_id: id },
+      {
+        title: isPatient ? "Archive Patient" : "Archive Consultation",
+        message: isPatient
+          ? "Archive this patient? All of their consultations will be archived too."
+          : "Archive this consultation? The patient's other records will remain available.",
+        confirmText: "Archive",
+        workingText: "Archiving...",
+        danger: true,
+      },
     );
   }
 
@@ -793,7 +860,7 @@
       try {
         await fn(...a);
       } catch (e) {
-        alert(e.message);
+        AppToast.show(e.message, "error");
       }
     };
 
@@ -856,7 +923,20 @@
 
   on("wizardBody", "click", (e) => {
     const card = e.target.closest(".type-card"),
-      row = e.target.closest(".patient-result");
+      row = e.target.closest(".patient-result"),
+      addMedicine = e.target.closest("#addMedicineBtn"),
+      removeMedicine = e.target.closest("[data-remove-medicine]");
+    if (addMedicine) {
+      const rows = $("wizardBody").querySelectorAll("[data-medicine-row]");
+      const holder = $("addMedicineBtn");
+      holder.insertAdjacentHTML("beforebegin", `<div class="medicine-card" data-medicine-row><div class="medicine-card-head"><span>Medicine ${rows.length + 1}</span><button type="button" class="medicine-remove" data-remove-medicine aria-label="Remove medicine"><i class="bi bi-x-lg"></i></button></div><div class="field-row"><div class="field"><label class="field-label">Medicine <b>*</b></label><input type="text" name="medicine_name[]" required maxlength="150" pattern="[A-Za-z0-9][A-Za-z0-9 .-]{1,149}" placeholder="Medicine name"></div><div class="field"><label class="field-label">Dosage <b>*</b></label><input type="text" name="dosage[]" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 500 mg"></div></div><div class="field-row"><div class="field"><label class="field-label">Frequency <b>*</b></label><input type="text" name="frequency[]" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 3 times daily"></div><div class="field"><label class="field-label">Duration <b>*</b></label><input type="text" name="duration[]" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 5 days"></div></div></div>`);
+      return;
+    }
+    if (removeMedicine) {
+      const rows = $("wizardBody").querySelectorAll("[data-medicine-row]");
+      if (rows.length > 1) removeMedicine.closest("[data-medicine-row]").remove();
+      return;
+    }
     if (card) {
       wizard.type = card.dataset.type;
       goToStep(2);
@@ -866,10 +946,38 @@
       renderResults();
     }
   });
+  on("manageBody", "input", (e) => {
+    if (e.target.name === "quantity_received" || e.target.name === "quantity_issued") {
+      const received = Number($("manageBody").querySelector('[name="quantity_received"]')?.value || 0);
+      const issued = Number($("manageBody").querySelector('[name="quantity_issued"]')?.value || 0);
+      const balance = $("manageBody").querySelector('[name="balance"]');
+      if (balance) balance.value = Math.max(0, received - issued);
+    }
+  });
+  on("manageBody", "click", (e) => {
+    const add = e.target.closest("#addMedicineBtn");
+    const remove = e.target.closest("[data-remove-medicine]");
+    if (add) {
+      const rows = $("manageBody").querySelectorAll("[data-medicine-row]");
+      add.insertAdjacentHTML("beforebegin", `<div class="medicine-card" data-medicine-row><div class="medicine-card-head"><span>Medicine ${rows.length + 1}</span><button type="button" class="medicine-remove" data-remove-medicine aria-label="Remove medicine"><i class="bi bi-x-lg"></i></button></div><div class="field-row"><div class="field"><label class="field-label">Medicine <b>*</b></label><input type="text" name="medicine_name[]" required maxlength="150" pattern="[A-Za-z0-9][A-Za-z0-9 .-]{1,149}" placeholder="Medicine name"></div><div class="field"><label class="field-label">Dosage <b>*</b></label><input type="text" name="dosage[]" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 500 mg"></div></div><div class="field-row"><div class="field"><label class="field-label">Frequency <b>*</b></label><input type="text" name="frequency[]" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 3 times daily"></div><div class="field"><label class="field-label">Duration <b>*</b></label><input type="text" name="duration[]" required maxlength="100" pattern="[A-Za-z0-9 .-]{1,100}" placeholder="e.g. 5 days"></div></div></div>`);
+    }
+    if (remove) {
+      const rows = $("manageBody").querySelectorAll("[data-medicine-row]");
+      if (rows.length > 1) remove.closest("[data-medicine-row]").remove();
+    }
+  });
   on("wizardBody", "change", (e) => {
     if (e.target.name === "patient_type") {
       wizard.patientMode = e.target.value;
       step2();
+    }
+  });
+  on("wizardBody", "input", (e) => {
+    if (e.target.name === "quantity_received" || e.target.name === "quantity_issued") {
+      const received = Number($("wizardBody").querySelector('[name="quantity_received"]')?.value || 0);
+      const issued = Number($("wizardBody").querySelector('[name="quantity_issued"]')?.value || 0);
+      const balance = $("wizardBody").querySelector('[name="balance"]');
+      if (balance) balance.value = Math.max(0, received - issued);
     }
   });
   on(
@@ -907,5 +1015,14 @@
       console.error("Reference data error:", e);
     }
     refresh();
+    const link = new URLSearchParams(window.location.search);
+    const consultationId = link.get("consultation_id");
+    const patientId = link.get("patient_id");
+    try {
+      if (/^[1-9]\d*$/.test(consultationId || "")) await openDetail(consultationId);
+      else if (/^[1-9]\d*$/.test(patientId || "")) await openPatient(patientId);
+    } catch (error) {
+      AppToast.show(error.message || "This record is no longer available.", "error");
+    }
   })();
 })();

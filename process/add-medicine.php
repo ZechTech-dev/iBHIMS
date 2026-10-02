@@ -4,6 +4,8 @@ require_once __DIR__ . "/access-control.php";
 requireRole(["NURSE", "ADMIN", "SUPERADMIN"]);
 require_once __DIR__ . "/../config/db.php";
 require_once __DIR__ . "/medicine-status.php";
+require_once __DIR__ . "/../classes/Notifications.php";
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Allow: POST");
@@ -62,11 +64,7 @@ $categoryId = (int) $categoryId;
 $quantity = (int) $quantityText;
 $reorderLevel = (int) $reorderText;
 $expirationDate = $expirationMonth . "-01";
-if (medicineIsExpired($expirationDate)) {
-    $status = "Expired";
-} else {
-    $quantity = medicineStockForManualStatus($status, $quantity, $reorderLevel);
-}
+$status = medicineStockStatus($quantity, $reorderLevel, $expirationDate, $status);
 
 try {
     $connection = (new Database())->getConnection();
@@ -82,6 +80,7 @@ try {
         addMedicineFailure("The selected category no longer exists. Refresh and try again.");
     }
 
+    $connection->begin_transaction();
     $statement = $connection->prepare(
         'INSERT INTO medicines (medicine_name, generic_name, category_id, status, dosage, unit, stock_units, reorder_level, expiration_date)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -99,12 +98,16 @@ try {
         $expirationDate,
     );
     $statement->execute();
+    $medicineId = (int) $connection->insert_id;
     $statement->close();
+    recordActivityNotification($connection, 'medicine', $medicineId, $medicineName, 'added');
+    $connection->commit();
 
     $_SESSION["flash_toast"] = ["message" => "Medicine added successfully.", "type" => "success"];
     header("Location: ../pages/inventory.php?page=1");
     exit();
 } catch (Throwable $error) {
+    if (isset($connection)) $connection->rollback();
     error_log("Add medicine: " . $error->getMessage());
     addMedicineFailure("Unable to add the medicine. Check the details and try again.");
 }

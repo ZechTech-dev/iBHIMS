@@ -338,6 +338,17 @@ function renderRecentStock(records) {
 
 let expiringMedicinesData = [];
 
+function formatExpirationMonth(value) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-\d{2})?$/.exec(String(value ?? ""));
+  if (!match) return "";
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${months[Number(match[2]) - 1]} ${match[1]}`;
+}
+
+function expirationMonthLabel(record) {
+  return Number(record.months_left) === 0 ? "Expires this month" : "Expires next month";
+}
+
 // render expiring medicines
 function renderExpiringMedicines(records) {
   expiringMedicinesData = Array.isArray(records) ? records : [];
@@ -383,7 +394,7 @@ function renderExpiringMedicines(records) {
 
                             <p class="expiring-date">
 
-                                ${escapeHTML(row.expiration_date ?? "")}
+                                ${escapeHTML(formatExpirationMonth(row.expiration_date))}
 
                             </p>
 
@@ -391,9 +402,7 @@ function renderExpiringMedicines(records) {
 
                         <span class="pill pill-yellow">
 
-                            ${escapeHTML(row.days_left ?? 0)}
-
-                            day(s) left
+                            ${escapeHTML(expirationMonthLabel(row))}
 
                         </span>
 
@@ -470,14 +479,13 @@ function renderExpiringMedicines(records) {
                         <p class="expiring-medicine-date">
 
                             Expiration Date:
-                            ${escapeHTML(row.expiration_date ?? "")}
+                            ${escapeHTML(formatExpirationMonth(row.expiration_date))}
 
                         </p>
 
                         <span class="expiring-days">
 
-                            ${escapeHTML(row.days_left ?? 0)}
-                            day(s) left
+                            ${escapeHTML(expirationMonthLabel(row))}
 
                         </span>
 
@@ -609,7 +617,7 @@ function renderAllExpiringMedicines() {
 
                         Expires:
 
-                        ${escapeHTML(medicine.expiration_date ?? "")}
+                        ${escapeHTML(formatExpirationMonth(medicine.expiration_date))}
 
                     </span>
 
@@ -617,9 +625,7 @@ function renderAllExpiringMedicines() {
 
                 <span class="expiring-days-left">
 
-                    ${escapeHTML(medicine.days_left ?? 0)}
-
-                    day(s) left
+                    ${escapeHTML(expirationMonthLabel(medicine))}
 
                 </span>
 
@@ -705,7 +711,7 @@ function renderMedicineTable(records) {
 
             <td>
 
-                ${escapeHTML(medicine.expiration_date ?? "")}
+                ${escapeHTML(formatExpirationMonth(medicine.expiration_date))}
 
             </td>
 
@@ -1021,6 +1027,7 @@ async function deleteMedicine(medicineId) {
     }
 
     AppToast.show(result.message || "Medicine deleted successfully.");
+    document.dispatchEvent(new Event("notifications:refresh"));
 
     // Inventory
 
@@ -1178,6 +1185,7 @@ function setupDeleteAllExpired() {
       const response = await fetch(delete_all_expired_API, { method: "POST", body: formData });
       const result = await readApiResponse(response, "Remove expired medicines");
       if (!result.success) throw new Error(result.message || "Unable to delete expired medicines.");
+      document.dispatchEvent(new Event("notifications:refresh"));
       message.textContent = result.message || "Expired medicines deleted successfully.";
       confirmButton.hidden = true;
       cancel.textContent = "Close";
@@ -1381,6 +1389,7 @@ function setupEditMedicineModal() {
         }
 
         AppToast.show(result.message || "Medicine updated successfully.");
+        document.dispatchEvent(new Event("notifications:refresh"));
 
         closeModal();
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . "/../process/access-control.php";
 requireApiRole(["SUPERADMIN", "ADMIN", "NURSE", "BHW", "BARANGAYCAPTAIN"]);
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../classes/Notifications.php";
 
 header("Content-Type: application/json; charset=utf-8");
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -12,7 +13,6 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $db = (new Database())->getConnection();
 $db->set_charset("utf8mb4");
 
-/* ---------- constants ---------- */
 
 const TYPES = [
     "blood_sugar" => "Blood Sugar",
@@ -25,11 +25,10 @@ const TYPES = [
 const STATUS_DONE = "Done";
 const STATUS_FOLLOW_UP = "For Follow-up";
 
-const FULL_NAME = "CONCAT(p.first_name, ' ', COALESCE(CONCAT(p.middle_name, ' '), ''), p.last_name)";
+const FULL_NAME = "TRIM(CONCAT(p.first_name, ' ', CASE WHEN p.middle_name IS NULL OR TRIM(p.middle_name) = '' OR LOWER(TRIM(p.middle_name)) = 'not stated' THEN '' ELSE CONCAT(p.middle_name, ' ') END, p.last_name))";
 const AGE = "TIMESTAMPDIFF(YEAR, p.birth_date, CURDATE())";
 const THIS_MONTH = "DATE_FORMAT(c.consultation_date, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')";
 
-// Column aliases double as the labels shown in the detail modal.
 const DETAIL = [
     "blood_sugar" => "
         SELECT CONCAT(blood_sugar_value, ' ', unit) AS `Blood Sugar`,
@@ -45,22 +44,21 @@ const DETAIL = [
                instructions AS `Instructions`,
                signature AS `Prescribed By`
         FROM prescription_records
-        WHERE consultation_id = ?",
+        WHERE consultation_id = ?
+        ORDER BY prescription_record_id",
 
     "prenatal" => "
         SELECT pr.husband_name AS `Husband Name`,
                pr.philhealth_number AS `PhilHealth Number`,
                pr.lmp AS `LMP`,
                pr.edc AS `EDC`,
-               pr.gravida AS `Gravida`,
-               pr.para AS `Para`,
+               pr.gpa AS `GPA`,
                pr.tt_status AS `TT Status`,
                pv.blood_pressure AS `Blood Pressure`,
                pv.weight_kg AS `Weight`,
                pv.height_cm AS `Height`,
                pv.bmi AS `BMI`,
-               pv.age_of_gestation_weeks AS `AOG Weeks`,
-               pv.age_of_gestation_days AS `AOG Days`,
+               CONCAT(pv.age_of_gestation_weeks, ' weeks ', pv.age_of_gestation_days, ' days') AS `AOG`,
                pv.fundal_height_cm AS `Fundal Height`,
                pv.fetal_heart_rate AS `Fetal Heart Rate`,
                pv.health_teaching AS `Health Teaching`
@@ -95,7 +93,6 @@ const DETAIL = [
         WHERE iv.consultation_id = ?",
 ];
 
-// Editable tables per type: [table, key column, field spec]. Field names are the real column names and the form field ids.
 const EDIT = [
     "blood_sugar" => [
         [
@@ -108,14 +105,7 @@ const EDIT = [
         [
             "prescription_records",
             "consultation_id",
-            [
-                "medicine_name" => "s",
-                "dosage" => "s",
-                "frequency" => "s",
-                "duration" => "s",
-                "instructions" => "s",
-                "signature" => "s",
-            ],
+            [],
         ],
     ],
     "prenatal" => [
@@ -127,8 +117,7 @@ const EDIT = [
                 "philhealth_number" => "s",
                 "lmp" => "s",
                 "edc" => "s",
-                "gravida" => "i0",
-                "para" => "i0",
+                "gpa" => "s",
                 "tt_status" => "s",
             ],
         ],
@@ -233,6 +222,76 @@ function day($v): ?string
     return $v ? substr((string) $v, 0, 10) : null;
 }
 
+function validName(?string $value, string $label): string
+{
+    $value = trim((string) $value);
+    if ($value === "" || !preg_match("/^[\p{L}]+(?:[ '-][\p{L}]+)*$/u", $value)) {
+        throw new InvalidArgumentException("$label may contain letters, spaces, hyphens, and apostrophes only.");
+    }
+    return $value;
+}
+
+function validDateValue($value, string $label, bool $required = false): ?string
+{
+    $value = trim((string) ($value ?? ""));
+    if ($value === "") {
+        if ($required) throw new InvalidArgumentException("$label is required.");
+        return null;
+    }
+    $d = DateTime::createFromFormat("Y-m-d", $value);
+    if (!$d || $d->format("Y-m-d") !== $value) {
+        throw new InvalidArgumentException("Please enter a valid $label.");
+    }
+    return $value;
+}
+
+function parseAog($value): array
+{
+    $value = trim((string) ($value ?? ""));
+    if (!preg_match("/^\s*(\d{1,2})\s*(?:weeks?|w)?\s*(?:(?:and|,|-)\s*)?(\d{1,2})\s*(?:days?|d)?\s*$/i", $value, $m)) {
+        throw new InvalidArgumentException("AOG must be entered as weeks and days, for example 14 weeks 2 days.");
+    }
+    $weeks = (int) $m[1];
+    $days = (int) $m[2];
+    if ($weeks > 45 || $days > 6 || ($weeks === 45 && $days > 0)) {
+        throw new InvalidArgumentException("AOG must be within a valid pregnancy range.");
+    }
+    return [$weeks, $days];
+}
+
+function validBloodPressure($value): string
+{
+    $value = trim((string) ($value ?? ""));
+    if (!preg_match("/^(\d{2,3})\/(\d{2,3})$/", $value, $m)) {
+        throw new InvalidArgumentException("Blood pressure must use the format 120/80.");
+    }
+    $sys = (int) $m[1];
+    $dia = (int) $m[2];
+    if ($sys < 70 || $sys > 250 || $dia < 40 || $dia > 150 || $dia >= $sys) {
+        throw new InvalidArgumentException("Please enter a valid blood pressure.");
+    }
+    return "$sys/$dia";
+}
+
+function validGpa($value): string
+{
+    $value = trim((string) ($value ?? ""));
+    if (!preg_match("/^\d{1,2}\s*-\s*\d{1,2}\s*-\s*\d{1,2}$/", $value)) {
+        throw new InvalidArgumentException("GPA must contain three numbers, for example 2-1-0.");
+    }
+    return preg_replace('/\s+/', '', $value);
+}
+
+function prescriptionText($value, string $label, int $max = 100): ?string
+{
+    $value = trim((string) ($value ?? ""));
+    if ($value === "") return null;
+    if (strlen($value) > $max || !preg_match('/^[A-Za-z0-9 .-]+$/', $value)) {
+        throw new InvalidArgumentException("$label contains invalid characters or is too long.");
+    }
+    return $value;
+}
+
 function typeKey(string $name): string
 {
     $key = array_search($name, TYPES, true);
@@ -275,7 +334,6 @@ function pick(array $c, array $spec): array
     return $out;
 }
 
-/* ---------- database ---------- */
 
 function q(string $sql, string $types = "", array $params = []): mysqli_stmt
 {
@@ -321,11 +379,11 @@ function ins(string $table, array $d): int
     return $db->insert_id;
 }
 
-function upd(string $table, array $d, string $idCol, int $id): void
+function upd(string $table, array $d, string $idCol, int $id): int
 {
     $set = implode(", ", array_map(fn($k) => "$k = ?", array_keys($d)));
 
-    q("UPDATE $table SET $set WHERE $idCol = ?", bindTypes($d) . "i", [...array_values($d), $id]);
+    return q("UPDATE $table SET $set WHERE $idCol = ?", bindTypes($d) . "i", [...array_values($d), $id])->affected_rows;
 }
 
 // Finds a lookup row by name, or creates it.
@@ -415,7 +473,6 @@ function paged(
     ];
 }
 
-/* ---------- reads ---------- */
 
 function meta(): array
 {
@@ -431,9 +488,12 @@ function meta(): array
     ];
 }
 
-function searchPatients(string $s): array
+function searchPatients(string $s, string $type = ""): array
 {
     [$w, $t, $p] = searchSql($s);
+    if ($type === "prenatal") {
+        $w .= " AND p.sex = 'Female'";
+    }
 
     return all(
         "SELECT p.patient_id AS id, p.first_name, p.middle_name, p.last_name, p.birth_date, p.sex, p.contact_number, pu.purok_name AS purok
@@ -462,7 +522,7 @@ function listConsultations(array $req): array
             JOIN consultation_types ct ON ct.consultation_type_id = c.consultation_type_id
             JOIN consultation_statuses cs ON cs.status_id = c.status_id
             WHERE p.is_archived = 0 AND c.is_archived = 0{W}
-            ORDER BY c.consultation_date DESC, c.consultation_id DESC";
+            ORDER BY c.consultation_id DESC";
 
     $countFrom = 'consultations c
                   JOIN patients p ON p.patient_id = c.patient_id
@@ -617,12 +677,22 @@ function viewConsultation(int $id): array
     }
 
     $type = typeKey($r["type_name"]);
-    $record = isset(DETAIL[$type]) ? one(DETAIL[$type], "i", [$id]) : null;
     $details = [];
-
-    foreach ($record ?? [] as $label => $value) {
-        if ($value !== null && $value !== "") {
-            $details[] = ["label" => $label, "value" => (string) $value];
+    if ($type === "prescription") {
+        $records = all(DETAIL[$type], "i", [$id]);
+        foreach ($records as $record) {
+            $details[] = ["label" => "Medicine", "value" => (string) ($record["Medicine"] ?? "")];
+            $details[] = ["label" => "Dosage", "value" => (string) ($record["Dosage"] ?? "")];
+            $details[] = ["label" => "Frequency", "value" => (string) ($record["Frequency"] ?? "")];
+            $details[] = ["label" => "Duration", "value" => (string) ($record["Duration"] ?? "")];
+        }
+        $first = $records[0] ?? [];
+        if (($first["Instructions"] ?? "") !== "") $details[] = ["label" => "Instructions", "value" => (string) $first["Instructions"]];
+        if (($first["Prescribed By"] ?? "") !== "") $details[] = ["label" => "Prescribed By", "value" => (string) $first["Prescribed By"]];
+    } else {
+        $record = isset(DETAIL[$type]) ? one(DETAIL[$type], "i", [$id]) : null;
+        foreach ($record ?? [] as $label => $value) {
+            if ($value !== null && $value !== "") $details[] = ["label" => $label, "value" => (string) $value];
         }
     }
 
@@ -697,7 +767,22 @@ function stats(): array
     ];
 }
 
-/* ---------- writes ---------- */
+
+function patientActivityName(int $id, bool $consultation = false): string
+{
+    $from = $consultation
+        ? 'patients p JOIN consultations c ON c.patient_id = p.patient_id'
+        : 'patients p';
+    $where = $consultation
+        ? 'c.consultation_id = ? AND c.is_archived = 0'
+        : 'p.patient_id = ?';
+    $row = one("SELECT " . FULL_NAME . " AS name FROM $from
+        WHERE $where AND p.is_archived = 0 FOR UPDATE", 'i', [$id]);
+    if (!$row) {
+        throw new InvalidArgumentException('The patient or consultation is no longer available.');
+    }
+    return $row['name'];
+}
 
 // Existing patient: nothing is inserted, the saved patients row is reused.
 function existingPatient(int $id): int
@@ -718,40 +803,39 @@ function existingPatient(int $id): int
 // Validated `patients` fields from form input (used by both new and edit).
 function patientData($p): array
 {
-    if (!is_array($p)) {
-        throw new InvalidArgumentException("Invalid patient data.");
+    if (!is_array($p)) throw new InvalidArgumentException("Invalid patient data.");
+
+    $first = validName($p["first_name"] ?? null, "First name");
+    $last = validName($p["last_name"] ?? null, "Last name");
+    $middleRaw = trim((string) ($p["middle_name"] ?? ""));
+    $middle = $middleRaw === "" || strcasecmp($middleRaw, "Not Stated") === 0 ? null : validName($middleRaw, "Middle name");
+    $birth = validDateValue($p["birth_date"] ?? null, "birth date", true);
+    if ($birth > date("Y-m-d")) throw new InvalidArgumentException("Birth date cannot be in the future.");
+
+    $sex = ucfirst(strtolower(trim((string) ($p["sex"] ?? ""))));
+    if (!in_array($sex, ["Male", "Female", "Other"], true)) throw new InvalidArgumentException("Please select a valid sex.");
+
+    $purokId = (int) ($p["purok_id"] ?? 0);
+    if ($purokId <= 0 || !one("SELECT purok_id FROM puroks WHERE purok_id = ?", "i", [$purokId])) {
+        throw new InvalidArgumentException("Please select a valid purok.");
     }
 
-    $d = pick($p, [
-        "first_name" => "s",
-        "middle_name" => "s",
-        "last_name" => "s",
-        "birth_date" => "s",
-    ]);
-    $d["sex"] = strtolower(trim((string) ($p["sex"] ?? "")));
-    $d["purok_id"] = (int) ($p["purok_id"] ?? 0);
-    $d["contact_number"] = nStr($p["contact_number"] ?? null);
-
-    if ($d["first_name"] === null) {
-        throw new InvalidArgumentException("First name is required.");
-    }
-    if ($d["last_name"] === null) {
-        throw new InvalidArgumentException("Last name is required.");
-    }
-    if ($d["birth_date"] === null) {
-        throw new InvalidArgumentException("Birth date is required.");
-    }
-    if (!in_array($d["sex"], ["male", "female", "other"], true)) {
-        throw new InvalidArgumentException("Please select a valid sex.");
-    }
-    if ($d["purok_id"] <= 0) {
-        throw new InvalidArgumentException("Please select a purok.");
+    $contact = trim((string) ($p["contact_number"] ?? ""));
+    if ($contact !== "" && !preg_match('/^\d{10,13}$/', $contact)) {
+        throw new InvalidArgumentException("Contact number must contain 10 to 13 digits only.");
     }
 
-    return $d;
+    return [
+        "first_name" => $first,
+        "middle_name" => $middle,
+        "last_name" => $last,
+        "birth_date" => $birth,
+        "sex" => $sex,
+        "purok_id" => $purokId,
+        "contact_number" => $contact === "" ? null : $contact,
+    ];
 }
 
-// New patient: inserted into `patients` (which is what the masterlist reads from).
 function newPatient($p): int
 {
     $d = patientData($p);
@@ -787,8 +871,21 @@ function createConsultation(array $in): array
         ? existingPatient((int) ($in["patient_id"] ?? 0))
         : newPatient($in["patient"] ?? []);
 
-    $date = trim((string) ($c["consultation_date"] ?? "")) ?: date("Y-m-d");
+    $date = validDateValue($c["consultation_date"] ?? null, "consultation date", true);
     $status = ($c["status"] ?? "") === STATUS_DONE ? STATUS_DONE : STATUS_FOLLOW_UP;
+    $followUpOf = (int) ($in["follow_up_of"] ?? 0);
+
+    if ($type === "prenatal") {
+        $sex = one("SELECT sex FROM patients WHERE patient_id = ? AND is_archived = 0", "i", [$pid]);
+        if (!$sex || strcasecmp($sex["sex"], "Female") !== 0) throw new InvalidArgumentException("Pre-natal consultations are available for female patients only.");
+    }
+
+    if ($followUpOf > 0) {
+        $parent = one("SELECT consultation_id, patient_id, consultation_type_id FROM consultations WHERE consultation_id = ? AND is_archived = 0", "i", [$followUpOf]);
+        if (!$parent || (int) $parent["patient_id"] !== $pid || typeKey((string) one("SELECT type_name FROM consultation_types WHERE consultation_type_id = ?", "i", [(int) $parent["consultation_type_id"]])["type_name"]) !== $type) {
+            throw new InvalidArgumentException("The follow-up consultation is not linked to the same patient and consultation type.");
+        }
+    }
 
     $cid = ins("consultations", [
         "patient_id" => $pid,
@@ -799,17 +896,17 @@ function createConsultation(array $in): array
             TYPES[$type],
         ),
         "status_id" => lookup("consultation_statuses", "status_id", "status_name", $status),
-        "consultation_date" => strlen($date) === 10 ? "$date 00:00:00" : $date,
+        "consultation_date" => "$date 00:00:00",
+        "follow_up_of" => $followUpOf > 0 ? $followUpOf : null,
     ]);
 
     // Type-specific record
     switch ($type) {
         case "blood_sugar":
-            $value =
-                nFloat($c["blood_sugar_value"] ?? null) ??
-                throw new InvalidArgumentException("Blood sugar value is required.");
+            $value = nFloat($c["blood_sugar_value"] ?? null);
             $unit = in_array($c["unit"] ?? "", ["mg/dL", "mmol/L"], true) ? $c["unit"] : "mg/dL";
-
+            if ($value === null) throw new InvalidArgumentException("Blood sugar value is required.");
+            if (($unit === "mg/dL" && ($value < 20 || $value > 600)) || ($unit === "mmol/L" && ($value < 1 || $value > 33.3))) throw new InvalidArgumentException("Please enter a valid blood sugar value.");
             ins("blood_sugar_records", [
                 "consultation_id" => $cid,
                 "blood_sugar_value" => $value,
@@ -819,82 +916,53 @@ function createConsultation(array $in): array
             break;
 
         case "prescription":
-            $medicine =
-                nStr($c["medicine_name"] ?? null) ??
-                throw new InvalidArgumentException("Medicine name is required.");
-
-            ins(
-                "prescription_records",
-                [
-                    "consultation_id" => $cid,
-                    "medicine_name" => $medicine,
-                ] +
-                    pick($c, [
-                        "dosage" => "s",
-                        "frequency" => "s",
-                        "duration" => "s",
-                        "instructions" => "s",
-                        "signature" => "s",
-                    ]),
-            );
+            $items = $c["prescriptions"] ?? [];
+            if (!is_array($items) || !$items) throw new InvalidArgumentException("Add at least one medicine.");
+            $instructions = nStr($c["instructions"] ?? null);
+            $signature = nStr($c["signature"] ?? null);
+            foreach ($items as $item) {
+                if (!is_array($item)) throw new InvalidArgumentException("Invalid medicine data.");
+                $medicine = prescriptionText($item["medicine_name"] ?? null, "Medicine", 150);
+                $dosage = prescriptionText($item["dosage"] ?? null, "Dosage");
+                $frequency = prescriptionText($item["frequency"] ?? null, "Frequency");
+                $duration = prescriptionText($item["duration"] ?? null, "Duration");
+                if (!$medicine || !$dosage || !$frequency || !$duration) throw new InvalidArgumentException("Medicine, dosage, frequency, and duration are required for every medicine.");
+                ins("prescription_records", ["consultation_id" => $cid, "medicine_name" => $medicine, "dosage" => $dosage, "frequency" => $frequency, "duration" => $duration, "instructions" => $instructions, "signature" => $signature]);
+            }
             break;
 
         case "prenatal":
-            // One maternal record per patient: reuse and refresh it if it already exists.
-            $record = pick($c, [
-                "husband_name" => "s",
-                "philhealth_number" => "s",
-                "lmp" => "s",
-                "edc" => "s",
-                "gravida" => "i",
-                "para" => "i",
-                "tt_status" => "s",
-            ]);
-            $record["gravida"] ??= 0;
-            $record["para"] ??= 0;
-
-            $old = one(
-                "SELECT prenatal_record_id AS id FROM prenatal_records WHERE patient_id = ? ORDER BY prenatal_record_id DESC LIMIT 1",
-                "i",
-                [$pid],
-            );
-
-            if ($old) {
-                $rid = (int) $old["id"];
-                upd("prenatal_records", $record, "prenatal_record_id", $rid);
-            } else {
-                $rid = ins("prenatal_records", ["patient_id" => $pid] + $record);
-            }
-
-            ins(
-                "prenatal_visits",
-                [
-                    "prenatal_record_id" => $rid,
-                    "consultation_id" => $cid,
-                    "visit_date" => $date,
-                ] +
-                    pick($c, [
-                        "blood_pressure" => "s",
-                        "weight_kg" => "f",
-                        "height_cm" => "f",
-                        "bmi" => "f",
-                        "age_of_gestation_weeks" => "i",
-                        "age_of_gestation_days" => "i",
-                        "fundal_height_cm" => "f",
-                        "fetal_heart_rate" => "i",
-                        "health_teaching" => "s",
-                    ]),
-            );
+            $gpa = validGpa($c["gpa"] ?? null);
+            $philhealth = trim((string) ($c["philhealth_number"] ?? ""));
+            if ($philhealth !== "" && !preg_match('/^\d{12}$/', $philhealth)) throw new InvalidArgumentException("PhilHealth number must contain exactly 12 digits.");
+            $bp = validBloodPressure($c["blood_pressure"] ?? null);
+            $weight = nFloat($c["weight_kg"] ?? null);
+            $height = nFloat($c["height_cm"] ?? null);
+            $bmi = nFloat($c["bmi"] ?? null);
+            $fundal = nFloat($c["fundal_height_cm"] ?? null);
+            $fhr = nInt($c["fetal_heart_rate"] ?? null);
+            if ($weight === null || $weight < 20 || $weight > 300) throw new InvalidArgumentException("Weight must be between 20 and 300 kg.");
+            if ($height === null || $height < 50 || $height > 250) throw new InvalidArgumentException("Height must be between 50 and 250 cm.");
+            if ($bmi === null || $bmi < 10 || $bmi > 80) throw new InvalidArgumentException("BMI must be between 10 and 80.");
+            if ($fundal === null || $fundal < 1 || $fundal > 60) throw new InvalidArgumentException("Fundal height must be between 1 and 60 cm.");
+            if ($fhr === null || $fhr < 80 || $fhr > 220) throw new InvalidArgumentException("Fetal heart rate must be between 80 and 220 bpm.");
+            [$aogWeeks, $aogDays] = parseAog($c["aog"] ?? null);
+            $record = ["husband_name" => nStr($c["husband_name"] ?? null), "philhealth_number" => $philhealth === "" ? null : $philhealth, "lmp" => validDateValue($c["lmp"] ?? null, "LMP"), "edc" => validDateValue($c["edc"] ?? null, "EDC"), "gpa" => $gpa, "tt_status" => nStr($c["tt_status"] ?? null)];
+            $old = one("SELECT prenatal_record_id AS id FROM prenatal_records WHERE patient_id = ? ORDER BY prenatal_record_id DESC LIMIT 1", "i", [$pid]);
+            if ($old) { $rid = (int) $old["id"]; upd("prenatal_records", $record, "prenatal_record_id", $rid); }
+            else { $rid = ins("prenatal_records", ["patient_id" => $pid] + $record); }
+            ins("prenatal_visits", ["prenatal_record_id" => $rid, "consultation_id" => $cid, "visit_date" => $date, "blood_pressure" => $bp, "weight_kg" => $weight, "height_cm" => $height, "bmi" => $bmi, "age_of_gestation_weeks" => $aogWeeks, "age_of_gestation_days" => $aogDays, "fundal_height_cm" => $fundal, "fetal_heart_rate" => $fhr, "health_teaching" => nStr($c["health_teaching"] ?? null)]);
             break;
 
         case "family_planning":
             $item =
                 nStr($c["item_name"] ?? null) ??
                 throw new InvalidArgumentException("Family planning item is required.");
-            $received = (int) ($c["quantity_received"] ?? 0);
-            $issued = (int) ($c["quantity_issued"] ?? 0);
-            $balance =
-                ($c["balance"] ?? "") === "" ? max(0, $received - $issued) : (int) $c["balance"];
+            $received = nInt($c["quantity_received"] ?? null);
+            $issued = nInt($c["quantity_issued"] ?? null);
+            if ($received === null || $issued === null || $received < 0 || $issued < 0 || $received > 100000 || $issued > 100000) throw new InvalidArgumentException("Quantities must be whole numbers between 0 and 100,000.");
+            if ($issued > $received) throw new InvalidArgumentException("Quantity issued cannot be greater than quantity received.");
+            $balance = $received - $issued;
 
             $itemRow = one(
                 "SELECT item_id FROM family_planning_items WHERE item_name = ? LIMIT 1",
@@ -971,10 +1039,26 @@ function createConsultation(array $in): array
             break;
     }
 
+    if ($followUpOf > 0) {
+        $doneId = lookup("consultation_statuses", "status_id", "status_name", STATUS_DONE);
+        q("UPDATE consultations SET status_id = ? WHERE consultation_id = ?", "ii", [$doneId, $followUpOf]);
+        if ($status === STATUS_DONE) {
+            $chain = [];
+            $cursor = $followUpOf;
+            while ($cursor > 0 && !in_array($cursor, $chain, true)) {
+                $chain[] = $cursor;
+                $row = one("SELECT follow_up_of FROM consultations WHERE consultation_id = ?", "i", [$cursor]);
+                $cursor = (int) ($row["follow_up_of"] ?? 0);
+            }
+            $chain[] = $cid;
+            foreach (array_unique($chain) as $chainId) {
+                q("UPDATE consultations SET status_id = ? WHERE consultation_id = ?", "ii", [$doneId, $chainId]);
+            }
+        }
+    }
     return ["consultation_id" => $cid, "patient_id" => $pid];
 }
 
-/* ---------- edit ---------- */
 
 function consultationBase(int $id): array
 {
@@ -1008,17 +1092,34 @@ function editKey(string $col, int $cid): int
 }
 
 // Raw values for the edit form (keys match the form field ids).
+function castEditValues(array $row, array $spec): array
+{
+    foreach ($spec as $field => $type) {
+        if (!array_key_exists($field, $row) || $row[$field] === null || $row[$field] === "") continue;
+        if ($type === "i" || $type === "i0") $row[$field] = (int) $row[$field];
+        elseif ($type === "f" || $type === "f0") $row[$field] = (float) $row[$field];
+    }
+    return $row;
+}
+
 function editConsultation(int $id): array
 {
     $r = consultationBase($id);
     $type = typeKey($r["type_name"]);
     $values = [];
 
-    foreach (EDIT[$type] ?? [] as [$table, $col, $spec]) {
-        $values +=
-            one("SELECT " . implode(", ", array_keys($spec)) . " FROM $table WHERE $col = ?", "i", [
-                editKey($col, $id),
-            ]) ?? [];
+    if ($type === "prescription") {
+        $rows = all("SELECT medicine_name, dosage, frequency, duration, instructions, signature FROM prescription_records WHERE consultation_id = ? ORDER BY prescription_record_id", "i", [$id]);
+        $values["prescriptions"] = array_map(fn($row) => ["medicine_name" => $row["medicine_name"], "dosage" => $row["dosage"], "frequency" => $row["frequency"], "duration" => $row["duration"]], $rows);
+        $values["instructions"] = $rows[0]["instructions"] ?? null;
+        $values["signature"] = $rows[0]["signature"] ?? null;
+    } else {
+        foreach (EDIT[$type] ?? [] as [$table, $col, $spec]) {
+            $values += castEditValues(one("SELECT " . implode(", ", array_keys($spec)) . " FROM $table WHERE $col = ?", "i", [editKey($col, $id)]) ?? [], $spec);
+        }
+        if ($type === "prenatal") {
+            $values["aog"] = isset($values["age_of_gestation_weeks"]) ? ((int) $values["age_of_gestation_weeks"] . " weeks " . (int) ($values["age_of_gestation_days"] ?? 0) . " days") : "";
+        }
     }
     if ($type === "family_planning") {
         $item = one(
@@ -1041,7 +1142,9 @@ function editConsultation(int $id): array
 // Updates the consultation date and its type-specific records. Type and status are not changeable.
 function updateConsultation(array $in): array
 {
+    global $db;
     $id = (int) ($in["consultation_id"] ?? 0);
+    $patientName = patientActivityName($id, true);
     $c = $in["consultation"] ?? [];
 
     if (!is_array($c)) {
@@ -1050,17 +1153,48 @@ function updateConsultation(array $in): array
 
     $r = consultationBase($id);
     $type = typeKey($r["type_name"]);
-    $date = trim((string) ($c["consultation_date"] ?? "")) ?: day($r["consultation_date"]);
+    $date = validDateValue($c["consultation_date"] ?? day($r["consultation_date"]), "consultation date", true);
 
     $required = [
         "blood_sugar" => "blood_sugar_value",
-        "prescription" => "medicine_name",
         "family_planning" => "item_name",
         "child_immunization" => "vaccine_id",
     ];
 
-    if (isset($required[$type]) && nStr($c[$required[$type]] ?? null) === null) {
-        throw new InvalidArgumentException("Please fill in all required fields.");
+    if (isset($required[$type]) && nStr($c[$required[$type]] ?? null) === null) throw new InvalidArgumentException("Please fill in all required fields.");
+
+    $changes = upd("consultations", ["consultation_date" => "$date 00:00:00"], "consultation_id", $id);
+
+    if ($type === "prescription") {
+        $items = $c["prescriptions"] ?? [];
+        if (!is_array($items) || !$items) throw new InvalidArgumentException("Add at least one medicine.");
+        $instructions = nStr($c["instructions"] ?? null);
+        $signature = nStr($c["signature"] ?? null);
+        q("DELETE FROM prescription_records WHERE consultation_id = ?", "i", [$id]);
+        foreach ($items as $item) {
+            $medicine = prescriptionText($item["medicine_name"] ?? null, "Medicine", 150);
+            $dosage = prescriptionText($item["dosage"] ?? null, "Dosage");
+            $frequency = prescriptionText($item["frequency"] ?? null, "Frequency");
+            $duration = prescriptionText($item["duration"] ?? null, "Duration");
+            if (!$medicine || !$dosage || !$frequency || !$duration) throw new InvalidArgumentException("Medicine, dosage, frequency, and duration are required for every medicine.");
+            ins("prescription_records", ["consultation_id" => $id, "medicine_name" => $medicine, "dosage" => $dosage, "frequency" => $frequency, "duration" => $duration, "instructions" => $instructions, "signature" => $signature]);
+        }
+        $changes++;
+    }
+
+    if ($type === "prenatal") {
+        $sex = one("SELECT p.sex FROM patients p JOIN consultations c ON c.patient_id = p.patient_id WHERE c.consultation_id = ?", "i", [$id]);
+        if (!$sex || strcasecmp($sex["sex"], "Female") !== 0) throw new InvalidArgumentException("Pre-natal consultations are available for female patients only.");
+        $bp = validBloodPressure($c["blood_pressure"] ?? null);
+        $gpa = validGpa($c["gpa"] ?? null);
+        $philhealth = trim((string) ($c["philhealth_number"] ?? ""));
+        if ($philhealth !== "" && !preg_match('/^\d{12}$/', $philhealth)) throw new InvalidArgumentException("PhilHealth number must contain exactly 12 digits.");
+        $weight = nFloat($c["weight_kg"] ?? null); $height = nFloat($c["height_cm"] ?? null); $bmi = nFloat($c["bmi"] ?? null); $fundal = nFloat($c["fundal_height_cm"] ?? null); $fhr = nInt($c["fetal_heart_rate"] ?? null);
+        if ($weight === null || $weight < 20 || $weight > 300 || $height === null || $height < 50 || $height > 250 || $bmi === null || $bmi < 10 || $bmi > 80 || $fundal === null || $fundal < 1 || $fundal > 60 || $fhr === null || $fhr < 80 || $fhr > 220) throw new InvalidArgumentException("Please enter valid prenatal measurements.");
+        [$aogWeeks, $aogDays] = parseAog($c["aog"] ?? null);
+        $rid = editKey("prenatal_record_id", $id);
+        $changes += upd("prenatal_records", ["husband_name" => nStr($c["husband_name"] ?? null), "philhealth_number" => $philhealth === "" ? null : $philhealth, "lmp" => validDateValue($c["lmp"] ?? null, "LMP"), "edc" => validDateValue($c["edc"] ?? null, "EDC"), "gpa" => $gpa, "tt_status" => nStr($c["tt_status"] ?? null)], "prenatal_record_id", $rid);
+        $changes += upd("prenatal_visits", ["blood_pressure" => $bp, "weight_kg" => $weight, "height_cm" => $height, "bmi" => $bmi, "age_of_gestation_weeks" => $aogWeeks, "age_of_gestation_days" => $aogDays, "fundal_height_cm" => $fundal, "fetal_heart_rate" => $fhr, "health_teaching" => nStr($c["health_teaching"] ?? null)], "consultation_id", $id);
     }
 
     if ($type === "family_planning") {
@@ -1074,32 +1208,37 @@ function updateConsultation(array $in): array
             throw new InvalidArgumentException("Choose a family planning item from the list.");
         }
         $c["item_id"] = (int) $item["item_id"];
-        if (($c["balance"] ?? "") === "") {
-            $c["balance"] = max(
-                0,
-                (int) ($c["quantity_received"] ?? 0) - (int) ($c["quantity_issued"] ?? 0),
-            );
+        $received = nInt($c["quantity_received"] ?? null);
+        $issued = nInt($c["quantity_issued"] ?? null);
+        if ($received === null || $issued === null || $received < 0 || $issued < 0 || $received > 100000 || $issued > 100000 || $issued > $received) throw new InvalidArgumentException("Please enter valid family planning quantities.");
+        $c["quantity_received"] = $received;
+        $c["quantity_issued"] = $issued;
+        $c["balance"] = $received - $issued;
+    }
+
+    if (!in_array($type, ["prescription", "prenatal"], true)) {
+        foreach (EDIT[$type] ?? [] as [$table, $col, $spec]) {
+            $changes += upd($table, pick($c, $spec), $col, editKey($col, $id));
         }
     }
 
-    upd("consultations", ["consultation_date" => "$date 00:00:00"], "consultation_id", $id);
-
-    foreach (EDIT[$type] ?? [] as [$table, $col, $spec]) {
-        upd($table, pick($c, $spec), $col, editKey($col, $id));
-    }
-
     if (isset(DATE_COL[$type])) {
-        upd(DATE_COL[$type][0], [DATE_COL[$type][1] => $date], "consultation_id", $id);
+        $changes += upd(DATE_COL[$type][0], [DATE_COL[$type][1] => $date], "consultation_id", $id);
     }
+
+    if ($changes > 0) recordActivityNotification($db, 'consultation', $id, $patientName, 'edited');
 
     return ["consultation_id" => $id];
 }
 
 function updatePatient(array $in): void
 {
+    global $db;
     $id = existingPatient((int) ($in["patient_id"] ?? 0));
-
-    upd("patients", patientData($in["patient"] ?? []), "patient_id", $id);
+    patientActivityName($id);
+    if (upd("patients", patientData($in["patient"] ?? []), "patient_id", $id) > 0) {
+        recordActivityNotification($db, 'patient', $id, patientActivityName($id), 'edited');
+    }
 }
 
 /* ---------- router ---------- */
@@ -1113,7 +1252,7 @@ try {
             true,
             match ($action) {
                 "meta" => meta(),
-                "patients" => searchPatients(trim($_GET["q"] ?? "")),
+                "patients" => searchPatients(trim($_GET["q"] ?? ""), trim($_GET["type"] ?? "")),
                 "list" => listConsultations($_GET),
                 "masterlist" => masterlist($_GET),
                 "patient" => viewPatient((int) ($_GET["patient_id"] ?? 0)),
@@ -1159,9 +1298,11 @@ try {
                 throw new InvalidArgumentException("Invalid consultation ID.");
             }
 
-            q("UPDATE consultations SET is_archived = 1 WHERE consultation_id = ?", "i", [
-                $consultationId,
-            ]);
+            inTransaction(function () use ($consultationId, $db) {
+                $name = patientActivityName($consultationId, true);
+                q("UPDATE consultations SET is_archived = 1 WHERE consultation_id = ?", "i", [$consultationId]);
+                recordActivityNotification($db, 'consultation', $consultationId, $name, 'archived');
+            });
             respond(true, null, "Consultation archived successfully.");
 
         case "archive_patient":
@@ -1170,11 +1311,13 @@ try {
                 throw new InvalidArgumentException("Invalid patient ID.");
             }
 
-            inTransaction(function () use ($patientId) {
+            inTransaction(function () use ($patientId, $db) {
+                $name = patientActivityName($patientId);
                 q("UPDATE consultations SET is_archived = 1 WHERE patient_id = ?", "i", [
                     $patientId,
                 ]);
                 q("UPDATE patients SET is_archived = 1 WHERE patient_id = ?", "i", [$patientId]);
+                recordActivityNotification($db, 'patient', $patientId, $name, 'archived');
             });
             respond(true, null, "Patient archived successfully.");
 

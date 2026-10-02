@@ -18,8 +18,8 @@ class Database
             $this->connection = new mysqli(
                 $env("IBHIMS_DB_HOST", "localhost"),
                 $env("IBHIMS_DB_USER", "root"),
-                $env("IBHIMS_DB_PASSWORD", "123"),
-                $env("IBHIMS_DB_NAME", "ibhims"),
+                $env("IBHIMS_DB_PASSWORD", "Zech12345@"),
+                $env("IBHIMS_DB_NAME", "iBHIMS"),
                 (int) $env("IBHIMS_DB_PORT", "3306"),
             );
             $this->connection->set_charset("utf8mb4");

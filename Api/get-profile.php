@@ -18,6 +18,7 @@ if (empty($_SESSION["user_id"])) {
 }
 
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../classes/ProfilePictureUrl.php";
 
 try {
     $connection = (new Database())->getConnection();
@@ -44,8 +45,7 @@ try {
         exit();
     }
 
-    $picture = $profile["profile_picture"];
-    $profile["avatar_url"] = $picture ? "/iBHIMS/" . ltrim($picture, "/") : null;
+    $profile["avatar_url"] = profilePictureUrl($profile["profile_picture"]);
     unset($profile["profile_picture"]);
     echo json_encode($profile);
 } catch (Throwable $error) {

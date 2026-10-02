@@ -32,7 +32,7 @@ function serviceRows(
     string $purok,
 ): array {
     $name =
-        "CONCAT_WS(' ', NULLIF(TRIM(p.first_name), ''), NULLIF(TRIM(p.middle_name), ''), NULLIF(TRIM(p.last_name), ''))";
+        "CONCAT_WS(' ', NULLIF(TRIM(p.first_name), ''), NULLIF(NULLIF(TRIM(p.middle_name), ''), 'Not Stated'), NULLIF(TRIM(p.last_name), ''))";
     $sql = "SELECT $name AS client_name, p.patient_id, p.sex, p.birth_date, $date AS service_date, $fields $joins LEFT JOIN puroks pk ON pk.purok_id = p.purok_id WHERE p.is_archived = 0 AND c.is_archived = 0 AND $date >= ? AND $date < ?";
     $values = [$start, $end];
     $types = "ss";
@@ -202,7 +202,6 @@ try {
                     "0–11 months",
                     recipients($immunization, fn($r) => inMonths($r, 0, 11)),
                 ),
-                $row("BCG at Birth", "0–11 months", $bcg),
                 $row("BCG at Birth", "0–11 months", $bcg),
                 $row(
                     "Hepa at Birth",

@@ -6,6 +6,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST" || !isSameOriginMutation()) {
 }
 // Validate and save a public document request using the secured same-origin session.
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../config/schema-bootstrap.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: ../pages/documentRequest.php");
@@ -13,6 +14,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 $connection = (new Database())->getConnection();
+ensureMergedFeatureTables($connection);
 $firstName = trim($_POST["first_name"] ?? "");
 $lastName = trim($_POST["last_name"] ?? "");
 $middleName = trim($_POST["middle_name"] ?? "");

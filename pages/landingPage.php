@@ -5,158 +5,129 @@ $landingPhotos = $landingPhotoManager->getPhotos();
 ?>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barangay Magtanggol</title>
-
-
+    <title>Barangay Magtanggol Health Center</title>
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/header.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/landingPage.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0"
-        rel="stylesheet" />
-
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0" rel="stylesheet">
 </head>
-
-<body>
-
-    <?php
-    // Manage landing page.
-    include "../components/header.php";
-
-    require_once __DIR__ . "/../process/access-control.php";
-
-    include "../config/db.php";
-    $db = new Database();
-    $connection = $db->getConnection();
-    ?>
+<body class="landing-page">
+    <?php include "../components/header.php"; ?>
 
     <main class="content">
-
         <section class="front" id="home">
             <div class="welcome">
-                <img src="<?= htmlspecialchars(
-                    $landingPhotos["hero_background"],
-                    ENT_QUOTES,
-                    "UTF-8",
-                ) ?>"
-                    alt="Barangay Magtanggol">
+                <img src="<?= htmlspecialchars($landingPhotos["hero_background"], ENT_QUOTES, "UTF-8") ?>" alt="Barangay Magtanggol">
             </div>
 
             <div class="home">
                 <div class="home-left">
-                    <h1>WELCOME TO</h1>
-                    <h4>Brgy. Magtanggol<br>Health Center Management<br>Information System</h4>
-                    <a href="/iBHIMS/auth/login.php" class="login-left">Login</a>
+                    <p class="home-kicker">Barangay Magtanggol Health Center</p>
+                    <h1>Health care that stays close to home.</h1>
+                    <p class="home-sub">A simple, organized way to connect residents with local health services and records.</p>
+                    <div class="home-actions">
+                        <a href="/iBHIMS/auth/login.php" class="login-left">Access the system</a>
+                        <a href="#services" class="home-link">Explore services <span aria-hidden="true">→</span></a>
+                    </div>
                 </div>
 
-                <div class="home-right">
-                    <img src="<?= htmlspecialchars(
-                        $landingPhotos["health_center_photo"],
-                        ENT_QUOTES,
-                        "UTF-8",
-                    ) ?>"
-                        alt="Barangay Magtanggol Health Center">
-                </div>
+                <aside class="home-panel" aria-label="Clinic information">
+                    <div class="home-panel-mark">
+                        <img src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Magtanggol logo">
+                    </div>
+                    <div class="home-panel-copy">
+                        <span>Clinic schedule</span>
+                        <strong>Wednesday &amp; Friday</strong>
+                        <p>8:00 AM – 4:00 PM</p>
+                    </div>
+                    <div class="home-panel-rule"></div>
+                    <div class="home-panel-meta">
+                        <span><b>01</b> Local health records</span>
+                        <span><b>02</b> Barangay services</span>
+                        <span><b>03</b> Community care</span>
+                    </div>
+                </aside>
             </div>
 
+            <a class="hero-scroll" href="#services" aria-label="Scroll to services">
+                <span>Scroll to explore</span>
+                <i class="material-symbols-outlined" aria-hidden="true">south</i>
+            </a>
         </section>
 
         <section class="services" id="services">
             <div class="services-title">
-                <h1 class="serv">SERVICES</h1>
-                <p>HEALTH SERVICES OFFERED</p>
+                <p class="section-eyebrow">What we provide</p>
+                <h2>Health services for the community.</h2>
+                <p>Focused services available through Barangay Magtanggol Health Center.</p>
             </div>
 
             <div class="services-document">
-                <div class="services-card">
-
-                    <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">glucose</span>
-
-                    <h2>Blood Sugar</h2>
-                    <p>Quickly assess your blood sugar level.</p>
-
-
-                </div>
-
-                <div class="services-card">
-
-                    <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">prescriptions</span>
-
-                    <h2>Prescription</h2>
-                    <p>Quickly request and receive your medical prescriptions directly from the health center.</p>
-
-
-                </div>
-
-                <div class="services-card">
-
-                    <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">stethoscope</span>
-
-                    <h2>Pre-Natal Check up</h2>
-                    <p>Ensure a healthy pregnancy with timely pre-natal consultations.</p>
-
-
-                </div>
-
-                <div class="services-card">
-
-                    <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">pill</span>
-
-                    <h2>Family Planning</h2>
-                    <p>Confidential guidance and services to help you make informed choices for your reproductive
-                        health.</p>
-
-
-                </div>
-
-                <div class="services-card">
-
-                    <span class="material-symbols-outlined text-red-600" style="font-size: 75px;">child_care</span>
-
-                    <h2>Child Immunization</h2>
-                    <p>Protect your child’s health with timely immunization services</p>
-
-
-                </div>
-
-
+                <?php
+                $services = [
+                    ["glucose", "Blood Sugar", "Blood glucose monitoring for routine community health checks.", "01"],
+                    ["prescriptions", "Prescription", "Prescription recording and medicine information for registered patients.", "02"],
+                    ["stethoscope", "Pre-Natal Check-up", "Regular maternal monitoring and prenatal visit records.", "03"],
+                    ["pill", "Family Planning", "Family planning guidance and commodity dispensing records.", "04"],
+                    ["child_care", "Child Immunization", "Growth monitoring and vaccination records for children.", "05"],
+                ];
+                foreach ($services as [$icon, $title, $text, $number]): ?>
+                    <article class="services-card">
+                        <div class="services-card-top">
+                            <span class="service-number"><?= $number ?></span>
+                            <span class="material-symbols-outlined" aria-hidden="true"><?= $icon ?></span>
+                        </div>
+                        <h3><?= $title ?></h3>
+                        <p><?= $text ?></p>
+                        <span class="service-line" aria-hidden="true"></span>
+                    </article>
+                <?php endforeach; ?>
             </div>
         </section>
 
         <section class="projects" id="projects">
-            <div class="project">
-                <img src="<?= htmlspecialchars(
-                    $landingPhotos["projects_banner"],
-                    ENT_QUOTES,
-                    "UTF-8",
-                ) ?>"
-                    alt="Past health projects">
-                <div class="title">
-                    <h1>PAST HEALTH PROJECTS</h1>
+            <div class="project-heading">
+                <div>
+                    <p class="section-eyebrow">Community work</p>
+                    <h2>Past Health Projects</h2>
                 </div>
+                <p>Snapshots from health activities and community programs in Barangay Magtanggol.</p>
             </div>
 
-            <div class="image-document">
-                <?php for ($copy = 0; $copy < 2; $copy++): ?>
-                    <?php foreach ($landingPhotos["project_gallery"] as $photo): ?>
-                        <div class="image-proof">
-                            <img src="<?= htmlspecialchars($photo["path"], ENT_QUOTES, "UTF-8") ?>"
-                                alt="Barangay health project photo">
-                        </div>
-                    <?php endforeach; ?>
-                <?php endfor; ?>
+            <div class="gallery" id="gallery">
+                <button type="button" class="gallery-arrow gallery-prev" id="galleryPrev" aria-label="Previous project photo">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                </button>
+                <div class="gallery-view" id="galleryView">
+                    <div class="gallery-track" id="galleryTrack">
+                        <?php foreach ($landingPhotos["project_gallery"] as $photo): ?>
+                            <figure class="image-proof">
+                                <img src="<?= htmlspecialchars($photo["path"], ENT_QUOTES, "UTF-8") ?>" alt="Barangay health project photo" loading="lazy">
+                            </figure>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <button type="button" class="gallery-arrow gallery-next" id="galleryNext" aria-label="Next project photo">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </button>
+            </div>
+
+            <div class="project-caption">
+                <span>Barangay Magtanggol</span>
+                <p>Working together for healthier families and a stronger community.</p>
+            </div>
+        </section>
+
+        <section class="closing-photo" aria-label="Barangay Magtanggol community">
+            <img src="<?= htmlspecialchars($landingPhotos["health_center_photo"], ENT_QUOTES, "UTF-8") ?>" alt="Barangay Magtanggol community">
+            <div class="closing-photo-overlay">
+                <p class="section-eyebrow">Our community</p>
+                <h2>Care begins with a community that shows up.</h2>
             </div>
         </section>
 
@@ -165,6 +136,6 @@ $landingPhotos = $landingPhotoManager->getPhotos();
         </section>
     </main>
 
+    <script src="/iBHIMS/Assets/js/landingPage.js"></script>
 </body>
-
 </html>

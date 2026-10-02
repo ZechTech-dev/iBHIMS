@@ -1,5 +1,6 @@
 <?php
 // Manage password reset.
+require_once __DIR__ . '/../config/schema-bootstrap.php';
 
 class PasswordReset
 {
@@ -9,6 +10,7 @@ class PasswordReset
     public function __construct($connection)
     {
         $this->connection = $connection;
+        ensureMergedFeatureTables($this->connection);
     }
 
     // Check if password reset is available.

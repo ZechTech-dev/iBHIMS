@@ -8,6 +8,7 @@ require_once "../config/db.php";
 header("Content-Type: application/json");
 $db = new Database();
 $connection = $db->getConnection();
+$connection->query("SET time_zone = '+08:00'");
 $medicine_id = $_GET["medicine_id"] ?? "";
 if (!ctype_digit((string) $medicine_id) || (int) $medicine_id <= 0) {
     echo json_encode(["success" => false, "message" => "Invalid medicine ID."]);
@@ -24,7 +25,7 @@ $query = "
         m.category_id,
         c.category_name,
         CASE WHEN m.status = 'Inactive' THEN 'Inactive'
-             WHEN m.status = 'Expired' OR (m.expiration_date IS NOT NULL AND LAST_DAY(m.expiration_date) < CURDATE()) THEN 'Expired'
+             WHEN (m.expiration_date IS NOT NULL AND LEFT(CAST(m.expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')) THEN 'Expired'
              WHEN m.stock_units <= 0 THEN 'Out of Stock'
              WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
              ELSE 'In Stock' END AS status,

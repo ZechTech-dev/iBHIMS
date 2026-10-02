@@ -97,7 +97,7 @@ class NurseReport
         $sql = "SELECT
                     p.patient_id,
                     c.consultation_id,
-                    CONCAT_WS(' ', NULLIF(TRIM(p.first_name), ''), NULLIF(TRIM(p.middle_name), ''), NULLIF(TRIM(p.last_name), '')) AS patient_name,
+                    CONCAT_WS(' ', NULLIF(TRIM(p.first_name), ''), NULLIF(NULLIF(TRIM(p.middle_name), ''), 'Not Stated'), NULLIF(TRIM(p.last_name), '')) AS patient_name,
                     COALESCE(pk.purok_name, '') AS purok,
                     COALESCE(ct.type_name, '') AS consultation_category,
                     COALESCE(ct.type_name, '') AS consultation,

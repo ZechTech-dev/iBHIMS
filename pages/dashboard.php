@@ -15,12 +15,14 @@ requireLogin();
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/modals.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/toast.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/dashboard.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
+    <script src="/iBHIMS/Assets/js/text-size.js"></script>
 </head>
 
 <body>
@@ -47,7 +49,7 @@ requireLogin();
 
         </div>
 
-        <section class="dashboard-grid" id="dashboard-content" aria-busy="true">
+        <section class="dashboard-grid<?= hasAnyRole(["ADMIN", "SUPERADMIN"]) ? "" : " dashboard-grid--no-employees" ?>" id="dashboard-content" aria-busy="true">
 
                  <!-- WELCOME CARD -->
 
@@ -76,13 +78,6 @@ requireLogin();
                             View Profile
                         </a>
 
-                        <form action="../process/logout.php" method="post"><button class="logout-button" type="submit">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                <path d="M16 17l5-5-5-5M21 12H9"></path>
-                            </svg>
-                            <span>Logout</span>
-                        </button></form>
                     </div>
                 </div>
 
@@ -158,7 +153,7 @@ requireLogin();
 
             </article>
 
-                 <!-- UPCOMING CONSULTATIONS -->
+                 <!-- RECENT CONSULTATIONS -->
 
 
             <article class="dashboard-card consultations-card">
@@ -166,11 +161,11 @@ requireLogin();
                 <div class="card-heading">
 
                     <h2 class="pill-green">
-                        Upcoming Consultations
+                        Recent Consultations
                     </h2>
 
-                    <a href="../pages/patients.php">
-                        View Patients
+                    <a class="dashboard-view-all" href="../pages/patients.php">
+                        View Patients <span aria-hidden="true">&rarr;</span>
                     </a>
 
                 </div>
@@ -193,24 +188,28 @@ requireLogin();
 
                 <div class="card-heading inventory-heading">
 
-                    <h2>
-                        Medical Inventory
-                    </h2>
+                    <div>
+                        <span class="inventory-eyebrow">Inventory snapshot</span>
+                        <h2>Recent Medicines</h2>
+                        <p>Latest additions to the medical inventory</p>
+                    </div>
 
-                    <a href="../pages/inventory.php">
-                        View Inventory
+                    <a class="dashboard-view-all" href="../pages/inventory.php">
+                        View all inventory <span aria-hidden="true">&rarr;</span>
                     </a>
 
                 </div>
 
                 <div class="table-wrap">
 
-                    <table class="dashboard-table">
+                    <table class="dashboard-table inventory-table" aria-label="Recent medicines">
 
                         <thead>
 
                             <tr>
-                                <th>Medicine Name</th>
+                                <th>Medicine</th>
+                                <th>Added</th>
+                                <th>Stock</th>
                                 <th>Status</th>
                             </tr>
 
@@ -219,7 +218,7 @@ requireLogin();
                         <tbody id="inventory-body">
 
                             <tr>
-                                <td colspan="2" class="table-empty">
+                                <td colspan="4" class="table-empty">
                                     Loading inventory...
                                 </td>
                             </tr>
@@ -229,12 +228,6 @@ requireLogin();
                     </table>
 
                 </div>
-
-                <nav class="inventory-pagination" id="inventory-pagination" aria-label="Inventory pages" hidden>
-                    <button type="button" data-direction="previous" aria-label="Previous inventory page">Previous</button>
-                    <span id="inventory-page-info" aria-live="polite"></span>
-                    <button type="button" data-direction="next" aria-label="Next inventory page">Next</button>
-                </nav>
 
             </article>
 
@@ -268,6 +261,7 @@ requireLogin();
 
                  <!-- EMPLOYEES -->
 
+            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
             <article class="dashboard-card employees-card">
 
                 <div class="card-heading">
@@ -276,13 +270,9 @@ requireLogin();
                         Employees
                     </h2>
 
-                    <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
-
-                        <a href="../pages/employees.php">
-                            View All Employees
-                        </a>
-
-                    <?php endif; ?>
+                    <a class="dashboard-view-all" href="../pages/employees.php">
+                        View all employees <span aria-hidden="true">&rarr;</span>
+                    </a>
 
                 </div>
 
@@ -294,7 +284,7 @@ requireLogin();
 
                             <tr>
                                 <th>Employee Name</th>
-                                <th>Assigned Purok</th>
+                                <th>Position</th>
                                 <th>Status</th>
                             </tr>
 
@@ -315,6 +305,8 @@ requireLogin();
                 </div>
 
             </article>
+
+            <?php endif; ?>
 
         </section>
 
@@ -356,7 +348,7 @@ requireLogin();
 
                         <label class="landing-add-photo">
                             <span>Add New Gallery Photos</span>
-                            <input type="file" id="new-gallery-photos" name="new_gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
+                            <input class="input-btn" type="file" id="new-gallery-photos" name="new_gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
                             <small>JPG, PNG, or WebP. Maximum 5 MB per image. Up to 12 gallery photos total.</small>
                         </label>
                         <div class="landing-new-preview" id="landing-new-preview"></div>
@@ -372,6 +364,7 @@ requireLogin();
     <?php endif; ?>
 
     <?php require_once __DIR__ . "/../components/mainFooter.php"; ?>
+    <?php require_once __DIR__ . "/../components/toast.php"; ?>
 
     <script
         src="/iBHIMS/Assets/js/dashboard.js"

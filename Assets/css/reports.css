@@ -506,7 +506,8 @@ body {
   min-width: 720px;
   border-collapse: collapse;
   color: var(--ink);
-  font-size: 13px;
+  font-family: var(--table-font-family);
+  font-size: var(--table-font-size);
   table-layout: auto;
 }
 
@@ -532,9 +533,29 @@ body {
 .report-table th {
   background: #f6f8f7;
   color: #49544e;
-  font-size: 10.5px;
+  font-size: var(--table-font-size);
   font-weight: 700;
   letter-spacing: 0.15px;
+}
+
+@media screen {
+  .report-table th {
+    padding: 13px;
+    border-right: 0;
+    border-bottom: 1px solid var(--table-header-border);
+    background: var(--table-header-bg);
+    color: var(--table-header-color);
+    letter-spacing: var(--table-header-letter-spacing);
+    line-height: 1.35;
+    text-align: center;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .report-table th:first-child {
+    text-align: left;
+  }
 }
 
 .report-table td {
@@ -626,7 +647,7 @@ body {
   flex-direction: column;
   gap: 5px;
   color: var(--ink);
-  font-size: 12px;
+  font-size: var(--filter-font-size);
   font-weight: 700;
 }
 
@@ -646,7 +667,11 @@ body {
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--filter-font-size);
+}
+
+.report-fields select option {
+  font-size: var(--filter-font-size);
 }
 
 .report-fields select:focus,
@@ -1096,5 +1121,6 @@ body {
   .report-table td {
     padding: 5px;
     border: 1px solid #b9b9b9;
+    font-size: 9pt;
   }
 }

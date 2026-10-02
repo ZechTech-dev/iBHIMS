@@ -6,17 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Patients & Consultations</title>
 
-    <!-- Styles -->
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/styles.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/patients.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/toast.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/action-confirm.css">
 
-    <!-- Fonts & icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+   
 </head>
 
 <body>
@@ -25,13 +26,11 @@
     <main>
         <div class="page patients-page">
 
-            <!-- Page heading -->
             <div class="page-head">
                 <h1>Patients &amp; Consultations</h1>
                 <p>Consultation records, patient masterlist and this month's summary</p>
             </div>
 
-            <!-- Dashboard: monthly summary + type overview -->
             <div class="dashboard-row">
                 <div class="stat-grid two-col">
                     <div class="stat-head">
@@ -100,7 +99,6 @@
                 </div>
             </div>
 
-            <!-- Table: toolbar, rows, pagination -->
             <div class="card inventory-panel">
                 <div class="inventory-toolbar">
                     <div class="toolbar-left">
@@ -152,7 +150,6 @@
 
     <?php require_once __DIR__ . "/../components/mainFooter.php"; ?>
 
-    <!-- Modal: new consultation wizard -->
     <div class="modal-overlay" id="consultation-overlay" aria-hidden="true">
         <div class="wizard-box" role="dialog" aria-modal="true" aria-labelledby="consultation-modal-title">
             <div class="wizard-header">
@@ -187,7 +184,6 @@
         </div>
     </div>
 
-    <!-- Modal: patient info + consultation history -->
     <div class="modal-overlay" id="patient-overlay" aria-hidden="true">
         <div class="detail-box patient-box" role="dialog" aria-modal="true" aria-labelledby="patient-title">
             <div class="modal-header">
@@ -212,7 +208,6 @@
         </div>
     </div>
 
-    <!-- Modal: edit consultation / patient (Save Changes + Archive) -->
     <div class="modal-overlay" id="manage-overlay" aria-hidden="true">
         <div class="detail-box" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
             <div class="modal-header">
@@ -233,7 +228,6 @@
         </div>
     </div>
 
-    <!-- Modal: consultation detail (after the patient modal so it opens on top) -->
     <div class="modal-overlay" id="detail-overlay" aria-hidden="true">
         <div class="detail-box" role="dialog" aria-modal="true" aria-labelledby="detail-title">
             <div class="modal-header">
@@ -249,7 +243,10 @@
         </div>
     </div>
 
+    <?php require_once __DIR__ . "/../components/toast.php"; ?>
+    <?php require_once __DIR__ . "/../components/action-confirm.php"; ?>
     <script src="/iBHIMS/Assets/js/patients.js"></script>
+    <script src="/iBHIMS/Assets/js/text-size.js"></script>
 </body>
 
 </html>

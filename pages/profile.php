@@ -148,13 +148,13 @@ if (empty($_SESSION["user_id"])) {
                             </svg></div>
                         <div class="label">View<br>Reports</div>
                     </a>
-                    <a class="action-tile" href="requests.php">
+                    <a class="action-tile" href="dashboard.php">
                         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M6 3h9l5 5v13H6z" />
                                 <path d="M14 3v5h5" />
                                 <path d="M9 12l2 2 4-4" />
                             </svg></div>
-                        <div class="label">View Document<br>Requests</div>
+                        <div class="label">View<br>Dashboard</div>
                     </a>
                 </div>
             </div>
@@ -197,10 +197,19 @@ if (empty($_SESSION["user_id"])) {
 
     <!-- Edit Information Modal -->
     <div class="modal-overlay" id="editOverlay">
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-            <button class="modal-close" id="closeEdit" type="button" aria-label="Close">&times;</button>
-            <h2 id="editTitle">Edit Information</h2>
-            <p class="sub">Fill in the details below to edit your information</p>
+        <div class="modal edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle" aria-describedby="editDescription">
+            <div class="profile-edit-header">
+                <span class="profile-edit-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15v5Z"/>
+                    </svg>
+                </span>
+                <div>
+                    <h2 id="editTitle">Edit Information</h2>
+                    <p class="sub" id="editDescription">Update your photo and personal details.</p>
+                </div>
+                <button class="modal-close" id="closeEdit" type="button" aria-label="Close edit information">&times;</button>
+            </div>
             <div class="modal-body">
                 <div class="photo-field" id="photoField">
                     <button class="upload-box" id="uploadBox" type="button" aria-label="Choose profile photo" aria-describedby="photoHint">
@@ -219,18 +228,27 @@ if (empty($_SESSION["user_id"])) {
                         <p class="photo-hint" id="photoHint">JPG, PNG, GIF, or WebP under 5 MB. Choose a photo or drag one here.</p>
                         <div class="photo-actions">
                             <button class="photo-choose" id="choosePhoto" type="button">Choose photo</button>
+                            <button class="photo-remove" id="removePhoto" type="button" hidden>Remove photo</button>
                             <button class="photo-discard" id="discardPhoto" type="button" hidden>Discard selection</button>
                         </div>
                     </div>
                 </div>
                 <form class="form-grid" id="editForm">
+                    <div class="profile-form-heading">
+                        <h3>Personal details</h3>
+                        <p>Keep your contact information up to date.</p>
+                    </div>
                     <div class="form-field full">
                         <label for="fullName">Full Name</label>
-                        <input type="text" id="fullName" placeholder="Enter full name">
+                        <input type="text" id="fullName" placeholder="Enter full name" autocomplete="name">
                     </div>
                     <div class="form-field">
                         <label for="username">Username</label>
                         <input type="text" id="username" disabled>
+                    </div>
+                    <div class="form-field">
+                        <label for="contact">Contact Number</label>
+                        <input type="tel" id="contact" placeholder="Enter number" autocomplete="tel">
                     </div>
                     <div class="form-field">
                         <label for="dob">Date of Birth</label>
@@ -247,17 +265,13 @@ if (empty($_SESSION["user_id"])) {
                     </div>
                     <div class="form-field full">
                         <label for="address">Address</label>
-                        <input type="text" id="address" placeholder="Enter address">
-                    </div>
-                    <div class="form-field">
-                        <label for="contact">Contact Number</label>
-                        <input type="tel" id="contact" placeholder="Enter number">
+                        <input type="text" id="address" placeholder="Enter address" autocomplete="street-address">
                     </div>
                 </form>
             </div>
             <div class="modal-actions">
-                <button class="btn btn-outline" id="cancelEdit">Cancel</button>
-                <button class="btn btn-solid" id="saveEdit">Save Edit</button>
+                <button class="btn btn-outline" id="cancelEdit" type="button">Cancel</button>
+                <button class="btn btn-solid" id="saveEdit" type="button">Save Changes</button>
             </div>
         </div>
     </div>
@@ -290,6 +304,7 @@ if (empty($_SESSION["user_id"])) {
     <?php require __DIR__ . "/../components/toast.php"; ?>
     <?php require_once "../components/mainFooter.php"; ?>
     <script src="/iBHIMS/Assets/js/profile.js?v=security-questions-modal-1"></script>
+    <script src="/iBHIMS/Assets/js/text-size.js"></script>
 </body>
 
 </html>

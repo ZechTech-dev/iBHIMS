@@ -44,8 +44,10 @@ if ($currentPassword === "" || strlen($currentPassword) > 255) {
 }
 
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../config/schema-bootstrap.php";
 try {
     $connection = (new Database())->getConnection();
+    ensureMergedFeatureTables($connection);
     $transactionStarted = false;
     $userId = (int) $_SESSION["user_id"];
     $lookup = $connection->prepare("SELECT password_hash FROM users WHERE user_id = ? LIMIT 1");

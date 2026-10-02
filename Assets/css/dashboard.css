@@ -67,6 +67,13 @@ body {
   gap: 16px;
 }
 
+.dashboard-grid--no-employees {
+  grid-template-areas:
+    "welcome stats date"
+    "welcome stats consultations"
+    "inventory inventory service";
+}
+
 .dashboard-card {
   min-width: 0;
   border: 1px solid #e0e9e3;
@@ -154,41 +161,6 @@ body {
   text-underline-offset: 3px;
 }
 
-.logout-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 7px 12px;
-  border: 1px solid #e7b7b7;
-  border-radius: 8px;
-  background: #fff7f7;
-  color: #a33434;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.logout-button svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-}
-
-.logout-button:hover {
-  border-color: #bd7777;
-  background: #fce8e8;
-  color: #842525;
-}
-
-.logout-button:focus-visible,
 .see-more:focus-visible,
 .card-heading a:focus-visible {
   outline: 3px solid #90c9a2;
@@ -353,7 +325,7 @@ body {
 
 .today-badge {
   padding: 4px 10px;
-  border-radius: 4px;
+  border-radius: 20px;
   background: #b9f1c1;
   color: #23743c;
   font-size: 10px;
@@ -375,11 +347,55 @@ body {
 .inventory-card {
   grid-area: inventory;
   min-height: 347px;
-  padding: 14px 18px 16px;
+  padding: 18px 20px 20px;
+  border-color: #d6e6db;
+  background: linear-gradient(180deg, #f8fcf9 0, #fff 125px);
 }
 
 .inventory-heading {
-  margin: 0 0 9px;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e3eee6;
+}
+
+.inventory-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #44865c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inventory-heading h2 {
+  color: #254635;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.inventory-heading p {
+  margin: 3px 0 0;
+  color: #738178;
+  font-size: 11px;
+}
+
+.card-heading .dashboard-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid #c9e2d0;
+  border-radius: 6px;
+  background: #fff;
+  white-space: nowrap;
+}
+
+.inventory-heading .dashboard-view-all {
+  margin-top: 8px;
 }
 
 .table-wrap {
@@ -395,15 +411,25 @@ body {
   border: 1px solid #d9dfdb;
   border-radius: 6px;
   table-layout: fixed;
+  font-family: var(--table-font-family);
+  font-size: var(--table-font-size);
 }
 
 .dashboard-table th {
-  padding: 10px 12px;
-  background: #2e8b57;
-  color: #fff;
-  font-size: 12px;
+  padding: 13px;
+  background: var(--table-header-bg);
+  border-bottom: 1px solid var(--table-header-border);
+  color: var(--table-header-color);
+  font-size: var(--table-font-size);
   font-weight: 700;
   line-height: 1.35;
+  letter-spacing: var(--table-header-letter-spacing);
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dashboard-table th:first-child {
   text-align: left;
 }
 
@@ -411,11 +437,10 @@ body {
   padding: 9px 12px;
   border-top: 1px solid #e4e8e5;
   color: #424b46;
-  font-size: 12px;
+  font-size: var(--table-font-size);
   line-height: 1.4;
 }
 
-.dashboard-table th + th,
 .dashboard-table td + td {
   border-left: 1px solid #dfe5e1;
 }
@@ -425,6 +450,70 @@ body {
 }
 .dashboard-table th:nth-child(2) {
   width: 35%;
+}
+
+.inventory-table {
+  border-color: #e1ebe4;
+}
+
+.inventory-table th {
+  padding: 13px;
+  background: var(--table-header-bg);
+  color: var(--table-header-color);
+  font-size: var(--table-font-size);
+  letter-spacing: var(--table-header-letter-spacing);
+  text-transform: uppercase;
+}
+
+.inventory-table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.inventory-table th + th,
+.inventory-table td + td {
+  border-left: 0;
+}
+
+.inventory-table tbody tr:hover td {
+  background: #fbfefb;
+}
+
+.inventory-table th:nth-child(1) { width: 45%; }
+.inventory-table th:nth-child(2) { width: 21%; }
+.inventory-table th:nth-child(3) { width: 14%; }
+.inventory-table th:nth-child(4) { width: 20%; }
+
+.inventory-medicine-name,
+.inventory-generic {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.inventory-medicine-name {
+  color: #263d2e;
+  font-weight: 700;
+}
+
+.inventory-generic,
+.inventory-stock-unit {
+  color: #849188;
+  font-size: 11px;
+}
+
+.inventory-table time {
+  color: #607166;
+  white-space: nowrap;
+}
+
+.inventory-stock-quantity {
+  color: #2b4935;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.inventory-stock-unit {
+  margin-left: 4px;
 }
 
 .employee-table th:nth-child(1) {
@@ -441,7 +530,7 @@ body {
   display: inline-block;
   min-width: 56px;
   padding: 3px 7px;
-  border-radius: 4px;
+  border-radius: 20px;
   font-size: 11px;
   font-weight: 600;
   text-align: center;
@@ -475,40 +564,6 @@ body {
   padding: 18px !important;
   color: #8a938e !important;
   text-align: center;
-}
-
-.inventory-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 12px;
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-
-.inventory-pagination[hidden] {
-  display: none;
-}
-
-.inventory-pagination button {
-  padding: 5px 10px;
-  border: 1px solid #b8d7c2;
-  border-radius: 6px;
-  background: #fff;
-  color: var(--green-dark);
-  cursor: pointer;
-}
-
-.inventory-pagination button:disabled {
-  color: var(--ink-soft);
-  cursor: default;
-  opacity: 0.55;
-}
-
-.inventory-pagination button:focus-visible {
-  outline: 3px solid #90c9a2;
-  outline-offset: 2px;
 }
 
 .service-card {
@@ -642,6 +697,14 @@ body {
       "inventory inventory"
       "service employees";
   }
+
+  .dashboard-grid--no-employees {
+    grid-template-areas:
+      "welcome stats"
+      "date consultations"
+      "inventory inventory"
+      "service service";
+  }
 }
 
 @media (max-width: 680px) {
@@ -659,6 +722,16 @@ body {
       "inventory"
       "service"
       "employees";
+  }
+
+  .dashboard-grid--no-employees {
+    grid-template-areas:
+      "welcome"
+      "stats"
+      "date"
+      "consultations"
+      "inventory"
+      "service";
   }
 
   .welcome-card {
@@ -689,6 +762,81 @@ body {
 @media (max-width: 480px) {
   .stats-stack {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .inventory-card {
+    padding: 16px 14px;
+  }
+
+  .inventory-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .inventory-heading .dashboard-view-all {
+    margin-top: 0;
+  }
+
+  .employees-card .card-heading,
+  .consultations-card .card-heading {
+    flex-wrap: wrap;
+  }
+
+  .inventory-table {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .inventory-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .inventory-table tbody {
+    display: grid;
+    gap: 8px;
+  }
+
+  .inventory-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "medicine status"
+      "added stock";
+    align-items: center;
+    gap: 5px 10px;
+    padding: 11px 12px;
+    border: 1px solid #e1ebe4;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .inventory-table tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .inventory-table tbody td:nth-child(1) { grid-area: medicine; }
+  .inventory-table tbody td:nth-child(2) { grid-area: added; }
+  .inventory-table tbody td:nth-child(3) { grid-area: stock; text-align: right; }
+  .inventory-table tbody td:nth-child(4) { grid-area: status; text-align: right; }
+
+  .inventory-table tbody td:nth-child(2)::before {
+    content: "Added ";
+    color: #849188;
+    font-size: 10px;
+  }
+
+  .inventory-table tbody td.table-empty {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
   }
 }
 
@@ -830,6 +978,66 @@ body {
   width: 100%;
   margin-top: 8px;
   font-size: 11px;
+}
+
+.landing-photo-form input[type="file"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #dfe6e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #647269;
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.landing-photo-form input[type="file"]::file-selector-button {
+  margin: 0 8px 0 0;
+  border: 1px solid #cde2d5;
+  border-radius: 5px;
+  padding: 5px 10px;
+  background: #edf6f0;
+  color: var(--green-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.landing-photo-form input[type="file"]:not(:disabled):hover {
+  border-color: #a9cbb6;
+}
+
+.landing-photo-form input[type="file"]:not(:disabled):hover::file-selector-button {
+  border-color: #a9cbb6;
+  background: #dfeee5;
+}
+
+.landing-photo-form input[type="file"]:focus-visible {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 2px;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(47, 158, 95, 0.1);
+}
+
+.landing-photo-form input[type="file"]:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.landing-photo-form input[type="file"]:disabled::file-selector-button {
+  cursor: wait;
+}
+
+.landing-gallery-details {
+  min-width: 0;
 }
 
 .landing-gallery-list {

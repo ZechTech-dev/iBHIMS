@@ -31,8 +31,10 @@ requireManagement(); */
     <?php
     require_once "../components/mainHeader.php";
     include "../config/db.php";
+    require_once __DIR__ . "/../config/schema-bootstrap.php";
     $db = new Database();
     $connection = $db->getConnection();
+    ensureMergedFeatureTables($connection);
     if (!isset($_SESSION["user_id"])) {
         header("Location: ../auth/login.php");
     }
@@ -152,7 +154,7 @@ requireManagement(); */
             </article>
 
         </section>
-    
+
         <section class="modal" id="request-modal" aria-hidden="true" role="dialog" aria-labelledby="request-modal-title">
             <div class="modal-content">
                 <button class="modal-close" id="add-medicine-close" aria-label="Close">
@@ -167,7 +169,7 @@ requireManagement(); */
                     </button>
                 <h2 id="request-modal-title">Request Details</h2>
                 <div class="modal-body" id="request-modal-body">
- 
+
                 </div>
             </div>
 
@@ -177,16 +179,16 @@ requireManagement(); */
         <!-- Approve / reject confirmation  -->
         <div class="confirm-modal is-reject" id="confirm-modal" aria-hidden="true">
             <div class="confirm-backdrop" data-confirm-close></div>
- 
+
             <div class="confirm-dialog" role="alertdialog" aria-modal="true"
                 aria-labelledby="confirm-title" aria-describedby="confirm-desc" tabindex="-1">
- 
+
                 <button type="button" class="confirm-x" data-confirm-close aria-label="Close">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <path d="M3.5 3.5l17 17M20.5 3.5l-17 17" />
                     </svg>
                 </button>
- 
+
                 <div class="confirm-icon" aria-hidden="true">
                     <!-- reject: warning -->
                     <svg class="only-reject" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
@@ -200,16 +202,16 @@ requireManagement(); */
                         <path d="M15.5 24.5l6 6 11-12.5" />
                     </svg>
                 </div>
- 
+
                 <h2 class="confirm-title" id="confirm-title">Reject Request?</h2>
                 <p class="confirm-desc" id="confirm-desc">You are about to permanently delete the following request. This action cannot be undone.</p>
- 
+
                 <div class="confirm-info">
                     <div class="confirm-name" id="confirm-name"></div>
                     <div class="confirm-meta" id="confirm-date"></div>
                     <div class="confirm-meta" id="confirm-proxy" hidden></div>
                 </div>
- 
+
                 <div class="confirm-notice">
                     <svg class="only-reject" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21.2 9.6a3.2 3.2 0 0 1 5.6 0L42.4 36.6a3.2 3.2 0 0 1-2.8 4.8H8.4a3.2 3.2 0 0 1-2.8-4.8Z" />
@@ -225,7 +227,7 @@ requireManagement(); */
                         <p id="confirm-notice-text">Request will be rejected and will be permanently removed from the system.</p>
                     </div>
                 </div>
- 
+
                 <div class="confirm-actions">
                     <button type="button" class="confirm-btn confirm-cancel" id="confirm-cancel" data-confirm-close>Cancel</button>
                     <button type="button" class="confirm-btn confirm-ok" id="confirm-ok">Delete Permanently</button>

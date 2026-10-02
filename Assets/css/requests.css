@@ -312,7 +312,7 @@ body {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.87rem;
+  font-size: var(--filter-font-size);
   color: inherit;
 }
 
@@ -339,7 +339,8 @@ table {
   min-width: 500px;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 14px;
+  font-family: var(--table-font-family);
+  font-size: var(--table-font-size);
 }
 
 .panels .panel:nth-of-type(1) th:nth-child(1) {
@@ -385,15 +386,17 @@ table {
 }
 
 th {
-  height: 52px;
-  padding: 10px 8px;
-  background: var(--r-head-bg);
-  border-bottom: 1px solid var(--r-grid);
-  border-right: 1px solid var(--r-grid);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
+  padding: 13px;
+  background: var(--table-header-bg);
+  border-bottom: 1px solid var(--table-header-border);
+  border-right: 0;
+  color: var(--table-header-color);
+  font-size: var(--table-font-size);
+  font-weight: 700;
+  letter-spacing: var(--table-header-letter-spacing);
+  line-height: 1.35;
   text-align: center;
+  text-transform: uppercase;
   vertical-align: middle;
 }
 
@@ -404,10 +407,12 @@ th:last-child {
 th .sub {
   display: block;
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
+  letter-spacing: normal;
   line-height: 1;
   color: #555;
+  text-transform: none;
 }
 
 td {
@@ -442,13 +447,8 @@ td.name {
   padding-left: 20px;
 }
 
-.panels .panel:nth-of-type(2) table {
-  font-size: 13px;
-}
-
 .panels .panel:nth-of-type(2) th {
-  padding: 10px 6px;
-  font-size: 13px;
+  padding: 13px 8px;
 }
 
 .panels .panel:nth-of-type(2) td {
@@ -466,7 +466,7 @@ td.name {
 }
 
 .panels .panel:nth-of-type(2) .file-link {
-  font-size: 12px;
+  font-size: var(--table-font-size);
 }
 
 td.empty {
@@ -474,13 +474,13 @@ td.empty {
   padding: 40px 8px;
   border: 0;
   color: var(--r-muted);
-  font-size: 14px;
+  font-size: var(--table-font-size);
 }
 
 .file-link {
   display: inline-block;
   max-width: 100%;
-  font-size: 13px;
+  font-size: var(--table-font-size);
   color: var(--r-link);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -936,11 +936,6 @@ body.confirm-open {
     padding: 28px 24px 48px;
   }
 
-  /* at full width the family table no longer needs the smaller step */
-  .panels .panel:nth-of-type(2) table,
-  .panels .panel:nth-of-type(2) th {
-    font-size: 14px;
-  }
 }
 
 @media (max-width: 720px) {
