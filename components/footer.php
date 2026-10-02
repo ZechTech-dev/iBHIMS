@@ -1,73 +1,36 @@
-<!-- footer -->
 <footer class="footer">
-
-    <div class="footer-content">
-
-        <!-- barangay info -->
-        <div class="aboutBrgy">
-
-            <img src="/iBHIMS/Assets/src/brgyLogo.jpg" alt="Barangay Logo">
-
-            <div>
-                <h1>Brgy. Magtanggol</h1>
-
-                <p>
-                    iBHIMS is a Barangay Health Information<br>
-                    Management System designed to improve
-                    healthcare services through organized
-                    and efficient digital record management.
-                </p>
-            </div>
-
+    <div class="footer-inner">
+        <div class="footer-intro">
+            <p class="contact-eyebrow">Visit the health center</p>
+            <h2>Barangay Magtanggol Health Center</h2>
+            <p>For health records, consultations, and community health services, visit the center during clinic hours.</p>
         </div>
 
-
-        <!-- contact info -->
-        <div class="brgySocials">
-
-            <h1>Get in Touch</h1>
-
-            <div class="location">
-
-                <img src="/iBHIMS/Assets/src/pin.png" alt="Location">
-
-                <p>
-                    119 Brgy. Magtanggol, Science City<br>
-                    of Muñoz, Nueva Ecija, Philippines
-                </p>
-
+        <div class="footer-details">
+            <div class="footer-detail">
+                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                <div><small>Address</small><strong>119 Brgy. Magtanggol, Science City of Muñoz, Nueva Ecija</strong></div>
             </div>
-
-
-            <div class="facebook">
-
-                <img src="/iBHIMS/Assets/src/fb.png" alt="Facebook">
-
-                <a href="https://www.facebook.com/share/1F5CbthDgx/" target="_blank" rel="noopener noreferrer">
-                    Facebook
-                </a>
-
+            <div class="footer-detail">
+                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                <div><small>Clinic hours</small><strong>Wednesday &amp; Friday · 8:00 AM – 4:00 PM</strong></div>
             </div>
-
-
-
+            <div class="footer-detail">
+                <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                <div><small>Email</small><a href="mailto:brgymagtanggolscm@gmail.com">brgymagtanggolscm@gmail.com</a></div>
+            </div>
+            <div class="footer-detail">
+                <span class="material-symbols-outlined" aria-hidden="true">public</span>
+                <div><small>Facebook</small><a href="https://www.facebook.com/share/1F5CbthDgx/" target="_blank" rel="noopener noreferrer">Follow Barangay Magtanggol</a></div>
+            </div>
         </div>
-
-
-        <!-- clinic hours -->
-        <div class="clinicHours">
-
-            <h1>Clinic Hours</h1>
-
-            <p>
-                Mondays and Fridays<br>
-                8:00 AM - 4:00 PM
-            </p>
-
-
-
-        </div>
-
     </div>
 
+    <div class="footer-bottom">
+        <span>iBHIMS · Barangay Magtanggol</span>
+        <div>
+            <a href="/iBHIMS/auth/login.php">System login</a>
+            <span>&copy; <?= date("Y") ?> All rights reserved.</span>
+        </div>
+    </div>
 </footer>

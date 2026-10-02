@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/../process/medicine-status.php";
 
 require_once __DIR__ . "/../process/access-control.php";
 requireApiRole(["NURSE", "BHW", "ADMIN", "SUPERADMIN"]);
@@ -43,6 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
     $connection = (new Database())->getConnection();
+    syncMedicineStatuses($connection);
     $connection->set_charset("utf8mb4");
 
     $requestedPage = filter_input(INPUT_GET, "page", FILTER_VALIDATE_INT, [
@@ -68,8 +70,7 @@ try {
 
     $statusExpression = "CASE
         WHEN m.status = 'Inactive' THEN 'Inactive'
-        WHEN m.status = 'Expired' THEN 'Expired'
-        WHEN m.expiration_date IS NOT NULL AND LAST_DAY(m.expiration_date) < CURDATE() THEN 'Expired'
+        WHEN m.expiration_date IS NOT NULL AND LEFT(CAST(m.expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m') THEN 'Expired'
         WHEN m.stock_units <= 0 THEN 'Out of Stock'
         WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
         ELSE 'In Stock'
@@ -110,14 +111,7 @@ try {
 
     $expiringMedicines = inventoryRows(
         $connection,
-        "SELECT medicine_name, expiration_date,
-                DATEDIFF(LAST_DAY(expiration_date), CURDATE()) AS days_left
-         FROM medicines
-         WHERE status <> 'Inactive'
-           AND status <> 'Expired'
-           AND expiration_date IS NOT NULL
-           AND LAST_DAY(expiration_date) BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)
-         ORDER BY LAST_DAY(expiration_date), medicine_name",
+        medicineExpiringSoonSql(),
     );
 
     $recentStock = inventoryRows(

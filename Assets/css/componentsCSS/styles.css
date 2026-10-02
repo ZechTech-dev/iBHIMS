@@ -21,6 +21,130 @@ body {
   flex-direction: column;
 }
 
+:root {
+  --table-font-family: "Inter", system-ui, sans-serif;
+  --table-font-size: 0.875rem;
+  --filter-font-size: 0.875rem;
+  --table-header-bg: #f1f7f3;
+  --table-header-color: #1f7a49;
+  --table-header-border: #dbe8e0;
+  --table-header-letter-spacing: 0.06em;
+}
+
 main {
   flex: 1;
+}
+
+/* Shared readability control, available on public and signed-in pages. */
+.text-size-control {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #c6d8ca;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(20, 45, 30, 0.18);
+  color: #17231d;
+  font: 600 13px/1.2 "Inter", Arial, sans-serif;
+}
+
+.text-size-toggle {
+  flex: 0 0 auto;
+  padding: 0;
+  font: 700 15px/1 "Inter", Arial, sans-serif;
+}
+
+.text-size-toggle:focus-visible {
+  outline: 3px solid #8ac49c;
+  outline-offset: 2px;
+}
+
+.text-size-wrap {
+  position: fixed;
+  top: 100px;
+  right: clamp(16px, 4vw, 55px);
+  z-index: 1100;
+  width: min(280px, calc(100vw - 32px));
+}
+
+.text-size-wrap[hidden] {
+  display: none;
+}
+
+.text-size-panel {
+  padding: 16px;
+  border: 1px solid #e1e9e3;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(20, 45, 30, 0.2);
+}
+
+.text-size-panel h4 {
+  margin: 0 0 14px;
+  color: #17231d;
+  font: 700 16px/1.3 "Inter", Arial, sans-serif;
+}
+
+.text-size-control--panel {
+  position: static;
+  width: 100%;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.text-size-control--panel .text-size-label {
+  display: none;
+}
+
+.text-size-control .text-size-button {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid #9abca2;
+  border-radius: 8px;
+  background: #f3faf4;
+  color: #174c2c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.text-size-control .text-size-button:hover:not(:disabled) {
+  background: #dcefe0;
+}
+
+.text-size-control .text-size-button:focus-visible {
+  outline: 3px solid #27834e;
+  outline-offset: 2px;
+}
+
+.text-size-control .text-size-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.text-size-control .text-size-value {
+  min-width: 36px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .text-size-control {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .text-size-control .text-size-label {
+    display: none;
+  }
+
+  .text-size-wrap {
+    right: 8px;
+    width: min(280px, calc(100vw - 16px));
+  }
 }

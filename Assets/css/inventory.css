@@ -266,7 +266,7 @@ body {
 .view-all {
   font-size: 12px;
   font-weight: 600;
-  color: var(--blue);
+  color: var(--green);
 }
 
 .expiring-list li {
@@ -420,7 +420,7 @@ body {
 .search-box input {
   border: none;
   outline: none;
-  font-size: 13px;
+  font-size: var(--filter-font-size);
   width: 100%;
   color: var(--ink);
 }
@@ -429,9 +429,13 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--filter-font-size);
   color: var(--ink);
   background: #fff;
+}
+
+.category-select option {
+  font-size: var(--filter-font-size);
 }
 
 .btn {
@@ -576,12 +580,13 @@ body {
 .inventory-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-family: var(--table-font-family);
+  font-size: var(--table-font-size);
 }
 
 .inventory-table thead th {
   text-align: left;
-  font-size: 16px;
+  font-size: var(--table-font-size);
   font-weight: 700;
   color: var(--ink);
   padding: 10px 14px;
@@ -592,14 +597,14 @@ body {
 .inventory-table tbody td {
   padding: 12px 14px;
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: var(--table-font-size);
   vertical-align: middle;
   white-space: nowrap;
 }
 
 .med-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--table-font-size);
   margin: 0;
 }
 
@@ -1484,6 +1489,8 @@ body.modal-open {
 .delete-expired-actions,
 .delete-medicine-actions {
   display: flex;
+  margin-top: 12px;
+  justify-content: center;
   gap: 10px;
 }
 
@@ -1516,7 +1523,77 @@ body.modal-open {
   line-height: 1.5;
 }
 
-/* Keep only the Expiring Soon dialog wide despite the shared modal width. */
+:is(#add-medicine-overlay, #edit-medicine-overlay) .modal-box {
+  max-width: 720px;
+  padding: 28px 30px 30px;
+  border: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .modal-header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .modal-header h3 {
+  font-size: 20px;
+  color: var(--ink);
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .modal-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .field {
+  min-width: 0;
+  gap: 8px;
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .field input,
+:is(#add-medicine-overlay, #edit-medicine-overlay) .field select {
+  min-height: 42px;
+  padding: 10px 12px;
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .field-row {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .modal-submit {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  margin-top: 2px;
+}
+
+:is(#add-medicine-overlay, #edit-medicine-overlay) .modal-submit:hover {
+  background: var(--green-dark);
+}
+
+#edit-medicine-error {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  :is(#add-medicine-overlay, #edit-medicine-overlay) .modal-box {
+    padding: 20px;
+  }
+
+  :is(#add-medicine-overlay, #edit-medicine-overlay) .modal-form,
+  :is(#add-medicine-overlay, #edit-medicine-overlay) .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  :is(#add-medicine-overlay, #edit-medicine-overlay) .modal-header {
+    margin-bottom: 18px;
+  }
+}
+
+/* Keep the Expiring Soon dialog sized for its medicine grid. */
 #expiring-medicines-overlay .expiring-medicines-modal {
   width: min(1100px, 100%);
   max-width: 1100px;
@@ -1620,18 +1697,26 @@ body.modal-open {
 }
 
 .inventory-table thead th {
-  padding: 12px 14px;
-  background: var(--card-bg);
-  color: var(--ink-soft);
-  font-size: 0.89rem;
+  padding: 13px;
+  background: var(--table-header-bg);
+  border-bottom: 1px solid var(--table-header-border);
+  color: var(--table-header-color);
+  font-size: var(--table-font-size);
   line-height: 1.35;
+  letter-spacing: var(--table-header-letter-spacing);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.inventory-table thead th:first-child {
+  text-align: left;
 }
 
 .inventory-table tbody td {
   padding: 13px 14px;
   color: var(--ink);
   font-weight: 500;
-  font-size: 0.87rem;
+  font-size: var(--table-font-size);
   line-height: 1.4;
 }
 
@@ -1641,7 +1726,7 @@ body.modal-open {
 
 .inventory-table tbody tr:hover,
 .inventory-table tbody tr:focus-within {
-  background: #c7c8c9;
+  background: #fafcfb;
 }
 
 .inventory-table th:first-child,
@@ -1682,6 +1767,7 @@ body.modal-open {
   min-width: 58px;
   height: 34px;
   padding: 0 10px;
+  font-family: inherit;
   white-space: nowrap;
 }
 

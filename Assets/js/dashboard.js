@@ -1,41 +1,18 @@
-const MOCK_DASHBOARD_DATA = {
-  stats: {
-    patientsToday: 12,
-    patientsThisWeek: 54,
-  },
-
-  consultations: [
-    { patient: "Joseph Meman", date: "August 15, 2026", time: "12:59 PM", badge: "Today" },
-    { patient: "Ana Reyes", date: "August 15, 2026", time: "1:30 PM", badge: "Today" },
-    { patient: "Marco Santos", date: "August 20, 2026", time: "9:00 AM", badge: "In 5 days" },
-    { patient: "Liza Cruz", date: "August 18, 2026", time: "3:15 PM", badge: "In 3 days" },
-  ],
-
-  services: [
-    { label: "Prenatal Check-up", count: 62, color: "#2e8b57" },
-    { label: "Child Immunization", count: 48, color: "#f2a83c" },
-    { label: "Blood Sugar Check", count: 39, color: "#e05656" },
-    { label: "General Consultation", count: 20, color: "#2e6fdb" },
-  ],
-
-  employees: [
-    { name: "Ana Reyes", purok: "Purok Singuelas", status: "active" },
-    { name: "Marco Santos", purok: "Maligaya East", status: "inactive" },
-    { name: "Liza Cruz", purok: "Ramirez", status: "inactive" },
-    { name: "Ramon Garcia", purok: "Maligaya East", status: "active" },
-  ],
-};
-
 async function fetchDashboardData() {
-  return MOCK_DASHBOARD_DATA;
+  const response = await fetch("/iBHIMS/Api/dashboard.php", {
+    headers: { Accept: "application/json" },
+    credentials: "same-origin",
+    cache: "no-store",
+  });
+  const data = await response.json();
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Unable to load dashboard data.");
+  }
+  return data;
 }
 
-let inventoryRequestId = 0;
-
-async function fetchDashboardInventory(page) {
-  const url = new URL("/iBHIMS/Api/dashboard-inventory.php", window.location.origin);
-  url.searchParams.set("page", String(page));
-  const response = await fetch(url.toString(), {
+async function fetchDashboardInventory() {
+  const response = await fetch("/iBHIMS/Api/dashboard-inventory.php", {
     headers: { Accept: "application/json" },
     credentials: "same-origin",
     cache: "no-store",
@@ -74,8 +51,8 @@ function renderWelcome(profile) {
 }
 
 function renderStats(stats) {
-  document.getElementById("patients-today").textContent = stats.patientsToday;
-  document.getElementById("patients-this-week").textContent = stats.patientsThisWeek;
+  document.getElementById("patients-today").textContent = stats.today;
+  document.getElementById("patients-this-week").textContent = stats.this_week;
 }
 
 function renderDateTime() {
@@ -98,25 +75,30 @@ function renderConsultations(consultations) {
   const list = document.getElementById("consultations-list");
 
   if (!consultations.length) {
-    list.innerHTML = '<div class="empty-state compact">No upcoming consultations.</div>';
+    list.innerHTML = '<div class="empty-state compact">No recent consultations.</div>';
     return;
   }
 
   list.innerHTML = consultations
     .map(
-      (c) => `
+      (c) => {
+        const date = new Date(`${c.consultation_date.replace(" ", "T")}+08:00`);
+        const dateLabel = date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila" });
+        const timeLabel = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+        return `
     <div class="consultation-row">
       <svg viewBox="0 0 24 24"width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
        <rect x="3"y="4" width="18" height="18" rx="2"></rect>
          <path d="M16 2v4M8 2v4M3 10h18"></path>
        </svg>
       <div class="consultation-info">
-        <strong>${escapeHtml(c.patient)}</strong>
-        <span>${escapeHtml(c.date)} &middot; ${escapeHtml(c.time)}</span>
+        <strong>${escapeHtml(c.patient_name)}</strong>
+        <span>${escapeHtml(dateLabel)} &middot; ${escapeHtml(timeLabel)}</span>
       </div>
-      <span class="today-badge">${escapeHtml(c.badge)}</span>
+      <span class="today-badge">${escapeHtml(c.service_name)}</span>
     </div>
-  `,
+  `;
+      },
     )
     .join("");
 }
@@ -125,7 +107,7 @@ function renderInventory(items) {
   const body = document.getElementById("inventory-body");
 
   if (!items.length) {
-    body.innerHTML = '<tr><td colspan="2" class="table-empty">No inventory records.</td></tr>';
+    body.innerHTML = '<tr><td colspan="4" class="table-empty">No medicines in inventory yet.</td></tr>';
     return;
   }
 
@@ -138,49 +120,42 @@ function renderInventory(items) {
 
   body.innerHTML = items
     .map(
-      (item) => `
+      (item) => {
+        const generic = item.generic_name && item.generic_name !== "Not Stated"
+          ? `<span class="inventory-generic">${escapeHtml(item.generic_name)}</span>`
+          : "";
+        const addedDate = item.created_at?.slice(0, 10);
+        const dateLabel = addedDate
+          ? new Date(`${addedDate}T00:00:00`).toLocaleDateString("en-US", {
+              month: "short", day: "numeric", year: "numeric",
+            })
+          : "Date unavailable";
+        return `
     <tr>
-      <td>${escapeHtml(item.medicine_name)}</td>
+      <td><span class="inventory-medicine-name">${escapeHtml(item.medicine_name)}</span>${generic}</td>
+      <td><time datetime="${escapeHtml(addedDate || "")}">${escapeHtml(dateLabel)}</time></td>
+      <td><span class="inventory-stock-quantity">${Number(item.stock_units).toLocaleString()}</span><span class="inventory-stock-unit">${escapeHtml(item.unit || "units")}</span></td>
       <td><span class="status-pill ${statusClass[item.status] || ""}">${escapeHtml(item.status)}</span></td>
     </tr>
-  `,
+  `;
+      },
     )
     .join("");
 }
 
-function renderInventoryPagination(pagination) {
-  const controls = document.getElementById("inventory-pagination");
-  const page = Number(pagination.page);
-  const pages = Number(pagination.total_pages);
-  controls.hidden = Number(pagination.total) === 0;
-  controls.dataset.page = String(page);
-  document.getElementById("inventory-page-info").textContent = `Page ${page} of ${pages}`;
-  controls.querySelector('[data-direction="previous"]').disabled = page <= 1;
-  controls.querySelector('[data-direction="next"]').disabled = page >= pages;
-}
-
-async function loadInventoryPage(page) {
-  const requestId = ++inventoryRequestId;
+async function loadRecentInventory() {
   const card = document.querySelector(".inventory-card");
-  const controls = document.getElementById("inventory-pagination");
   card.setAttribute("aria-busy", "true");
-  controls.querySelectorAll("button").forEach((button) => {
-    button.disabled = true;
-  });
 
   try {
-    const data = await fetchDashboardInventory(page);
-    if (requestId !== inventoryRequestId) return;
+    const data = await fetchDashboardInventory();
     renderInventory(data.inventory);
-    renderInventoryPagination(data.inventory_pagination);
   } catch (error) {
-    if (requestId !== inventoryRequestId) return;
     console.error("Failed to load dashboard inventory.", error);
     document.getElementById("inventory-body").innerHTML =
-      '<tr><td colspan="2" class="table-empty">Unable to load inventory. Please refresh the page.</td></tr>';
-    controls.hidden = true;
+      '<tr><td colspan="4" class="table-empty">Unable to load inventory. Please refresh the page.</td></tr>';
   } finally {
-    if (requestId === inventoryRequestId) card.setAttribute("aria-busy", "false");
+    card.setAttribute("aria-busy", "false");
   }
 }
 
@@ -197,29 +172,30 @@ function renderServiceOverview(services) {
 
   donut.classList.remove("is-empty");
 
-  const total = services.reduce((sum, s) => sum + s.count, 0);
+  const colors = ["#2e8b57", "#f2a83c", "#e05656", "#2e6fdb", "#8862b3", "#20a5a0"];
+  const total = services.reduce((sum, s) => sum + Number(s.total), 0);
 
   // Build the conic-gradient stops for the donut ring
   let cursor = 0;
   const stops = services
-    .map((s) => {
+    .map((s, index) => {
       const start = cursor;
-      const pct = total ? (s.count / total) * 100 : 0;
+      const pct = total ? (Number(s.total) / total) * 100 : 0;
       cursor += pct;
-      return `${s.color} ${start}% ${cursor}%`;
+      return `${colors[index % colors.length]} ${start}% ${cursor}%`;
     })
     .join(", ");
   donut.style.background = `conic-gradient(${stops})`;
 
   // Build the legend, plus a running total row
   const rows = services
-    .map((s) => {
-      const pct = total ? Math.round((s.count / total) * 100) : 0;
+    .map((s, index) => {
+      const pct = total ? Math.round((Number(s.total) / total) * 100) : 0;
       return `
       <li class="legend-row">
-        <span class="legend-dot" style="background:${s.color}"></span>
-        <span class="legend-label">${escapeHtml(s.label)}</span>
-        <span class="legend-value">${s.count} (${pct}%)</span>
+        <span class="legend-dot" style="background:${colors[index % colors.length]}"></span>
+        <span class="legend-label">${escapeHtml(s.name)}</span>
+        <span class="legend-value">${s.total} (${pct}%)</span>
       </li>
     `;
     })
@@ -237,21 +213,20 @@ function renderServiceOverview(services) {
 
 function renderEmployees(employees) {
   const body = document.getElementById("employees-body");
+  if (!body) return;
 
   if (!employees.length) {
     body.innerHTML = '<tr><td colspan="3" class="table-empty">No employee records.</td></tr>';
     return;
   }
 
-  const statusLabel = { active: "Active", inactive: "Inactive" };
-
   body.innerHTML = employees
     .map(
       (e) => `
     <tr>
       <td>${escapeHtml(e.name)}</td>
-      <td>${escapeHtml(e.purok)}</td>
-      <td><span class="status-pill ${e.status}">${statusLabel[e.status] || e.status}</span></td>
+      <td>${escapeHtml(e.position)}</td>
+      <td><span class="status-pill ${e.status.toLowerCase()}">${escapeHtml(e.status)}</span></td>
     </tr>
   `,
     )
@@ -509,12 +484,8 @@ function setupLandingPhotoManager() {
         throw new Error(result.message || "Unable to save landing page photos.");
       }
 
-      const dashboardMessage = byId("dashboard-message");
-      const dashboardMessageText = byId("dashboard-message-text");
-      dashboardMessageText.textContent = result.message || "Landing page photos updated.";
-      dashboardMessage.replaceChildren(dashboardMessageText);
-      dashboardMessage.hidden = false;
       closeModal();
+      AppToast.show(result.message || "Landing page photos updated.");
     } catch (error) {
       showStatus(error.message || "Unable to save landing page photos.");
     } finally {
@@ -531,15 +502,7 @@ async function initDashboard() {
   setInterval(renderDateTime, 1000);
 
   const content = document.getElementById("dashboard-content");
-  const inventoryControls = document.getElementById("inventory-pagination");
-  inventoryControls.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-direction]");
-    if (!button || button.disabled) return;
-    const nextPage =
-      Number(inventoryControls.dataset.page) + (button.dataset.direction === "next" ? 1 : -1);
-    loadInventoryPage(nextPage);
-  });
-  loadInventoryPage(1);
+  loadRecentInventory();
 
   const profilePromise = fetchDashboardProfile()
     .then(renderWelcome)
@@ -552,8 +515,8 @@ async function initDashboard() {
 
   try {
     const data = await fetchDashboardData();
-    renderStats(data.stats);
-    renderConsultations(data.consultations);
+    renderStats(data.patients);
+    renderConsultations(data.recent_consultations);
     renderServiceOverview(data.services);
     renderEmployees(data.employees);
   } catch (err) {

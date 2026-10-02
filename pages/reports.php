@@ -27,6 +27,7 @@ $_SESSION["report_csrf_token"] ??= bin2hex(random_bytes(32));
     href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/iBHIMS/Assets/css/reports.css?v=reports-profile-design-1">
+
 </head>
 
 <body>
@@ -168,6 +169,7 @@ $_SESSION["report_csrf_token"] ??= bin2hex(random_bytes(32));
 
 
   <script src="/iBHIMS/Assets/js/reports.js?v=reports-bhw-nurse-13"></script>
+  <script src="/iBHIMS/Assets/js/text-size.js"></script>
 
   <?php require_once "../components/mainFooter.php"; ?>
 

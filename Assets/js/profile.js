@@ -15,6 +15,7 @@ const uploadPlaceholder = document.getElementById("uploadPlaceholder");
 const photoStatus = document.getElementById("photoStatus");
 const choosePhoto = document.getElementById("choosePhoto");
 const discardPhoto = document.getElementById("discardPhoto");
+const removePhoto = document.getElementById("removePhoto");
 const avatarDisplay = document.getElementById("avatarDisplay");
 const avatarInput = document.getElementById("avatarInput");
 const passwordOverlay = document.getElementById("passwordOverlay");
@@ -37,6 +38,7 @@ const fields = {
 
 let profile = null;
 let selectedPhoto = null;
+let removeAvatar = false;
 let previewDataUrl = null;
 let photoReadId = 0;
 let photoProcessing = false;
@@ -77,7 +79,7 @@ function fullName() {
 
 function renderAvatar() {
   const currentSource = profile?.avatar_url;
-  const previewSource = previewDataUrl || currentSource;
+  const previewSource = removeAvatar ? null : previewDataUrl || currentSource;
   if (currentSource) {
     let image = avatarDisplay.querySelector("img");
     if (!image) {
@@ -101,17 +103,21 @@ function renderAvatar() {
     uploadPlaceholder.hidden = false;
   }
 
-  photoStatus.textContent = selectedPhoto
-    ? `${selectedPhoto.name} selected. Save changes to upload.`
-    : currentSource
-      ? "Current profile photo."
-      : "No profile photo yet.";
+  photoStatus.textContent = removeAvatar
+    ? "Photo will be removed when you select Save Changes."
+    : selectedPhoto
+      ? `${selectedPhoto.name} selected. Save changes to upload.`
+      : currentSource
+        ? "Current profile photo."
+        : "No profile photo yet.";
   choosePhoto.textContent = selectedPhoto
     ? "Choose another"
-    : currentSource
+    : currentSource && !removeAvatar
       ? "Change photo"
       : "Choose photo";
-  discardPhoto.hidden = !selectedPhoto;
+  removePhoto.hidden = !previewSource;
+  discardPhoto.hidden = !selectedPhoto && !removeAvatar;
+  discardPhoto.textContent = removeAvatar ? "Undo removal" : "Discard selection";
 }
 
 function renderProfile() {
@@ -170,11 +176,13 @@ function openModal(returnFocus = document.getElementById("avatarBadge")) {
 }
 
 function closeModal() {
+  if (saveBtn.disabled) return;
   overlay.classList.remove("open");
   document.body.style.overflow = "";
   photoReadId++;
   photoProcessing = false;
   selectedPhoto = null;
+  removeAvatar = false;
   previewDataUrl = null;
   renderAvatar();
   if (editReturnFocus?.isConnected) editReturnFocus.focus();
@@ -211,10 +219,11 @@ function handlePhoto(file) {
       if (readId !== photoReadId) return;
       photoProcessing = false;
       selectedPhoto = file;
+      removeAvatar = false;
       previewDataUrl = reader.result;
       renderAvatar();
       openModal();
-      AppToast.show("Photo ready. Select Save Edit to upload it.");
+      AppToast.show("Photo ready. Select Save Changes to upload it.");
     };
     image.onerror = () => {
       if (readId !== photoReadId) return;
@@ -259,13 +268,16 @@ async function saveProfile() {
   body.set("sex", fields.sex.value);
   body.set("address", address);
   body.set("contactNumber", contact);
+  if (removeAvatar) body.set("removeAvatar", "1");
   if (selectedPhoto) {
     body.set("avatar", selectedPhoto);
     body.set("avatarExpected", "1");
   }
 
   saveBtn.disabled = true;
-  uploadBox.disabled = choosePhoto.disabled = discardPhoto.disabled = true;
+  saveBtn.textContent = "Saving...";
+  document.getElementById("cancelEdit").disabled = document.getElementById("closeEdit").disabled = true;
+  uploadBox.disabled = choosePhoto.disabled = discardPhoto.disabled = removePhoto.disabled = true;
   try {
     const response = await fetch(UPDATE_PROFILE_API_URL, {
       method: "POST",
@@ -284,13 +296,16 @@ async function saveProfile() {
     }
     if (!response.ok) throw new Error(result.error || "Unable to update profile.");
     await loadProfile();
+    saveBtn.disabled = false;
     closeModal();
     AppToast.show(result.message || "Profile updated.");
   } catch (error) {
     AppToast.show(error.message || "Unable to update profile.", "error");
   } finally {
     saveBtn.disabled = false;
-    uploadBox.disabled = choosePhoto.disabled = discardPhoto.disabled = false;
+    saveBtn.textContent = "Save Changes";
+    document.getElementById("cancelEdit").disabled = document.getElementById("closeEdit").disabled = false;
+    uploadBox.disabled = choosePhoto.disabled = discardPhoto.disabled = removePhoto.disabled = false;
   }
 }
 
@@ -302,12 +317,25 @@ document.getElementById("cancelEdit").addEventListener("click", closeModal);
 document.getElementById("avatarBadge").addEventListener("click", () => avatarInput.click());
 uploadBox.addEventListener("click", () => avatarInput.click());
 choosePhoto.addEventListener("click", () => avatarInput.click());
-discardPhoto.addEventListener("click", () => {
+removePhoto.addEventListener("click", () => {
+  if (!profile || saveBtn.disabled) return;
   photoReadId++;
   photoProcessing = false;
   selectedPhoto = null;
   previewDataUrl = null;
+  avatarInput.value = "";
+  removeAvatar = !!profile.avatar_url;
   renderAvatar();
+  (removeAvatar ? discardPhoto : choosePhoto).focus();
+});
+discardPhoto.addEventListener("click", () => {
+  photoReadId++;
+  photoProcessing = false;
+  selectedPhoto = null;
+  removeAvatar = false;
+  previewDataUrl = null;
+  renderAvatar();
+  choosePhoto.focus();
 });
 avatarInput.addEventListener("change", () => {
   handlePhoto(avatarInput.files[0]);

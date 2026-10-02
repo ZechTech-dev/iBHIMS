@@ -2,10 +2,12 @@
 // Manage inventory-information.
 
 include '../config/db.php';
+require_once __DIR__ . '/../process/medicine-status.php';
 
 $db = new Database();
 
 $connection = $db->getConnection();
+$connection->query("SET time_zone = '+08:00'");
 
 class Medical_Information
 {
@@ -21,18 +23,7 @@ class Medical_Information
 // Get expiring medicine
 public function getExpiringMedicine()
 {
-    $query = "SELECT 
-                medicine_name,
-                expiration_date,
-                DATEDIFF(LAST_DAY(expiration_date), CURDATE()) AS days_left
-            FROM medicines
-            WHERE status <> 'Inactive'
-            AND status <> 'Expired'
-            AND expiration_date IS NOT NULL
-            AND LAST_DAY(expiration_date) >= CURDATE()
-            AND LAST_DAY(expiration_date) <= DATE_ADD(CURDATE(), INTERVAL 30 DAY)
-            ORDER BY expiration_date ASC
-            LIMIT 3";
+    $query = medicineExpiringSoonSql();
 
     $stmt = $this->connection->prepare($query);
 
@@ -54,7 +45,7 @@ public function getExpiringMedicine()
                     COALESCE(SUM(CASE WHEN display_status = 'Out of Stock' THEN 1 ELSE 0 END), 0) AS out_of_stock,
                     COALESCE(SUM(CASE WHEN display_status = 'Expired' THEN 1 ELSE 0 END), 0) AS expired
                 FROM (SELECT CASE
-                    WHEN status = 'Expired' OR (expiration_date IS NOT NULL AND LAST_DAY(expiration_date) < CURDATE()) THEN 'Expired'
+                    WHEN (expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')) THEN 'Expired'
                     WHEN stock_units <= 0 THEN 'Out of Stock'
                     WHEN stock_units <= reorder_level THEN 'Low Stock'
                     ELSE 'In Stock' END AS display_status
@@ -71,7 +62,7 @@ public function getExpiringMedicine()
     $query = "SELECT
                 m.medicine_name,
                 c.category_name AS category,
-                CASE WHEN m.status = 'Expired' OR (m.expiration_date IS NOT NULL AND LAST_DAY(m.expiration_date) < CURDATE()) THEN 'Expired'
+                CASE WHEN (m.expiration_date IS NOT NULL AND LEFT(CAST(m.expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')) THEN 'Expired'
                      WHEN m.stock_units <= 0 THEN 'Out of Stock'
                      WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
                      ELSE 'In Stock' END AS status,
@@ -174,7 +165,7 @@ public function getExpiringMedicine()
     public function Low_Stock()
     {
 
-        $query = "SELECT COUNT(*) AS low_stock FROM medicines WHERE status <> 'Inactive' AND (status = 'Low Stock' OR (stock_units > 0 AND stock_units <= reorder_level AND (expiration_date IS NULL OR LAST_DAY(expiration_date) >= CURDATE())))";
+        $query = "SELECT COUNT(*) AS low_stock FROM medicines WHERE status <> 'Inactive' AND (stock_units > 0 AND stock_units <= reorder_level AND (expiration_date IS NULL OR LEFT(CAST(expiration_date AS CHAR), 7) >= DATE_FORMAT(CURDATE(), '%Y-%m')))";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -187,7 +178,7 @@ public function getExpiringMedicine()
     {
 
         $query = "SELECT COUNT(*) AS expiring FROM medicines
-        WHERE status <> 'Inactive' AND (status = 'Expired' OR (expiration_date IS NOT NULL AND LAST_DAY(expiration_date) < CURDATE()))";
+        WHERE status <> 'Inactive' AND ((expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')))";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();

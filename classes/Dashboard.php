@@ -50,7 +50,7 @@ class Dashboard
     // Search medicine records and calculate their current display status.
     public function medicines($search, $today)
     {
-        return $this->rows("SELECT medicine_name, stock_units, CASE WHEN status = 'Expired' OR (expiration_date IS NOT NULL AND LAST_DAY(expiration_date) < ?) THEN 'Expired' WHEN stock_units <= 0 THEN 'Out of Stock' WHEN stock_units <= reorder_level THEN 'Low Stock' ELSE 'In Stock' END AS display_status FROM medicines WHERE status <> 'Inactive' AND (LOCATE(?, medicine_name) > 0 OR LOCATE(?, COALESCE(generic_name, '')) > 0) ORDER BY medicine_name, medicine_id LIMIT 20", 'sss', [$today, $search, $search]);
+        return $this->rows("SELECT medicine_name, stock_units, CASE WHEN (expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) < LEFT(?, 7)) THEN 'Expired' WHEN stock_units <= 0 THEN 'Out of Stock' WHEN stock_units <= reorder_level THEN 'Low Stock' ELSE 'In Stock' END AS display_status FROM medicines WHERE status <> 'Inactive' AND (LOCATE(?, medicine_name) > 0 OR LOCATE(?, COALESCE(generic_name, '')) > 0) ORDER BY medicine_name, medicine_id LIMIT 20", 'sss', [$today, $search, $search]);
     }
 
     // List staff for administrators and include puroks only if assignments exist.

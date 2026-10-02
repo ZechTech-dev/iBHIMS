@@ -22,8 +22,9 @@ SET time_zone = "+00:00";
 --
 drop database if exists ibhims;
 create database if not exists ibhims;
-use ibhims
+use ibhims;
 -- --------------------------------------------------------
+ 
 
 --
 -- Table structure for table `blood_sugar_records`
@@ -1374,6 +1375,67 @@ CREATE TABLE `stock_count_items` (
 -- --------------------------------------------------------
 
 --
+-- table structure for table `notifications`
+--
+
+CREATE TABLE IF NOT EXISTS activity_notifications (
+    notification_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    actor_user_id INT DEFAULT NULL,
+    actor_name VARCHAR(310) NOT NULL,
+    entity_type VARCHAR(32) NOT NULL,
+    entity_id INT NOT NULL,
+    entity_name VARCHAR(310) NOT NULL,
+    action VARCHAR(20) NOT NULL,
+    created_at DATETIME NOT NULL,
+    PRIMARY KEY (notification_id),
+    KEY activity_created (created_at, notification_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `otp`
+--
+
+CREATE TABLE `otp` (
+  `otp_id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `otp` varchar(6) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`otp_id`),
+  KEY `otp_email_expiry` (`email`, `expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table `security_questions`
+--
+
+CREATE TABLE `security_questions` (
+  `security_question_id` int NOT NULL,
+  `user_id` int NOT NULL,
+  `question_type` varchar(50) NOT NULL,
+  `question` varchar(255) NOT NULL,
+  `answer_hash` varchar(255) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Indexes for table `security_questions`
+--
+
+ALTER TABLE `security_questions`
+  ADD PRIMARY KEY (`security_question_id`),
+  ADD UNIQUE KEY `security_question_user_type` (`user_id`, `question_type`),
+  ADD KEY `security_question_user` (`user_id`);
+
+--
+-- AUTO_INCREMENT for table `security_questions`
+--
+
+ALTER TABLE `security_questions`
+  MODIFY `security_question_id` int NOT NULL AUTO_INCREMENT;
+
+--
 -- Table structure for table `users`
 --
 
@@ -1745,6 +1807,71 @@ ALTER TABLE `vaccines`
 -- Constraints for dumped tables
 --
 
+-- --------------------------------------------------------
+-- Table structure for table `document_types`
+--
+
+CREATE TABLE `document_types` (
+  `document_type_id` int NOT NULL AUTO_INCREMENT,
+  `document_name` varchar(150) NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`document_type_id`),
+  KEY `document_type_active` (`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `document_types` (`document_type_id`, `document_name`, `is_active`) VALUES
+(1, 'Child Immunization Record', 1);
+
+-- --------------------------------------------------------
+-- Table structure for table `request_natures`
+--
+
+CREATE TABLE `request_natures` (
+  `nature_id` int NOT NULL AUTO_INCREMENT,
+  `nature_name` varchar(100) NOT NULL,
+  PRIMARY KEY (`nature_id`),
+  UNIQUE KEY `request_nature_name` (`nature_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `request_natures` (`nature_id`, `nature_name`) VALUES
+(1, 'Personal'),
+(2, 'Immediate Family');
+
+-- --------------------------------------------------------
+-- Table structure for table `document_requests`
+--
+
+CREATE TABLE `document_requests` (
+  `request_id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `patient_id` int DEFAULT NULL,
+  `document_type_id` int NOT NULL,
+  `nature_id` int NOT NULL,
+  `requester_first_name` varchar(100) NOT NULL,
+  `requester_last_name` varchar(100) NOT NULL,
+  `requester_middle_name` varchar(100) DEFAULT NULL,
+  `requester_address` varchar(500) NOT NULL,
+  `requester_contact` varchar(30) DEFAULT NULL,
+  `proxy_first_name` varchar(100) DEFAULT NULL,
+  `proxy_last_name` varchar(100) DEFAULT NULL,
+  `copies` int unsigned NOT NULL DEFAULT 1,
+  `id_front_path` varchar(255) NOT NULL,
+  `id_back_path` varchar(255) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'Pending',
+  `request_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `processed_by` int DEFAULT NULL,
+  `processed_date` datetime DEFAULT NULL,
+  PRIMARY KEY (`request_id`),
+  KEY `document_request_patient` (`patient_id`),
+  KEY `document_request_type` (`document_type_id`),
+  KEY `document_request_nature` (`nature_id`),
+  KEY `document_request_status_date` (`status`, `request_date`),
+  KEY `document_request_processor` (`processed_by`),
+  CONSTRAINT `document_requests_patient_fk` FOREIGN KEY (`patient_id`) REFERENCES `patients` (`patient_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `document_requests_type_fk` FOREIGN KEY (`document_type_id`) REFERENCES `document_types` (`document_type_id`) ON UPDATE CASCADE,
+  CONSTRAINT `document_requests_nature_fk` FOREIGN KEY (`nature_id`) REFERENCES `request_natures` (`nature_id`) ON UPDATE CASCADE,
+  CONSTRAINT `document_requests_processor_fk` FOREIGN KEY (`processed_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 --
 -- Constraints for table `blood_sugar_records`
 --
@@ -1842,6 +1969,12 @@ ALTER TABLE `stock_count_items`
 --
 ALTER TABLE `users`
   ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`role_id`) REFERENCES `roles` (`role_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+--
+-- Constraints for table `security_questions`
+--
+ALTER TABLE `security_questions`
+  ADD CONSTRAINT `security_questions_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -1,8 +1,7 @@
-/* iBHIMS - Employees page */
 
 :root {
-    --green: #2d8a57;
-    --green-dark: #1f6f43;
+    --green: #2f9e5f;
+    --green-dark: #1f7a49;
     --green-light: #e6f4ec;
     --blue: #4a72d4;
     --red: #e0393b;
@@ -14,7 +13,6 @@
     --gray: #f5f7f8;
 }
 
-/* ---------- base ---------- */
 body {
     background: var(--bg);
 }
@@ -64,7 +62,6 @@ body.modal-open {
     font-size: 13px;
 }
 
-/* ---------- stat tiles ---------- */
 .emp-top {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
@@ -193,7 +190,6 @@ body.modal-open {
     line-height: 1.1;
 }
 
-/* ---------- toolbar ---------- */
 .emp-panel {
     padding: 20px 22px 10px;
 }
@@ -243,7 +239,7 @@ body.modal-open {
     background: transparent;
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: var(--filter-font-size);
 }
 
 .filter-select {
@@ -255,8 +251,12 @@ body.modal-open {
     background: #fff;
     color: var(--text);
     font-family: inherit;
-    font-size: 13px;
+    font-size: var(--filter-font-size);
     cursor: pointer;
+}
+
+.filter-select option {
+    font-size: var(--filter-font-size);
 }
 
 .filter-select:focus {
@@ -264,7 +264,6 @@ body.modal-open {
     outline: none;
 }
 
-/* ---------- buttons ---------- */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -286,14 +285,12 @@ body.modal-open {
 }
 
 .btn-solid {
-    background: var(--green-dark);
-    border-color: var(--green-dark);
+    background: var(--green);
     color: #fff;
 }
 
 .btn-solid:hover:not(:disabled) {
-    background: var(--green);
-    border-color: var(--green);
+    background: var(--green-dark);
 }
 
 .btn-outline,
@@ -318,15 +315,16 @@ body.modal-open {
     background: #c81410;
 }
 
-/* ---------- table ---------- */
 .table-wrap {
     overflow-x: auto;
 }
 
 .emp-table {
     width: 100%;
-    min-width: 760px;
+    min-width: 940px;
     border-collapse: collapse;
+    font-family: var(--table-font-family);
+    font-size: var(--table-font-size);
 }
 
 .emp-table th,
@@ -335,13 +333,25 @@ body.modal-open {
     border: 1px solid var(--border);
     text-align: center;
     vertical-align: middle;
-    font-size: 13px;
+    font-size: var(--table-font-size);
 }
 
 .emp-table th {
-    background: var(--gray);
+    padding: 13px;
+    border: 0;
+    border-bottom: 1px solid var(--table-header-border);
+    background: var(--table-header-bg);
+    color: var(--table-header-color);
     font-weight: 700;
+    letter-spacing: var(--table-header-letter-spacing);
+    line-height: 1.35;
+    text-transform: uppercase;
     white-space: nowrap;
+}
+
+.emp-table th:first-child {
+    padding-left: 16px;
+    text-align: left;
 }
 
 .emp-table tbody tr:hover {
@@ -390,7 +400,7 @@ body.modal-open {
     display: inline-block;
     min-width: 76px;
     padding: 4px 12px;
-    border-radius: 6px;
+    border-radius: 20px;
     font-size: 12px;
     font-weight: 600;
 }
@@ -447,7 +457,6 @@ body.modal-open {
     color: var(--red);
 }
 
-/* ---------- pagination ---------- */
 .table-footer {
     display: flex;
     align-items: center;
@@ -497,7 +506,6 @@ body.modal-open {
     cursor: not-allowed;
 }
 
-/* ---------- modals ---------- */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -541,7 +549,6 @@ body.modal-open {
     color: var(--red);
 }
 
-/* ---------- ID card ---------- */
 .id-card {
     max-width: 580px;
 }
@@ -643,7 +650,6 @@ body.modal-open {
     text-align: center;
 }
 
-/* ---------- add / edit form ---------- */
 .emp-modal {
     max-width: 680px;
     padding: 24px 28px;
@@ -675,7 +681,6 @@ body.modal-open {
     gap: 14px;
 }
 
-/* photo on the left, name / position / ID on the right */
 .top-grid {
     display: grid;
     grid-template-columns: 190px 1fr;
@@ -771,7 +776,6 @@ body.modal-open {
     gap: 6px;
 }
 
-/* stretches to match the height of the fields beside it */
 .dropzone {
     display: flex;
     align-items: center;
@@ -875,7 +879,6 @@ body.modal-open {
     font-size: 12px;
 }
 
-/* ---------- delete + credentials ---------- */
 .confirm-box {
     display: flex;
     flex-direction: column;
@@ -911,12 +914,9 @@ body.modal-open {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    font-size: 28px;
-}
-
-.warn-icon {
     background: #fde3e3;
     color: var(--red);
+    font-size: 28px;
 }
 
 .confirm-person {
@@ -973,7 +973,23 @@ body.modal-open {
     flex: 1;
 }
 
-/* ---------- responsive ---------- */
+.field-help {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.pagination-dots {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 32px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
 @media (max-width: 1000px) {
     .emp-top {
         grid-template-columns: 1fr;

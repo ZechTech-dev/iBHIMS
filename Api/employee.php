@@ -2,8 +2,10 @@
 
 require_once __DIR__ . "/../process/access-control.php";
 header("Content-Type: application/json; charset=utf-8");
+header("Cache-Control: no-store");
 requireApiRole(["SUPERADMIN", "ADMIN"]);
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../classes/ProfilePictureUrl.php";
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -19,11 +21,10 @@ const UPLOAD_DIR = __DIR__ . '/../Assets/uploads/employees/';
 const UPLOAD_URL = '/iBHIMS/Assets/uploads/employees/';
 
 const SELECT_USER = "SELECT u.user_id, u.role_id, u.username, u.first_name, u.middle_name, u.last_name,
-        u.birth_date, u.sex, u.email, u.contact_no, u.address, u.profile_picture, u.status, u.created_at, r.role_name
+        u.birth_date, u.sex, u.email, u.contact_no, u.address, u.profile_picture, u.status, u.created_at, u.purok_id, r.role_name, pu.purok_name
     FROM users u
-    JOIN roles r ON r.role_id = u.role_id";
-
-/* ---------- helpers ---------- */
+    JOIN roles r ON r.role_id = u.role_id
+    LEFT JOIN puroks pu ON pu.purok_id = u.purok_id";
 
 function respond($ok, $data = null, $message = '')
 {
@@ -76,8 +77,6 @@ function getRow($sql, $types = '', $params = [])
     return $rows[0] ?? null;
 }
 
-/* ---------- role rules ---------- */
-
 // assumes the login saves the role in $_SESSION['role_id']
 function myRole()
 {
@@ -100,12 +99,10 @@ function checkCanManage($targetRoleId)
     }
 }
 
-/* ---------- reading ---------- */
 
 function shapeUser($r)
 {
     $middle = clean($r['middle_name']);
-    $photo = (string)$r['profile_picture'];
     $nameParts = array_filter([$r['first_name'], $middle, $r['last_name']]);
 
     return [
@@ -117,12 +114,14 @@ function shapeUser($r)
         'username'    => $r['username'],
         'role_id'     => (int)$r['role_id'],
         'position'    => $r['role_name'],
+        'purok_id'    => $r['purok_id'] !== null ? (int)$r['purok_id'] : null,
+        'purok_name'  => clean($r['purok_name']),
         'birth_date'  => $r['birth_date'] ? substr($r['birth_date'], 0, 10) : null,
         'sex'         => $r['sex'],
         'email'       => $r['email'] ?? '',
         'contact_no'  => clean($r['contact_no']),
         'address'     => clean($r['address']),
-        'photo'       => str_starts_with($photo, '/') ? $photo : null,
+        'photo'       => profilePictureUrl($r['profile_picture']),
         'status'      => $r['status'],
         'created_at'  => $r['created_at'] ? substr($r['created_at'], 0, 10) : null,
     ];
@@ -134,7 +133,11 @@ function getMeta()
     foreach (getRows('SELECT role_id, role_name FROM roles ORDER BY role_id') as $r) {
         $roles[] = ['id' => (int)$r['role_id'], 'name' => $r['role_name']];
     }
-    return ['roles' => $roles, 'my_role' => myRole()];
+    $puroks = [];
+    foreach (getRows('SELECT purok_id, purok_name FROM puroks ORDER BY purok_id') as $r) {
+        $puroks[] = ['id' => (int)$r['purok_id'], 'name' => $r['purok_name']];
+    }
+    return ['roles' => $roles, 'puroks' => $puroks, 'my_role' => myRole()];
 }
 
 function listEmployees($req)
@@ -201,7 +204,6 @@ function getStats()
     ];
 }
 
-/* ---------- usernames ---------- */
 
 function usernameTaken($username, $exceptId = 0)
 {
@@ -234,7 +236,6 @@ function suggestUsername($first, $last, $roleId)
     return $base . random_int(100, 999);
 }
 
-/* ---------- pictures ---------- */
 
 function savePicture($file, $username)
 {
@@ -273,52 +274,53 @@ function deletePicture($url)
     }
 }
 
-/* ---------- writing ---------- */
 
 // checks the fields used by both add and edit
 function validateEmployee($in, $selfId)
 {
     $first = trim($in['first_name'] ?? '');
+    $middle = trim($in['middle_name'] ?? '');
     $last = trim($in['last_name'] ?? '');
     $roleId = (int)($in['role_id'] ?? 0);
+    $purokId = (int)($in['purok_id'] ?? 0);
     $birth = trim($in['birth_date'] ?? '');
     $sex = ucfirst(strtolower(trim($in['sex'] ?? '')));
     $email = strtolower(trim($in['email'] ?? ''));
 
-    if ($first === '' || $last === '') {
-        throw new Exception('First name and last name are required.');
+    foreach ([[$first, 'First name'], [$last, 'Last name']] as [$name, $label]) {
+        if ($name === '' || !preg_match("/^[\p{L}]+(?:[ '-][\p{L}]+)*$/u", $name)) throw new Exception("$label may contain letters, spaces, hyphens, and apostrophes only.");
     }
-    if (!getRow('SELECT role_id FROM roles WHERE role_id = ?', 'i', [$roleId])) {
-        throw new Exception('Please select a position.');
-    }
-    if ($birth === '') {
-        throw new Exception('Birth date is required.');
-    }
-    if ($sex !== 'Male' && $sex !== 'Female') {
-        throw new Exception('Please select a valid sex.');
-    }
+    if ($middle !== '' && strcasecmp($middle, 'Not Stated') !== 0 && !preg_match("/^[\p{L}]+(?:[ '-][\p{L}]+)*$/u", $middle)) throw new Exception('Middle name may contain letters, spaces, hyphens, and apostrophes only.');
+    if (!getRow('SELECT role_id FROM roles WHERE role_id = ?', 'i', [$roleId])) throw new Exception('Please select a position.');
+    if ($birth === '') throw new Exception('Birth date is required.');
+    $birthDate = DateTime::createFromFormat('Y-m-d', $birth);
+    if (!$birthDate || $birthDate->format('Y-m-d') !== $birth || $birth > date('Y-m-d')) throw new Exception('Please enter a valid birth date.');
+    if ($sex !== 'Male' && $sex !== 'Female') throw new Exception('Please select a valid sex.');
 
-    // email is optional, but must be valid and unique when given
-    if ($email === '') {
-        $email = null;
+    if ($email === '') $email = null;
+    elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new Exception('Please enter a valid email address.');
+    elseif (getRow('SELECT user_id FROM users WHERE email = ? AND user_id <> ?', 'si', [$email, $selfId])) throw new Exception('That email address is already used by another employee.');
+
+    $contact = trim($in['contact_no'] ?? '');
+    if ($contact === '') $contact = 'Not Stated';
+    elseif (!preg_match('/^\d{10,13}$/', $contact)) throw new Exception('Contact number must contain 10 to 13 digits only.');
+
+    if ($roleId === 4) {
+        if ($purokId < 0 || ($purokId > 0 && !getRow('SELECT purok_id FROM puroks WHERE purok_id = ?', 'i', [$purokId]))) throw new Exception('Please select a valid purok assignment.');
     } else {
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception('Please enter a valid email address.');
-        }
-        if (getRow('SELECT user_id FROM users WHERE email = ? AND user_id <> ?', 'si', [$email, $selfId])) {
-            throw new Exception('That email address is already used by another employee.');
-        }
+        $purokId = 0;
     }
 
     return [
         'first_name'  => $first,
-        'middle_name' => orNotStated($in['middle_name'] ?? ''),
+        'middle_name' => ($middle === '' || strcasecmp($middle, 'Not Stated') === 0) ? 'Not Stated' : $middle,
         'last_name'   => $last,
         'role_id'     => $roleId,
+        'purok_id'    => $purokId > 0 ? $purokId : null,
         'birth_date'  => $birth,
         'sex'         => $sex,
         'email'       => $email,
-        'contact_no'  => orNotStated($in['contact_no'] ?? ''),
+        'contact_no'  => $contact,
         'address'     => orNotStated($in['address'] ?? ''),
     ];
 }
@@ -363,21 +365,11 @@ function createEmployee($in, $file)
     $picture = savePicture($file, $username) ?? 'Not Stated';
 
     $sql = "INSERT INTO users (role_id, username, password_hash, first_name, middle_name, last_name,
-                birth_date, sex, email, contact_no, address, profile_picture, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active')";
-    $stmt = run($sql, 'i' . str_repeat('s', 11), [
-        $d['role_id'],
-        $username,
-        $hash,
-        $d['first_name'],
-        $d['middle_name'],
-        $d['last_name'],
-        $d['birth_date'],
-        $d['sex'],
-        $d['email'],
-        $d['contact_no'],
-        $d['address'],
-        $picture,
+                birth_date, sex, email, contact_no, address, profile_picture, status, purok_id)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?)";
+    $stmt = run($sql, 'i' . str_repeat('s', 11) . 'i', [
+        $d['role_id'], $username, $hash, $d['first_name'], $d['middle_name'], $d['last_name'], $d['birth_date'],
+        $d['sex'], $d['email'], $d['contact_no'], $d['address'], $picture, $d['purok_id']
     ]);
 
     return ['user_id' => $stmt->insert_id, 'username' => $username];
@@ -402,20 +394,11 @@ function updateEmployee($in, $file)
     $status = ($in['status'] ?? '') === 'Inactive' ? 'Inactive' : 'Active';
 
     $sql = "UPDATE users SET role_id = ?, first_name = ?, middle_name = ?, last_name = ?, birth_date = ?,
-                sex = ?, email = ?, contact_no = ?, address = ?, status = ?
+                sex = ?, email = ?, contact_no = ?, address = ?, status = ?, purok_id = ?
             WHERE user_id = ?";
-    run($sql, 'i' . str_repeat('s', 9) . 'i', [
-        $d['role_id'],
-        $d['first_name'],
-        $d['middle_name'],
-        $d['last_name'],
-        $d['birth_date'],
-        $d['sex'],
-        $d['email'],
-        $d['contact_no'],
-        $d['address'],
-        $status,
-        $id,
+    run($sql, 'i' . str_repeat('s', 9) . 'ii', [
+        $d['role_id'], $d['first_name'], $d['middle_name'], $d['last_name'], $d['birth_date'], $d['sex'],
+        $d['email'], $d['contact_no'], $d['address'], $status, $d['purok_id'], $id,
     ]);
 
     // only change the password if a new one was typed

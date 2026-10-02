@@ -581,7 +581,17 @@ main.layout {
   background: var(--bg);
 }
 
-.photo-discard[hidden] {
+.photo-actions .photo-remove {
+  border-color: #edcaca;
+  background: #fff5f5;
+  color: #a93636;
+}
+
+.photo-remove:hover {
+  background: #fbe4e4;
+}
+
+.photo-actions button[hidden] {
   display: none;
 }
 
@@ -720,6 +730,276 @@ main.layout {
 @media (prefers-reduced-motion: reduce) {
   .security-questions-overlay {
     transition: none;
+  }
+}
+
+/* Profile editor: keep the heading and actions visible while the form scrolls. */
+#editOverlay {
+  z-index: 2000;
+  padding: 24px;
+  background: rgba(20, 35, 27, 0.5);
+}
+
+.modal.edit-profile-modal {
+  font-family: "Inter", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  max-width: 680px;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #dce7df;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(17, 39, 26, 0.24);
+}
+
+.profile-edit-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 26px;
+  border-bottom: 1px solid #e6ede8;
+  background: #f8fbf9;
+}
+
+.profile-edit-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e6f2ea;
+  color: var(--green-dark);
+}
+
+.profile-edit-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.edit-profile-modal h2 {
+  margin: 0;
+  color: #203b2b;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.edit-profile-modal .sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.edit-profile-modal .modal-close {
+  position: static;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid #dfe7e2;
+  border-radius: 9px;
+  background: #fff;
+  color: #52655a;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.edit-profile-modal .modal-close:hover {
+  background: #eaf3ed;
+}
+
+.edit-profile-modal .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c4d5ca transparent;
+  padding: 24px 26px;
+}
+
+.edit-profile-modal .photo-field {
+  gap: 18px;
+  padding: 18px;
+  margin-bottom: 24px;
+  border-color: #dce8e0;
+  background: #f5faf7;
+}
+
+.edit-profile-modal .photo-field:focus-within,
+.edit-profile-modal .photo-field.drag-over {
+  border-color: #85b99a;
+  background: #edf6f0;
+}
+
+.edit-profile-modal .upload-box {
+  border-width: 1px;
+  border-color: #8bb99b;
+  border-radius: 14px;
+}
+
+.edit-profile-modal .photo-details h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.edit-profile-modal .photo-status {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.edit-profile-modal .photo-hint {
+  margin: 5px 0 12px;
+  line-height: 1.5;
+}
+
+.edit-profile-modal .photo-actions button {
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.edit-profile-modal .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.profile-form-heading {
+  grid-column: 1 / -1;
+}
+
+.profile-form-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.profile-form-heading p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.edit-profile-modal .form-field {
+  min-width: 0;
+  gap: 7px;
+}
+
+.edit-profile-modal .form-field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.edit-profile-modal .form-field input,
+.edit-profile-modal .form-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-color: #dce3de;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.edit-profile-modal .form-field input:disabled {
+  background: #f1f4f2;
+  color: #647269;
+  cursor: not-allowed;
+}
+
+.edit-profile-modal .form-field input:focus,
+.edit-profile-modal .form-field select:focus {
+  border-color: var(--green);
+}
+
+.edit-profile-modal .modal-actions {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 16px 26px;
+  gap: 10px;
+  border-top: 1px solid #e6ede8;
+  background: #f8fbf9;
+}
+
+.edit-profile-modal .modal-actions .btn {
+  min-height: 44px;
+  min-width: 105px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.edit-profile-modal .btn-solid {
+  background: var(--green-dark);
+}
+
+.edit-profile-modal .btn-solid:hover {
+  filter: brightness(0.95);
+}
+
+.edit-profile-modal button:focus-visible {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 3px;
+}
+
+.edit-profile-modal button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 560px) {
+  #editOverlay {
+    padding: 12px;
+  }
+
+  .profile-edit-header {
+    padding: 18px;
+    gap: 10px;
+  }
+
+  .edit-profile-modal h2 {
+    font-size: 19px;
+  }
+
+  .profile-edit-icon {
+    display: none;
+  }
+
+  .edit-profile-modal .modal-body {
+    padding: 18px;
+  }
+
+  .edit-profile-modal .photo-field {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .edit-profile-modal .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .edit-profile-modal .modal-actions {
+    padding: 14px 18px;
+  }
+
+  .edit-profile-modal .modal-actions .btn {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-profile-modal {
+    animation: none;
   }
 }
 

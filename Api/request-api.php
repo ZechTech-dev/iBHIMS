@@ -7,9 +7,11 @@ header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store, max-age=0");
 
 require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../config/schema-bootstrap.php";
 require_once __DIR__ . "/../components/pagination.php";
 
 $connection = (new Database())->getConnection();
+ensureMergedFeatureTables($connection);
 
 function loadPendingRequestPage(mysqli $connection, Pagination $pagination, bool $family): array
 {

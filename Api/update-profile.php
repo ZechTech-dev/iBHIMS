@@ -44,6 +44,10 @@ if ($sex !== null && !in_array($sex, ["Male", "Female", "Other"], true)) {
 $dob = $dob === "" ? null : $dob;
 
 $photo = $_FILES["avatar"] ?? null;
+$removeAvatar = ($_POST["removeAvatar"] ?? "0") === "1";
+if ($removeAvatar && $photo !== null) {
+    failProfileUpdate(422, "Choose either a new photo or photo removal, then save again.");
+}
 $extension = null;
 if ($photo !== null) {
     if ($photo["error"] !== UPLOAD_ERR_OK) {
@@ -85,7 +89,7 @@ try {
     }
 
     $existingName = trim(
-        implode(" ", array_filter([$user["first_name"], $user["middle_name"], $user["last_name"]])),
+        implode(" ", array_filter([$user["first_name"], (strcasecmp(trim((string) $user["middle_name"]), "Not Stated") === 0 ? "" : $user["middle_name"]), $user["last_name"]])),
     );
     $first = $user["first_name"];
     $middle = $user["middle_name"];
@@ -103,7 +107,7 @@ try {
         }
     }
 
-    $newPicture = $user["profile_picture"];
+    $newPicture = $removeAvatar ? null : $user["profile_picture"];
     $newFile = null;
     if ($photo !== null) {
         $directory = __DIR__ . "/../uploads/profile-pictures";

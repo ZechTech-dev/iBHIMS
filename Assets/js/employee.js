@@ -7,13 +7,11 @@ let roles = [];
 let myRole = 0;
 let currentPage = 1;
 let editingId = null;
-let deleteTarget = null;
 let users = {}; // rows from the last list call, keyed by id
 
-const FIELDS = ["first_name", "middle_name", "last_name", "role_id", "birth_date", "sex", "email", "contact_no", "address", "username", "status"];
-const OVERLAYS = ["delete-overlay", "view-overlay", "form-overlay"];
+const FIELDS = ["first_name", "middle_name", "last_name", "role_id", "purok_id", "birth_date", "sex", "email", "contact_no", "address", "username", "status"];
+const OVERLAYS = ["view-overlay", "form-overlay"];
 
-/* ---------- helpers ---------- */
 
 function $(id) {
     return document.getElementById(id);
@@ -68,6 +66,8 @@ async function callApi(action, params = {}, method = "GET", body = null) {
     const url = API + "?" + new URLSearchParams({ action, ...params });
     const options = { method: method, credentials: "same-origin" };
 
+    if (method === "GET") options.cache = "no-store";
+
     if (body instanceof FormData) {
         options.body = body;
     } else if (body) {
@@ -93,7 +93,6 @@ async function callApi(action, params = {}, method = "GET", body = null) {
     return json.data;
 }
 
-/* ---------- table ---------- */
 
 function actionButton(type, icon, label, id) {
     return `<button type="button" class="row-btn row-btn-${type}" data-act="${type}" data-id="${id}"><i class="bi ${icon}"></i>${label}</button>`;
@@ -111,6 +110,7 @@ function makeRow(u) {
     return `<tr>
         <td><div class="emp-name"><span class="avatar">${avatar(u)}</span>${esc(u.name)}</div></td>
         <td>${esc(u.position)}</td>
+        <td>${esc(u.purok_name || "All Puroks")}</td>
         <td>${esc(u.username)}</td>
         <td><span class="status-pill ${pillClass}">${esc(u.status)}</span></td>
         <td><div class="row-actions">${buttons}</div></td>
@@ -133,47 +133,57 @@ async function loadTable() {
             return loadTable();
         }
 
+        users = {};
         let html = "";
-        data.items.forEach(u => {
+        const items = Array.isArray(data.items) ? data.items.slice(0, Math.max(0, Number(data.total) - (currentPage - 1) * PAGE_SIZE)) : [];
+        items.forEach(u => {
             users[u.id] = u;
             html += makeRow(u);
         });
         if (html === "") {
-            html = `<tr class="table-empty"><td colspan="5">No employees found.</td></tr>`;
+            html = `<tr class="table-empty"><td colspan="6">No employees found.</td></tr>`;
         }
         $("empBody").innerHTML = html;
 
         const start = (currentPage - 1) * PAGE_SIZE;
         if (data.total > 0) {
-            $("showingText").textContent = `Showing ${start + 1} to ${start + data.items.length} of ${data.total} items`;
+            if ($("showingText")) $("showingText").textContent = `Showing ${start + 1} to ${start + items.length} of ${data.total} items`;
         } else {
-            $("showingText").textContent = "Showing 0 to 0 of 0 items";
+            if ($("showingText")) $("showingText").textContent = "Showing 0 to 0 of 0 items";
         }
 
         renderPagination(data.total, totalPages);
     } catch (e) {
-        $("empBody").innerHTML = `<tr class="table-empty"><td colspan="5">${esc(e.message)}</td></tr>`;
-        $("showingText").textContent = "Showing 0 to 0 of 0 items";
-        $("pagination").innerHTML = "";
+        $("empBody").innerHTML = `<tr class="table-empty"><td colspan="6">${esc(e.message)}</td></tr>`;
+        if ($("showingText")) $("showingText").textContent = "Showing 0 to 0 of 0 items";
+        if ($("pagination")) $("pagination").innerHTML = "";
     }
 }
 
 function renderPagination(total, totalPages) {
+    if (!$("pagination")) return;
     if (total <= PAGE_SIZE) {
         $("pagination").innerHTML = "";
         return;
     }
 
+    const pages = totalPages <= 7
+        ? Array.from({ length: totalPages }, (_, i) => i + 1)
+        : [...new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1])]
+            .filter(p => p >= 1 && p <= totalPages)
+            .sort((a, b) => a - b)
+            .flatMap((p, i, list) => i && p - list[i - 1] > 1 ? ["...", p] : [p]);
     let html = `<button type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}><i class="bi bi-chevron-left"></i></button>`;
-    for (let i = 1; i <= totalPages; i++) {
-        html += `<button type="button" class="${i === currentPage ? "active" : ""}" data-page="${i}">${i}</button>`;
-    }
+    pages.forEach(page => {
+        html += page === "..."
+            ? `<span class="pagination-dots">...</span>`
+            : `<button type="button" class="${page === currentPage ? "active" : ""}" data-page="${page}">${page}</button>`;
+    });
     html += `<button type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}><i class="bi bi-chevron-right"></i></button>`;
 
     $("pagination").innerHTML = html;
 }
 
-/* ---------- stats ---------- */
 
 async function loadStats() {
     try {
@@ -206,20 +216,21 @@ function refresh() {
     loadStats();
 }
 
-/* ---------- view (ID card) ---------- */
-
 function openView(u) {
     $("viewPhoto").innerHTML = avatar(u);
     $("viewName").textContent = u.name;
     $("viewUser").textContent = u.username;
     $("viewBirth").textContent = longDate(u.birth_date);
+    $("viewSex").textContent = u.sex || "—";
     $("viewPosition").textContent = u.position;
+    $("viewPurok").textContent = u.purok_name || "All Puroks";
     $("viewEmail").textContent = u.email || "—";
+    $("viewContact").textContent = u.contact_no || "—";
+    $("viewAddress").textContent = u.address || "—";
     $("viewCreated").textContent = shortDate(u.created_at);
     openModal("view-overlay");
 }
 
-/* ---------- add / edit ---------- */
 
 // auto = generated, manual = typed, locked = editing (ID can't change)
 function setIdMode(mode) {
@@ -244,6 +255,16 @@ function hidePasswords() {
     });
 }
 
+function syncPurokField() {
+    const role = Number($("role_id").value || 0);
+    const select = $("purok_id");
+    if (!select) return;
+    const bhw = role === 4;
+    select.disabled = !bhw;
+    select.required = bhw;
+    if (!bhw) select.value = "";
+}
+
 function openForm(user) {
     editingId = user ? user.id : null;
     $("empForm").reset();
@@ -264,6 +285,7 @@ function openForm(user) {
 
     setIdMode(user ? "locked" : "auto");
     setPreview(user ? user.photo : null);
+    syncPurokField();
 
     // password is required when adding, optional when editing
     $("password").required = !user;
@@ -295,6 +317,7 @@ async function generateId() {
 }
 
 async function saveEmployee() {
+    if (AppConfirm.isOpen) return;
     if (!$("empForm").reportValidity()) return;
     if ($("password").value !== $("confirm_password").value) {
         showError("Passwords do not match.");
@@ -305,43 +328,38 @@ async function saveEmployee() {
     const formData = new FormData($("empForm"));
     if (isEdit) formData.append("user_id", editingId);
 
-    $("saveBtn").disabled = true;
     showError("");
-
-    try {
-        await callApi(isEdit ? "update" : "create", {}, "POST", formData);
-        closeModal("form-overlay");
-        if (!isEdit) currentPage = 1;
-        refresh();
-    } catch (e) {
-        showError(e.message);
-    }
-
-    $("saveBtn").disabled = false;
+    const name = [$("first_name").value, $("last_name").value].join(" ").trim();
+    const saved = await AppConfirm.open({
+        title: isEdit ? "Save Employee Changes" : "Add Employee",
+        message: isEdit ? `Save the changes to ${name}'s employee information?` : `Add ${name} as an employee?`,
+        confirmText: isEdit ? "Save Changes" : "Add Employee",
+        onConfirm: () => callApi(isEdit ? "update" : "create", {}, "POST", formData),
+    });
+    if (!saved) return;
+    closeModal("form-overlay");
+    AppToast.show(isEdit ? "Employee updated successfully." : "Employee added successfully.");
+    if (!isEdit) currentPage = 1;
+    refresh();
+    $("addEmployeeBtn").focus();
 }
 
-/* ---------- delete ---------- */
 
-function openDelete(u) {
-    deleteTarget = u;
-    $("delAvatar").innerHTML = avatar(u);
-    $("delName").textContent = u.name;
-    $("delMeta").textContent = u.position + " - " + u.username;
-    showError("", "deleteError");
-    openModal("delete-overlay");
+async function openDelete(u) {
+    const deleted = await AppConfirm.open({
+        title: "Delete Employee",
+        message: `Permanently delete ${u.name}'s employee account? This cannot be undone. Accounts with linked records must be set to Inactive instead.`,
+        confirmText: "Delete",
+        workingText: "Deleting...",
+        danger: true,
+        onConfirm: () => callApi("delete", {}, "POST", { user_id: u.id }),
+    });
+    if (!deleted) return;
+    AppToast.show("Employee deleted successfully.");
+    refresh();
+    $("empSearch").focus();
 }
 
-async function confirmDelete() {
-    try {
-        await callApi("delete", {}, "POST", { user_id: deleteTarget.id });
-        closeModal("delete-overlay");
-        refresh();
-    } catch (e) {
-        showError(e.message, "deleteError");
-    }
-}
-
-/* ---------- events ---------- */
 
 function goToFirstPage() {
     currentPage = 1;
@@ -354,12 +372,12 @@ $("empSearch").addEventListener("input", () => {
     searchTimer = setTimeout(goToFirstPage, 300);
 });
 $("positionFilter").addEventListener("change", goToFirstPage);
+$("role_id").addEventListener("change", () => { syncPurokField(); });
 
 $("addEmployeeBtn").addEventListener("click", () => openForm(null));
 $("saveBtn").addEventListener("click", saveEmployee);
 $("genBtn").addEventListener("click", generateId);
 $("empForm").addEventListener("submit", e => e.preventDefault());
-$("deleteConfirmBtn").addEventListener("click", confirmDelete);
 
 document.querySelectorAll("input[name='id_mode']").forEach(radio => {
     radio.addEventListener("change", () => setIdMode(radio.value));
@@ -376,7 +394,7 @@ $("empBody").addEventListener("click", e => {
     if (button.dataset.act === "delete") openDelete(user);
 });
 
-$("pagination").addEventListener("click", e => {
+$("pagination")?.addEventListener("click", e => {
     const button = e.target.closest("button[data-page]");
     if (button && !button.disabled) {
         currentPage = Number(button.dataset.page);
@@ -413,9 +431,7 @@ $("dropzone").addEventListener("drop", e => {
 const closeButtons = [
     ["view-close", "view-overlay"],
     ["form-close", "form-overlay"],
-    ["formCancelBtn", "form-overlay"],
-    ["delete-close", "delete-overlay"],
-    ["deleteCancelBtn", "delete-overlay"]
+    ["formCancelBtn", "form-overlay"]
 ];
 closeButtons.forEach(pair => {
     $(pair[0]).addEventListener("click", () => closeModal(pair[1]));
@@ -437,7 +453,6 @@ document.addEventListener("keydown", e => {
     }
 });
 
-/* ---------- start ---------- */
 
 async function init() {
     try {
@@ -456,6 +471,9 @@ async function init() {
 
         $("positionFilter").insertAdjacentHTML("beforeend", filterOptions);
         $("role_id").insertAdjacentHTML("beforeend", formOptions);
+        const purokOptions = (meta.puroks || []).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+        $("purok_id").insertAdjacentHTML("beforeend", purokOptions);
+        syncPurokField();
     } catch (e) {
         console.error("Reference data error:", e);
     }
@@ -464,3 +482,11 @@ async function init() {
 }
 
 init();
+
+window.addEventListener("pageshow", event => {
+    if (event.persisted) refresh();
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadTable();
+});

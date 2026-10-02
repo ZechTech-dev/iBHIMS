@@ -15,11 +15,14 @@ requireAdmin();
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/mainHeader.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/footer.css">
     <link rel="stylesheet" href="/iBHIMS/Assets/css/employees.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/toast.css">
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/componentsCSS/action-confirm.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 </head>
 
 <body>
@@ -33,7 +36,6 @@ requireAdmin();
                 <p>Barangay staff accounts and positions</p>
             </div>
 
-            <!-- Stat tiles + employees by position -->
             <div class="emp-top">
                 <div class="tile-grid">
                     <div class="card tile">
@@ -75,7 +77,6 @@ requireAdmin();
                 </div>
             </div>
 
-            <!-- Table -->
             <div class="card emp-panel">
                 <div class="emp-toolbar">
                     <div class="toolbar-left">
@@ -98,6 +99,7 @@ requireAdmin();
                             <tr>
                                 <th>Name</th>
                                 <th>Position</th>
+                                <th>Purok</th>
                                 <th>ID</th>
                                 <th>Status</th>
                                 <th>Action</th>
@@ -105,7 +107,7 @@ requireAdmin();
                         </thead>
                         <tbody id="empBody">
                             <tr class="table-empty">
-                                <td colspan="5">Loading...</td>
+                                <td colspan="6">Loading...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -122,7 +124,6 @@ requireAdmin();
 
     <?php require_once __DIR__ . '/../components/mainFooter.php'; ?>
 
-    <!-- View (ID card) -->
     <div class="modal-overlay" id="view-overlay">
         <div class="id-card" role="dialog" aria-modal="true" aria-label="Employee ID">
             <div class="id-card-head">
@@ -144,10 +145,18 @@ requireAdmin();
                     <dd id="viewUser"></dd>
                     <dt>Birthday:</dt>
                     <dd id="viewBirth"></dd>
+                    <dt>Sex:</dt>
+                    <dd id="viewSex"></dd>
                     <dt>Position:</dt>
                     <dd id="viewPosition"></dd>
+                    <dt>Assigned Purok:</dt>
+                    <dd id="viewPurok"></dd>
                     <dt>Email:</dt>
                     <dd class="id-plain" id="viewEmail"></dd>
+                    <dt>Contact number:</dt>
+                    <dd class="id-plain" id="viewContact"></dd>
+                    <dt>Address:</dt>
+                    <dd class="id-plain" id="viewAddress"></dd>
                     <dt>Date created (MM/DD/YY):</dt>
                     <dd id="viewCreated"></dd>
                 </dl>
@@ -156,7 +165,6 @@ requireAdmin();
         </div>
     </div>
 
-    <!-- Add / edit -->
     <div class="modal-overlay" id="form-overlay">
         <div class="emp-modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
             <div class="emp-modal-head">
@@ -186,9 +194,9 @@ requireAdmin();
                         <div class="field">
                             <span class="field-label">Full Name <small>(FN/MI/LN)</small> <b>*</b></span>
                             <div class="name-row">
-                                <input type="text" id="first_name" name="first_name" placeholder="First name" required>
-                                <input type="text" id="middle_name" name="middle_name" placeholder="M.I.">
-                                <input type="text" id="last_name" name="last_name" placeholder="Last name" required>
+                                <input type="text" id="first_name" name="first_name" placeholder="First name" maxlength="100" pattern="[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ '-]*" required>
+                                <input type="text" id="middle_name" name="middle_name" placeholder="M.I." maxlength="100" pattern="[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ '-]*">
+                                <input type="text" id="last_name" name="last_name" placeholder="Last name" maxlength="100" pattern="[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ '-]*" required>
                             </div>
                         </div>
 
@@ -206,6 +214,14 @@ requireAdmin();
                                     <option value="Inactive">Inactive</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div class="field">
+                            <label class="field-label" for="purok_id">Assigned Purok</label>
+                            <select id="purok_id" name="purok_id">
+                                <option value="">All Puroks</option>
+                            </select>
+                            <small class="field-help">For BHW assignments; choose All Puroks when there is no single designation.</small>
                         </div>
 
                         <div class="field">
@@ -244,7 +260,7 @@ requireAdmin();
                     </div>
                     <div class="field">
                         <label class="field-label" for="contact_no">Contact Number <small>(optional)</small></label>
-                        <input type="text" id="contact_no" name="contact_no" placeholder="Enter number">
+                        <input type="text" id="contact_no" name="contact_no" placeholder="Enter number" inputmode="numeric" pattern="\d{10,13}" maxlength="13">
                     </div>
                 </div>
 
@@ -280,37 +296,10 @@ requireAdmin();
         </div>
     </div>
 
-    <!-- Delete confirmation -->
-    <div class="modal-overlay" id="delete-overlay">
-        <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
-            <button type="button" class="close-btn" id="delete-close" aria-label="Close">&times;</button>
-            <span class="warn-icon"><i class="bi bi-exclamation-triangle"></i></span>
-            <h3 id="deleteTitle">Delete Employee?</h3>
-            <p>You are about to permanently delete this employee.<br>This action cannot be undone.</p>
-
-            <div class="confirm-person">
-                <span class="avatar avatar-lg" id="delAvatar"></span>
-                <div>
-                    <strong id="delName"></strong>
-                    <small id="delMeta"></small>
-                </div>
-            </div>
-
-            <div class="warn-box">
-                <strong>Warning!</strong>
-                <span>All data and records associated with this employee will be permanently removed from the system.</span>
-            </div>
-
-            <p class="form-error hidden" id="deleteError"></p>
-
-            <div class="confirm-actions">
-                <button type="button" class="btn btn-cancel" id="deleteCancelBtn">Cancel</button>
-                <button type="button" class="btn btn-danger" id="deleteConfirmBtn">Delete Permanently</button>
-            </div>
-        </div>
-    </div>
-
+    <?php require_once __DIR__ . "/../components/toast.php"; ?>
+    <?php require_once __DIR__ . "/../components/action-confirm.php"; ?>
     <script src="/iBHIMS/Assets/js/employee.js"></script>
+    <script src="/iBHIMS/Assets/js/text-size.js"></script>
 </body>
 
 </html>
