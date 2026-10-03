@@ -26,22 +26,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 try {
     $connection->begin_transaction();
-    $medicines = $connection->query("SELECT medicine_id, medicine_name FROM medicines
-        WHERE status <> 'Inactive'
-          AND (status = 'Expired'
-            OR (expiration_date IS NOT NULL
-                AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')))
-        FOR UPDATE");
-    $query = "
-        UPDATE medicines
-        SET status = 'Inactive'
-        WHERE status = 'Expired'
-           OR (
-                expiration_date IS NOT NULL
-                AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')
-                AND status != 'Inactive'
-           )
-    ";
+    // Current expiration month is already expired; manual Expired selections also qualify.
+    $expired = "status <> 'Inactive' AND (manual_expired = 1 OR (expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) <= DATE_FORMAT(CURDATE(), '%Y-%m')))";
+    $medicines = $connection->query("SELECT medicine_id, medicine_name FROM medicines WHERE $expired FOR UPDATE");
+    $query = "UPDATE medicines SET status = 'Inactive' WHERE $expired";
 
     if (!$connection->query($query)) {
         throw new RuntimeException('Unable to mark expired medicines as Inactive.');

@@ -43,11 +43,13 @@ $userRole = strtoupper($_SESSION["role"] ?? "");
 
     <link
         rel="stylesheet"
-        href="/iBHIMS/Assets/css/componentsCSS/pagination.css">
+        href="/iBHIMS/Assets/css/componentsCSS/pagination.css"
+    >
 
     <link
         rel="stylesheet"
-        href="/iBHIMS/Assets/css/componentsCSS/toast.css">
+        href="/iBHIMS/Assets/css/componentsCSS/toast.css"
+    >
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
 
@@ -128,20 +130,22 @@ $userRole = strtoupper($_SESSION["role"] ?? "");
 
         <section class="top-row">
 
+            <div class="card-header recent-stock-header">
+                <h3 class="card-title">Recently Added Medicines</h3>
 
+                <button
+                    type="button"
+                    id="view-recently-added-btn"
+                    class="view-all-btn"
+                >
+                    View All
+                </button>
+            </div>
 
-            <div class="card recent-stock">
-
-                <div class="stock-count-heading">
-                    <h3 class="card-title">Recent Stock Count</h3>
-                    <span class="stock-retention-info">
-                        <button type="button" class="stock-retention-toggle" aria-label="Stock count retention information" aria-describedby="stock-retention-tip">i</button>
-                        <span id="stock-retention-tip" role="tooltip">Stock Counts past 6 months are automatically deleted</span>
-                    </span>
-                </div>
-                <ul
-                    class="stock-count-list"
-                    id="recent-stock-list">
+            <ul
+                class="stock-count-list"
+                id="recently-added-list"
+            >
 
                     <li>
                         Loading...
@@ -833,12 +837,53 @@ $userRole = strtoupper($_SESSION["role"] ?? "");
                             Medicine Name:
                         </span>
 
-                        <input
-                            type="text"
-                            name="medicineName"
-                            id="edit-medicine-name"
-                            placeholder="e.g. Amlodipine 5mg"
-                            required>
+<div
+    id="recently-added-medicines-overlay"
+    class="modal-overlay"
+>
+
+    <div
+        class="modal-box expiring-medicines-modal recently-added-medicines-modal"
+    >
+
+        <div class="expiring-modal-header">
+
+            <div>
+
+                <h2>
+                    Recently Added Medicines
+                </h2>
+
+                <p>
+                    Medicines added within the last 30 days, ordered from newest to oldest.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                id="recently-added-medicines-close"
+                class="expiring-modal-close"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <div
+            id="all-recently-added-list"
+            class="expiring-medicine-grid"
+        ></div>
+
+    </div>
+
+</div>
+
+<div
+    id="expiring-medicines-overlay"
+    class="modal-overlay"
+>
 
                     </label>
 

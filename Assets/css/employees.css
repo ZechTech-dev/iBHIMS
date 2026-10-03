@@ -1048,3 +1048,10 @@ body.modal-open {
         min-height: 180px;
     }
 }
+
+/* Keep employee password fields to one right-side reveal eye. */
+.emp-modal .pw-wrap input[type="password"]::-ms-reveal,
+.emp-modal .pw-wrap input[type="password"]::-ms-clear {
+    display: none;
+}
+

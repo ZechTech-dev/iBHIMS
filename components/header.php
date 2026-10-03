@@ -22,4 +22,8 @@
 
 
     </div>
-</header>
+</header> 
+
+<?php if (function_exists('isLoggedIn') && isLoggedIn()): ?>
+<script src="/iBHIMS/Assets/js/session-timeout.js" defer></script>
+<?php endif; ?>

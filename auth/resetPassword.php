@@ -28,6 +28,8 @@ unset($_SESSION["reset_error"]);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
     <script src="/iBHIMS/Assets/js/text-size.js"></script>
+    <link rel="stylesheet" href="/iBHIMS/Assets/css/password-toggle.css">
+    <script src="/iBHIMS/Assets/js/password-toggle.js" defer></script>
 </head>
 
 <body>
@@ -53,7 +55,7 @@ unset($_SESSION["reset_error"]);
                 </a>
 
                 <h2 class="welcome-msg" id="resetTitle">Create a new password</h2>
-                <p class="forgot-description">Choose a new password with at least 8 characters.</p>
+                <p class="forgot-description">Use at least 8 characters (maximum 72 bytes), including uppercase and lowercase letters, a number and a symbol. No spaces. It must differ from your current password.</p>
 
                 <?php if ($error): ?>
                     <p class="form-error" role="alert" aria-live="assertive"><?php echo htmlspecialchars(

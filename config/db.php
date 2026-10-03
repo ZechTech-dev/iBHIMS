@@ -23,6 +23,8 @@ class Database
                 (int) $env("IBHIMS_DB_PORT", "3306"),
             );
             $this->connection->set_charset("utf8mb4");
+            require_once __DIR__ . "/medicine-status-schema.php";
+            ensureMedicineStatusSchema($this->connection);
         } catch (mysqli_sql_exception $error) {
             error_log("Database connection failed: " . $error->getMessage());
             if ($throwOnFailure) {

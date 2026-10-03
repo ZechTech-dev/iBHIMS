@@ -154,3 +154,5 @@ $current_page = basename($_SERVER['PHP_SELF']);
     })();
 </script>    
 <script src="/iBHIMS/Assets/js/notifications.js" defer></script>
+
+<script src="/iBHIMS/Assets/js/session-timeout.js" defer></script>

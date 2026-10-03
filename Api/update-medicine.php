@@ -49,7 +49,7 @@ try {
         }
         $stockUnits = (int) $stockUnits;
         $currentQuery = $connection->prepare(
-            "SELECT medicine_name, stock_units, reorder_level, status, expiration_date FROM medicines WHERE medicine_id = ? LIMIT 1 FOR UPDATE",
+            "SELECT medicine_name, stock_units, reorder_level, status, manual_expired, expiration_date FROM medicines WHERE medicine_id = ? LIMIT 1 FOR UPDATE",
         );
         if (!$currentQuery) {
             echo json_encode([
@@ -77,7 +77,7 @@ try {
             $currentMedicine["status"],
         );
         $stockUpdate = $connection->prepare(
-            "UPDATE medicines SET stock_units = ?, status = ? WHERE medicine_id = ?",
+            "UPDATE medicines SET stock_units = ?, status = ?, manual_expired = 0 WHERE medicine_id = ?",
         );
         if (!$stockUpdate) {
             echo json_encode([
@@ -178,8 +178,31 @@ try {
         ]);
         exit();
     } // Update medicine
-    // Keep the stored status synchronized with the month-based expiration and stock rules.
-    $status = medicineStockStatus($quantity, $reorder_level, $expiration_date, $status);
+    // The last edited control decides whether quantity or the dropdown drives the update.
+    $source = $_POST['status_source'] ?? ($status !== $medicine_exists['status'] ? 'manual' : 'unchanged');
+    $stockChanged = ($_POST['stock_changed'] ?? '0') === '1';
+    if (!in_array($source, ['manual', 'attributes', 'unchanged'], true)) {
+        throw new InvalidArgumentException('Invalid status update source.');
+    }
+
+    // Edit Medicine: Expired always stores the current month and year.
+    if ($source === 'manual' && $status === 'Expired') {
+        $currentMonth = new DateTimeImmutable('now', new DateTimeZone('Asia/Manila'));
+        $expiration_month = $currentMonth->format('Y-m');
+        $expiration_date = $expiration_month . '-01';
+    }
+
+    $attributesChanged = $quantity !== (int) $medicine_exists['stock_units']
+        || $reorder_level !== (int) $medicine_exists['reorder_level']
+        || $expiration_month !== medicineExpirationMonth($medicine_exists['expiration_date']);
+    $manualExpired = $source === 'manual' ? $status === 'Expired'
+        : (!$attributesChanged && $source !== 'attributes' && (bool) $medicine_exists['manual_expired']);
+    if ($source === 'manual') {
+        $quantity = medicineStockForManualStatus($status, $quantity, $reorder_level, $stockChanged);
+    }
+    // Expiration date debugged
+    $status = medicineStockStatus($quantity, $reorder_level, $expiration_date, $status, $manualExpired);
+    $manualExpired = (int) $manualExpired;
     $query = '
         UPDATE medicines
         SET
@@ -192,6 +215,7 @@ try {
             stock_units = ?,
             reorder_level = ?,
             expiration_date = ?,
+            manual_expired = ?,
             updated_at = CURRENT_TIMESTAMP
         WHERE medicine_id = ?
     ';
@@ -201,7 +225,7 @@ try {
         exit();
     }
     $stmt->bind_param(
-        "ssisssiisi",
+        "ssisssiisii",
         $medicine_name,
         $generic_name,
         $category_id,
@@ -211,6 +235,7 @@ try {
         $quantity,
         $reorder_level,
         $expiration_date,
+        $manualExpired,
         $medicine_id,
     );
     if (!$stmt->execute()) {
@@ -227,7 +252,7 @@ try {
         'medicine_name' => $medicine_name, 'generic_name' => $generic_name,
         'category_id' => $category_id, 'status' => $status, 'dosage' => $dosage,
         'unit' => $unit, 'stock_units' => $quantity, 'reorder_level' => $reorder_level,
-        'expiration_date' => $expiration_date,
+        'expiration_date' => $expiration_date, 'manual_expired' => $manualExpired,
     ];
     if (array_intersect_key($medicine_exists, $savedFields) != $savedFields) {
         recordActivityNotification($connection, 'medicine', $medicine_id, $medicine_name, 'edited');

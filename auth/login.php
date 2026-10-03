@@ -7,7 +7,7 @@ if (isset($_SESSION["user_id"])) {
     exit();
 }
 
-$loginError = $_SESSION["error"] ?? "";
+$loginError = isset($_GET["expired"]) ? "Session expired due to inactivity." : ($_SESSION["error"] ?? "");
 $oldUsername = $_SESSION["old_username"] ?? "";
 unset($_SESSION["error"], $_SESSION["old_username"]);
 ?>

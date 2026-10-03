@@ -68,13 +68,7 @@ try {
         inventoryJson(["success" => false, "message" => "Search text is too long."], 400);
     }
 
-    $statusExpression = "CASE
-        WHEN m.status = 'Inactive' THEN 'Inactive'
-        WHEN m.expiration_date IS NOT NULL AND LEFT(CAST(m.expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m') THEN 'Expired'
-        WHEN m.stock_units <= 0 THEN 'Out of Stock'
-        WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
-        ELSE 'In Stock'
-    END";
+    $statusExpression = medicineStatusSql('m');
 
     if (isset($_GET["medicine_id"])) {
         $medicineId = trim((string) $_GET["medicine_id"]);
@@ -114,10 +108,15 @@ try {
         medicineExpiringSoonSql(),
     );
 
-    $recentStock = inventoryRows(
+    $recentlyAddedMedicines = inventoryRows(
         $connection,
-        "SELECT count_date, counted_by, status, notes FROM stock_counts
-         ORDER BY count_date DESC, stock_count_id DESC LIMIT 10",
+        "SELECT m.medicine_id, m.medicine_name, m.generic_name,
+                {$statusExpression} AS status, m.created_at
+         FROM medicines m
+         WHERE m.status <> 'Inactive'
+           AND m.created_at IS NOT NULL
+           AND m.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+         ORDER BY m.created_at DESC, m.medicine_id DESC",
     );
 
     $conditions = [];
@@ -182,7 +181,7 @@ try {
             "out_of_stock" => (int) $totals["out_of_stock"],
             "expired" => (int) $totals["expired"],
         ],
-        "recent_stock" => $recentStock,
+        "recently_added_medicines" => $recentlyAddedMedicines,
         "expiring_medicines" => $expiringMedicines,
         "medicines" => $medicines,
         "pagination" => [
