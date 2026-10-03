@@ -27,11 +27,12 @@ try {
         : "NULL";
     $statement = $connection->prepare(
         'SELECT u.user_id, u.username, u.first_name, u.middle_name, u.last_name,
-                u.birth_date, u.sex, u.contact_no, u.address,
+                u.birth_date, u.sex, u.contact_no, u.address, u.purok_id, pu.purok_name,
                 u.profile_picture, ' .
             $createdAtColumn .
             ' AS created_at, r.role_name
          FROM users u JOIN roles r ON r.role_id = u.role_id
+         LEFT JOIN puroks pu ON pu.purok_id = u.purok_id
          WHERE u.user_id = ? LIMIT 1',
     );
     $userId = (int) $_SESSION["user_id"];
@@ -45,6 +46,9 @@ try {
         exit();
     }
 
+    $profile["purok_id"] = $profile["purok_id"] === null ? null : (int) $profile["purok_id"];
+    $profile["puroks"] = $connection->query("SELECT purok_id, purok_name FROM puroks ORDER BY purok_name")
+        ->fetch_all(MYSQLI_ASSOC);
     $profile["avatar_url"] = profilePictureUrl($profile["profile_picture"]);
     unset($profile["profile_picture"]);
     echo json_encode($profile);

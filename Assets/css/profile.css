@@ -907,10 +907,17 @@ main.layout {
   line-height: 1.5;
 }
 
-.edit-profile-modal .form-field input:disabled {
+.edit-profile-modal .form-field input:disabled,
+.edit-profile-modal .form-field select:disabled {
   background: #f1f4f2;
   color: #647269;
   cursor: not-allowed;
+}
+
+.edit-profile-modal .purok-help {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .edit-profile-modal .form-field input:focus,

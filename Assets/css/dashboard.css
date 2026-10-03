@@ -58,7 +58,7 @@ body {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.42fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.7fr) minmax(0, 1.2fr);
   grid-template-areas:
     "welcome stats date"
     "welcome stats consultations"
@@ -76,10 +76,10 @@ body {
 
 .dashboard-card {
   min-width: 0;
-  border: 1px solid #e0e9e3;
-  border-radius: 12px;
+  border: 1px solid #dce8df;
+  border-radius: var(--radius-lg);
   background: #fff;
-  box-shadow: 0 2px 3px rgba(31, 61, 42, 0.12);
+  box-shadow: var(--shadow);
 }
 
 .welcome-card {
@@ -261,7 +261,7 @@ body {
 .consultations-card {
   grid-area: consultations;
   min-height: 98px;
-  padding: 12px 14px;
+  padding: 16px 18px;
 }
 
 .card-heading {
@@ -346,7 +346,6 @@ body {
 
 .inventory-card {
   grid-area: inventory;
-  min-height: 347px;
   padding: 18px 20px 20px;
   border-color: #d6e6db;
   background: linear-gradient(180deg, #f8fcf9 0, #fff 125px);
@@ -445,6 +444,18 @@ body {
   border-left: 1px solid #dfe5e1;
 }
 
+.dashboard-table tbody tr,
+.dashboard-table tbody td {
+  transition: background-color 0.16s ease;
+}
+
+.dashboard-table tbody tr:hover,
+.dashboard-table tbody tr:focus-within,
+.dashboard-table tbody tr:hover td,
+.dashboard-table tbody tr:focus-within td {
+  background-color: #fafcfb;
+}
+
 .dashboard-table th:nth-child(1) {
   width: 65%;
 }
@@ -473,10 +484,6 @@ body {
 .inventory-table th + th,
 .inventory-table td + td {
   border-left: 0;
-}
-
-.inventory-table tbody tr:hover td {
-  background: #fbfefb;
 }
 
 .inventory-table th:nth-child(1) { width: 45%; }
@@ -567,17 +574,29 @@ body {
 }
 
 .service-card {
+  --service-blood: #e85a5a;
+  --service-prescription: #f2a33a;
+  --service-prenatal: #6095ed;
+  --service-family: #55ad78;
+  --service-immunization: #9b6bc4;
   grid-area: service;
-  min-height: 139px;
-  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+}
+
+.service-subtitle {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
 }
 
 .service-overview-body {
   display: flex;
   align-items: center;
-  gap: 18px;
-  min-height: 92px;
-  padding: 4px 2px;
+  gap: 16px;
+  flex: 1;
+  padding: 2px 0;
 }
 
 .donut-wrap {
@@ -588,32 +607,47 @@ body {
 }
 
 .donut-chart {
-  width: 82px;
-  height: 82px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
-  background: conic-gradient(
-    #dfe9e3 0 100%
-  ); /* default/empty ring, overwritten by JS per-service */
+  background: #eeeeee;
   position: relative;
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .donut-chart::after {
   content: "";
   position: absolute;
-  inset: 15px;
+  inset: 14px;
   background: var(--card-bg);
   border-radius: 50%;
 }
 
-.donut-chart.is-empty {
-  background: none;
-  border: 15px solid #dfe9e3;
-  border-right-color: #2e8b57;
+.donut-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.donut-chart.is-empty::after {
-  content: none;
+.donut-center strong {
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.donut-center span {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .donut-legend {
@@ -623,64 +657,66 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 6px;
 }
 
-.legend-row {
+.service-card .legend-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   min-width: 0;
   font-size: 12px;
   color: var(--ink);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.legend-dot {
+.service-card .legend-row:last-child {
+  border-bottom: 0;
+}
+
+.service-card .legend-dot {
   flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
 }
 
-.legend-label {
+.service-card .legend-dot.blood-sugar { background: var(--service-blood); }
+.service-card .legend-dot.prescription { background: var(--service-prescription); }
+.service-card .legend-dot.prenatal { background: var(--service-prenatal); }
+.service-card .legend-dot.family-planning { background: var(--service-family); }
+.service-card .legend-dot.child-immunization { background: var(--service-immunization); }
+
+.service-card .legend-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #4e5953;
+  color: var(--ink);
 }
 
-.legend-value {
+.service-card .legend-value {
   flex: 0 0 auto;
-  color: #8a938e;
-  font-size: 11px;
-}
-
-.legend-row.legend-total {
-  margin-top: 2px;
-  padding-top: 6px;
-  border-top: 1px solid var(--border);
-  font-weight: 700;
-}
-
-.legend-row.legend-total .legend-label {
-  color: var(--ink);
-}
-
-.legend-row.legend-total .legend-value {
-  color: var(--ink);
+  color: var(--ink-soft);
   font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .employees-card {
   grid-area: employees;
   min-height: 193px;
-  padding: 14px 10px 12px;
+  padding: 16px 18px;
 }
 
 .employees-card .card-heading {
-  padding: 0 2px;
+  margin-bottom: 12px;
 }
 
 @media (max-width: 1000px) {
@@ -707,9 +743,9 @@ body {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 840px) {
   .dashboard-page {
-    padding: 18px 14px 0;
+    padding: 20px clamp(14px, 3vw, 24px) 0;
   }
 
   .dashboard-grid {
@@ -777,6 +813,16 @@ body {
 
   .inventory-heading .dashboard-view-all {
     margin-top: 0;
+  }
+
+  .service-overview-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .donut-legend {
+    width: 100%;
   }
 
   .employees-card .card-heading,

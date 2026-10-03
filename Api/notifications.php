@@ -29,6 +29,8 @@ try {
     }
     while ($medicine = $lowStockResult->fetch_assoc()) {
         $notifications[] = [
+            "id" => "low-stock-" . (int) $medicine["medicine_id"],
+            "medicine_id" => (int) $medicine["medicine_id"],
             "type" => "low-stock",
             "title" => "Low stock: " . $medicine["medicine_name"],
             "message" =>
@@ -36,7 +38,7 @@ try {
                 " units remaining (reorder at " .
                 $medicine["reorder_level"] .
                 ").",
-            "href" => "/iBHIMS/pages/inventory.php",
+            "href" => "/iBHIMS/pages/inventory.php?medicine_id=" . (int) $medicine["medicine_id"],
         ];
     }
     $expiringSql = medicineExpiringSoonSql();
@@ -49,10 +51,12 @@ try {
     while ($medicine = $expiringResult->fetch_assoc()) {
         $months = (int) $medicine["months_left"];
         $notifications[] = [
+            "id" => "expiring-" . (int) $medicine["medicine_id"],
+            "medicine_id" => (int) $medicine["medicine_id"],
             "type" => "expiring",
             "title" => "Medicine expiring soon: " . $medicine["medicine_name"],
             "message" => $months === 0 ? "Expires this month." : "Expires next month.",
-            "href" => "/iBHIMS/pages/inventory.php",
+            "href" => "/iBHIMS/pages/inventory.php?medicine_id=" . (int) $medicine["medicine_id"],
         ];
     }
     $notifications = array_merge($notifications, recentActivityNotifications($connection));

@@ -750,6 +750,12 @@ body.modal-open {
     color: var(--muted);
 }
 
+.emp-modal #purok_id:disabled {
+    background: var(--gray);
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
 .pw-wrap {
     position: relative;
 }

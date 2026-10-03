@@ -25,7 +25,7 @@ try {
     $rows = $connection
         ->query(
             "SELECT medicine_id, medicine_name, generic_name, unit, stock_units, reorder_level, expiration_date, status, created_at
-        FROM medicines WHERE status <> 'Inactive' ORDER BY created_at DESC, medicine_id DESC LIMIT 10",
+        FROM medicines WHERE status <> 'Inactive' ORDER BY created_at DESC, medicine_id DESC LIMIT 8",
         )
         ->fetch_all(MYSQLI_ASSOC);
 

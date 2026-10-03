@@ -184,6 +184,62 @@ form a:focus-visible,
 .input-wrapper svg path {
   fill: #829387;
 }
+
+.input-wrapper .password-input {
+  padding-right: 54px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #607b69;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-toggle:hover {
+  background: #e9f3ec;
+  color: #24643d;
+}
+
+.password-toggle:focus-visible {
+  outline: 3px solid rgba(48, 126, 75, 0.35);
+  outline-offset: 2px;
+}
+
+.input-wrapper .password-toggle svg {
+  position: static;
+  width: 20px;
+  height: 20px;
+  transform: none;
+}
+
+.input-wrapper .password-toggle svg path,
+.input-wrapper .password-toggle svg circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.password-toggle .eye-slash {
+  display: none;
+}
+
+.password-toggle.is-visible .eye-slash {
+  display: block;
+}
+
 form a {
   width: fit-content;
   margin-top: -2px;

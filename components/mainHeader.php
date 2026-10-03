@@ -78,7 +78,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     </div>
 </div>
 
-<section class="notif-wrap" id="notifs" aria-hidden="true" aria-labelledby="notif-title">
+<section class="notif-wrap" id="notifs" aria-hidden="true" aria-labelledby="notif-title" data-user-id="<?= (int) ($_SESSION['user_id'] ?? 0) ?>">
     <div class="notifs">
         <div class="notif-panel-header">
             <div>

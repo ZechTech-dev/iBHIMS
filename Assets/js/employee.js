@@ -261,7 +261,7 @@ function syncPurokField() {
     if (!select) return;
     const bhw = role === 4;
     select.disabled = !bhw;
-    select.required = bhw;
+    select.required = false;
     if (!bhw) select.value = "";
 }
 

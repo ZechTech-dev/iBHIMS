@@ -34,6 +34,7 @@ const fields = {
   sex: document.getElementById("sex"),
   address: document.getElementById("address"),
   contact: document.getElementById("contact"),
+  purok: document.getElementById("purok"),
 };
 
 let profile = null;
@@ -137,6 +138,7 @@ function renderProfile() {
   displayValue("infoUsername", profile.username);
   displayValue("infoDob", formatDate(profile.birth_date));
   displayValue("infoAddress", profile.address);
+  displayValue("infoPurok", profile.purok_name || (String(profile.role_name).toUpperCase() === "BHW" ? "All Puroks" : null));
   displayValue("infoContact", profile.contact_no);
   renderAvatar();
 }
@@ -148,6 +150,13 @@ function fillForm() {
   fields.sex.value = profile.sex || "";
   fields.address.value = profile.address || "";
   fields.contact.value = profile.contact_no || "";
+  const isBhw = String(profile.role_name).trim().toUpperCase() === "BHW";
+  fields.purok.replaceChildren(new Option(isBhw ? "All Puroks" : "Not assigned", ""));
+  (profile.puroks || []).forEach((purok) => {
+    fields.purok.add(new Option(purok.purok_name, String(purok.purok_id)));
+  });
+  fields.purok.value = profile.purok_id == null ? "" : String(profile.purok_id);
+  fields.purok.disabled = !isBhw;
 }
 
 async function loadProfile() {
@@ -268,6 +277,7 @@ async function saveProfile() {
   body.set("sex", fields.sex.value);
   body.set("address", address);
   body.set("contactNumber", contact);
+  if (String(profile.role_name).trim().toUpperCase() === "BHW") body.set("purok_id", fields.purok.value);
   if (removeAvatar) body.set("removeAvatar", "1");
   if (selectedPhoto) {
     body.set("avatar", selectedPhoto);

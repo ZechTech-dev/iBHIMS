@@ -79,13 +79,40 @@ try {
     $connection = (new Database())->getConnection();
     $userId = (int) $_SESSION["user_id"];
     $current = $connection->prepare(
-        "SELECT first_name, middle_name, last_name, profile_picture FROM users WHERE user_id = ? LIMIT 1",
+        "SELECT u.first_name, u.middle_name, u.last_name, u.profile_picture, r.role_name
+         FROM users u JOIN roles r ON r.role_id = u.role_id WHERE u.user_id = ? LIMIT 1",
     );
     $current->bind_param("i", $userId);
     $current->execute();
     $user = $current->get_result()->fetch_assoc();
     if (!$user) {
         failProfileUpdate(404, "Profile not found.");
+    }
+
+    $isBhw = strtoupper(trim((string) $user["role_name"])) === "BHW";
+    $updatePurok = array_key_exists("purok_id", $_POST);
+    if ($updatePurok && !$isBhw) {
+        failProfileUpdate(403, "Only BHW users can change their purok.");
+    }
+    $purokId = null;
+    if ($updatePurok) {
+        if (!is_string($_POST["purok_id"])) {
+            failProfileUpdate(422, "Please select a valid purok.");
+        }
+        $requestedPurok = trim((string) $_POST["purok_id"]);
+        if ($requestedPurok !== "" && $requestedPurok !== "0") {
+            if (!ctype_digit($requestedPurok) || (int) $requestedPurok <= 0) {
+                failProfileUpdate(422, "Please select a valid purok.");
+            }
+            $purokId = (int) $requestedPurok;
+            $purokStatement = $connection->prepare("SELECT purok_id FROM puroks WHERE purok_id = ? LIMIT 1");
+            $purokStatement->bind_param("i", $purokId);
+            $purokStatement->execute();
+            if (!$purokStatement->get_result()->fetch_assoc()) {
+                failProfileUpdate(422, "Please select a valid purok.");
+            }
+            $purokStatement->close();
+        }
     }
 
     $existingName = trim(
@@ -125,20 +152,20 @@ try {
     try {
         $statement = $connection->prepare(
             'UPDATE users SET first_name = ?, middle_name = ?, last_name = ?, birth_date = ?, sex = ?,
-                    address = ?, contact_no = ?, profile_picture = ? WHERE user_id = ?',
+                    address = ?, contact_no = ?, profile_picture = ?' .
+                ($updatePurok ? ', purok_id = ?' : '') . ' WHERE user_id = ?',
         );
-        $statement->bind_param(
-            "ssssssssi",
-            $first,
-            $middle,
-            $last,
-            $dob,
-            $sex,
-            $address,
-            $contact,
-            $newPicture,
-            $userId,
-        );
+        if ($updatePurok) {
+            $statement->bind_param(
+                "ssssssssii",
+                $first, $middle, $last, $dob, $sex, $address, $contact, $newPicture, $purokId, $userId,
+            );
+        } else {
+            $statement->bind_param(
+                "ssssssssi",
+                $first, $middle, $last, $dob, $sex, $address, $contact, $newPicture, $userId,
+            );
+        }
         $statement->execute();
     } catch (Throwable $error) {
         if ($newFile !== null) {

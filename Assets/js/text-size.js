@@ -11,13 +11,33 @@
         // The control still works when browser storage is unavailable.
     }
 
+    function fitModalViewport() {
+        let scale = size / 100;
+        if (document.body) {
+            const probe = document.createElement('div');
+            probe.style.cssText = 'position:absolute;width:100px;height:100px;visibility:hidden;pointer-events:none';
+            document.body.appendChild(probe);
+            const measuredScale = probe.getBoundingClientRect().height / probe.offsetHeight;
+            probe.remove();
+            if (Number.isFinite(measuredScale) && measuredScale > 0) scale = measuredScale;
+        }
+
+        document.documentElement.style.setProperty('--text-size-viewport-width', `${Math.floor(window.innerWidth / scale)}px`);
+        document.documentElement.style.setProperty('--text-size-viewport-height', `${Math.floor(window.innerHeight / scale)}px`);
+    }
+
     function applySize() {
         document.documentElement.style.zoom = size === 100 ? '' : `${size}%`;
+        document.documentElement.toggleAttribute('data-text-zoomed', size !== 100);
+        fitModalViewport();
     }
 
     applySize();
+    window.addEventListener('resize', fitModalViewport);
+    window.visualViewport?.addEventListener('resize', fitModalViewport);
 
     function mountControl() {
+        fitModalViewport();
         const control = document.createElement('div');
         control.className = 'text-size-control';
         control.setAttribute('role', 'group');

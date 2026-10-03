@@ -161,54 +161,37 @@ async function loadRecentInventory() {
 
 function renderServiceOverview(services) {
   const donut = document.getElementById("service-donut");
-  const legend = document.getElementById("service-legend");
+  const types = [
+    { key: "blood sugar", id: "service-blood-sugar", color: "var(--service-blood)" },
+    { key: "prescription", id: "service-prescription", color: "var(--service-prescription)" },
+    { key: "pre natal", id: "service-prenatal", color: "var(--service-prenatal)" },
+    { key: "family planning", id: "service-family-planning", color: "var(--service-family)" },
+    { key: "child immunization", id: "service-child-immunization", color: "var(--service-immunization)" },
+  ];
+  const counts = new Map(types.map((type) => [type.key, 0]));
 
-  if (!services.length) {
-    donut.classList.add("is-empty");
-    donut.style.background = "none";
-    legend.innerHTML = '<li class="empty-state compact">No consultations recorded this month.</li>';
-    return;
-  }
+  services.forEach((service) => {
+    const name = String(service.name).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const key = name.startsWith("pre natal") ? "pre natal" : name;
+    if (counts.has(key)) counts.set(key, counts.get(key) + Number(service.total));
+  });
 
-  donut.classList.remove("is-empty");
+  const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  document.getElementById("service-total").textContent = total.toLocaleString();
+  donut.setAttribute("aria-label", `${total} consultations by service this month`);
 
-  const colors = ["#2e8b57", "#f2a83c", "#e05656", "#2e6fdb", "#8862b3", "#20a5a0"];
-  const total = services.reduce((sum, s) => sum + Number(s.total), 0);
-
-  // Build the conic-gradient stops for the donut ring
   let cursor = 0;
-  const stops = services
-    .map((s, index) => {
-      const start = cursor;
-      const pct = total ? (Number(s.total) / total) * 100 : 0;
-      cursor += pct;
-      return `${colors[index % colors.length]} ${start}% ${cursor}%`;
-    })
-    .join(", ");
-  donut.style.background = `conic-gradient(${stops})`;
-
-  // Build the legend, plus a running total row
-  const rows = services
-    .map((s, index) => {
-      const pct = total ? Math.round((Number(s.total) / total) * 100) : 0;
-      return `
-      <li class="legend-row">
-        <span class="legend-dot" style="background:${colors[index % colors.length]}"></span>
-        <span class="legend-label">${escapeHtml(s.name)}</span>
-        <span class="legend-value">${s.total} (${pct}%)</span>
-      </li>
-    `;
-    })
-    .join("");
-
-  legend.innerHTML =
-    rows +
-    `
-    <li class="legend-row legend-total">
-      <span class="legend-label">Total Consultations</span>
-      <span class="legend-value">${total}</span>
-    </li>
-  `;
+  const stops = [];
+  types.forEach((type) => {
+    const count = counts.get(type.key);
+    const percent = total ? (count / total) * 100 : 0;
+    document.getElementById(type.id).textContent = `${count.toLocaleString()} (${Math.round(percent)}%)`;
+    if (count) {
+      stops.push(`${type.color} ${cursor}% ${cursor + percent}%`);
+      cursor += percent;
+    }
+  });
+  donut.style.background = total ? `conic-gradient(${stops.join(", ")})` : "#eeeeee";
 }
 
 function renderEmployees(employees) {

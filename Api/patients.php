@@ -450,12 +450,18 @@ function paged(
     string $sql,
     callable $map,
     bool $byType = false,
+    int $patientId = 0,
 ): array {
     $page = max(1, (int) ($req["page"] ?? 1));
     $per = min(50, max(1, (int) ($req["per_page"] ?? 8)));
     $typeName = $byType ? TYPES[(string) ($req["type"] ?? "")] ?? "" : "";
 
     [$w, $t, $p] = searchSql(trim($req["q"] ?? ""), (int) ($req["purok_id"] ?? 0), $typeName);
+    if ($patientId > 0) {
+        $w .= " AND p.patient_id = ?";
+        $t .= "i";
+        $p[] = $patientId;
+    }
 
     $total = (int) one("SELECT COUNT(*) AS n FROM $countFrom WHERE $base$w", $t, $p)["n"];
     $rows = all(str_replace("{W}", $w, $sql) . " LIMIT ? OFFSET ?", $t . "ii", [
@@ -574,7 +580,7 @@ function masterlist(array $req): array
         "last_status" => $r["last_status"],
     ] + person($r);
 
-    return paged($req, "patients p", "p.is_archived = 0", $sql, $map);
+    return paged($req, "patients p", "p.is_archived = 0", $sql, $map, false, (int) ($req["patient_id"] ?? 0));
 }
 
 function viewPatient(int $id): array

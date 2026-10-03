@@ -13,6 +13,22 @@
   let notifications = [];
   let loading = false;
   let loaded = false;
+  const dismissedKey = `ibhims-dismissed-activity-${notificationPanel?.dataset.userId || "0"}`;
+  const handledKey = `ibhims-handled-medicine-${notificationPanel?.dataset.userId || "0"}`;
+  const readStoredIds = (key, pattern) => {
+    try {
+      const ids = JSON.parse(window.localStorage.getItem(key) || "[]");
+      return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === "string" && pattern.test(id)) : []);
+    } catch {
+      return new Set();
+    }
+  };
+  const readDismissed = () => readStoredIds(dismissedKey, /^activity-\d+$/);
+  const readHandled = () => readStoredIds(handledKey, /^(?:activity|low-stock|expiring)-\d+$/);
+  let dismissedNotifications = readDismissed();
+  let handledMedicines = readHandled();
+  const pendingMedicineIds = new Set();
+  let medicineActionVersion = 0;
 
   const icons = {
     box: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>',
@@ -32,6 +48,26 @@
     "follow-up-overdue": { label: "Overdue", icon: "alert" },
   };
   const isActivity = (notification) => !!types[notification.type]?.activity;
+  const isMedicineNotification = (notification) =>
+    notification.type === "inventory-activity" || notification.type === "low-stock" || notification.type === "expiring";
+  const isMedicineAdded = (notification) => notification.type === "inventory-activity" && notification.action === "added";
+  const isDismissible = (notification) => isActivity(notification) && (!isMedicineNotification(notification) || isMedicineAdded(notification));
+  const updateBadge = () => {
+    if (!notificationBadge) return;
+    notificationBadge.textContent = notifications.length > 99 ? "99+" : String(notifications.length);
+    notificationBadge.hidden = notifications.length === 0;
+  };
+  const dismissNotification = (notification) => {
+    if (!isDismissible(notification) || !notification.id || dismissedNotifications.has(notification.id)) return;
+    dismissedNotifications.add(notification.id);
+    try {
+      window.localStorage.setItem(dismissedKey, JSON.stringify([...dismissedNotifications]));
+    } catch {
+      // Keep the dismissed state for this page if browser storage is unavailable.
+    }
+    notifications = notifications.filter((item) => item.id !== notification.id);
+    updateBadge();
+  };
   const icon = (name, className = "notif-symbol") => {
     const element = document.createElement("span");
     element.className = className;
@@ -129,6 +165,19 @@
         item.className = `notif-item${types[notification.type] ? ` notif-${notification.type}` : ""}`;
         item.href = notification.href;
         item.dataset.notifKey = notification.id || `${notification.type}:${notification.title}`;
+        if (isDismissible(notification)) {
+          item.addEventListener("click", (event) => {
+            const standardClick = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+            if (standardClick) event.preventDefault();
+            dismissNotification(notification);
+            if (standardClick) {
+              renderNotifications();
+              window.location.assign(item.href);
+            } else {
+              window.setTimeout(renderNotifications, 0);
+            }
+          });
+        }
         const copy = document.createElement("span");
         copy.className = "notif-copy";
         const title = document.createElement("strong");
@@ -174,6 +223,7 @@
   async function loadNotifications(showLoading = false) {
     if (!notificationList || loading) return;
     loading = true;
+    const requestVersion = medicineActionVersion;
     notificationList.setAttribute("aria-busy", "true");
     if (refreshButton) refreshButton.disabled = true;
     if (status) status.textContent = "Updating…";
@@ -187,13 +237,29 @@
       if (!response.ok) throw new Error("Unable to load notifications.");
       const data = await response.json();
       if (!data.success) throw new Error(data.message || "Unable to load notifications.");
-      notifications = data.notifications || [];
-      loaded = true;
-      if (notificationBadge) {
-        notificationBadge.textContent =
-          notifications.length > 99 ? "99+" : String(notifications.length);
-        notificationBadge.hidden = notifications.length === 0;
+      const latest = data.notifications || [];
+      dismissedNotifications = new Set([...dismissedNotifications, ...readDismissed()]);
+      const visibleIds = new Set(latest.filter(isDismissible).map((notification) => notification.id));
+      dismissedNotifications = new Set([...dismissedNotifications].filter((id) => visibleIds.has(id)));
+      handledMedicines = new Set([...handledMedicines, ...readHandled()]);
+      const visibleMedicineIds = new Set(latest.filter(isMedicineNotification).map((notification) => notification.id));
+      handledMedicines = new Set([...handledMedicines].filter((id) => visibleMedicineIds.has(id)));
+      if (requestVersion === medicineActionVersion && pendingMedicineIds.size) {
+        latest.filter((notification) => isMedicineNotification(notification) && pendingMedicineIds.has(String(notification.medicine_id)))
+          .forEach((notification) => handledMedicines.add(notification.id));
+        pendingMedicineIds.clear();
       }
+      try {
+        window.localStorage.setItem(dismissedKey, JSON.stringify([...dismissedNotifications]));
+        window.localStorage.setItem(handledKey, JSON.stringify([...handledMedicines]));
+      } catch {
+        // The in-memory set still prevents duplicates during this page visit.
+      }
+      notifications = latest.filter((notification) =>
+        !dismissedNotifications.has(notification.id)
+        && (!isMedicineNotification(notification) || !handledMedicines.has(notification.id)));
+      loaded = true;
+      updateBadge();
       renderNotifications();
       if (status) status.textContent = "Updated just now";
     } catch (error) {
@@ -203,6 +269,7 @@
       loading = false;
       notificationList.setAttribute("aria-busy", "false");
       if (refreshButton) refreshButton.disabled = false;
+      if (pendingMedicineIds.size && requestVersion !== medicineActionVersion) loadNotifications();
     }
   }
 
@@ -222,6 +289,26 @@
     notificationList.scrollTop = 0;
   }));
   document.addEventListener("notifications:refresh", () => loadNotifications());
+  document.addEventListener("notifications:medicine-handled", (event) => {
+    const medicineId = String(event.detail?.medicineId ?? "");
+    if (!/^[1-9]\d*$/.test(medicineId)) return;
+    const matching = notifications.filter((notification) =>
+      isMedicineNotification(notification) && String(notification.medicine_id) === medicineId);
+    matching.forEach((notification) => handledMedicines.add(notification.id));
+    if (matching.length) {
+      try {
+        window.localStorage.setItem(handledKey, JSON.stringify([...handledMedicines]));
+      } catch {
+        // Keep the handled state for this page if browser storage is unavailable.
+      }
+      notifications = notifications.filter((notification) => !matching.includes(notification));
+      updateBadge();
+      renderNotifications();
+    }
+    pendingMedicineIds.add(medicineId);
+    medicineActionVersion++;
+    loadNotifications();
+  });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadNotifications();
   });

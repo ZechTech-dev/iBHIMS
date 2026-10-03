@@ -243,16 +243,25 @@ requireLogin();
 
                 </div>
 
-                <p class="empty-state">Consultations this month</p>
+                <p class="service-subtitle">Consultations this month</p>
 
                 <div class="service-overview-body" id="service-overview-body">
 
                     <div class="donut-wrap">
-                        <div class="donut-chart" id="service-donut" role="img" aria-label="Consultations by service"></div>
+                        <div class="donut-chart" id="service-donut" role="img" aria-label="0 consultations by service">
+                            <div class="donut-center" aria-hidden="true">
+                                <strong id="service-total">0</strong>
+                                <span>Total</span>
+                            </div>
+                        </div>
                     </div>
 
                     <ul class="donut-legend" id="service-legend">
-                        <li class="empty-state compact">Loading services...</li>
+                        <li class="legend-row"><span class="legend-label"><span class="legend-dot blood-sugar"></span>Blood Sugar</span><span class="legend-value" id="service-blood-sugar">0 (0%)</span></li>
+                        <li class="legend-row"><span class="legend-label"><span class="legend-dot prescription"></span>Prescription</span><span class="legend-value" id="service-prescription">0 (0%)</span></li>
+                        <li class="legend-row"><span class="legend-label"><span class="legend-dot prenatal"></span>Pre-Natal</span><span class="legend-value" id="service-prenatal">0 (0%)</span></li>
+                        <li class="legend-row"><span class="legend-label"><span class="legend-dot family-planning"></span>Family Planning</span><span class="legend-value" id="service-family-planning">0 (0%)</span></li>
+                        <li class="legend-row"><span class="legend-label"><span class="legend-dot child-immunization"></span>Child Immunization</span><span class="legend-value" id="service-child-immunization">0 (0%)</span></li>
                     </ul>
 
                 </div>
