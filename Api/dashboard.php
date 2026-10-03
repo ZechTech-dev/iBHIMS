@@ -69,7 +69,7 @@ try {
         ->fetch_all(MYSQLI_ASSOC);
 
     $employees = [];
-    if (hasAnyRole(["ADMIN", "SUPERADMIN"])) {
+    if (hasAnyRole(["ADMIN", "SUPERADMIN", "BHW", "BARANGAYCAPTAIN"])) {
         $employees = $connection
             ->query(
                 "SELECT CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, 'Not Stated'), u.last_name) AS name, u.status, r.role_name AS position
