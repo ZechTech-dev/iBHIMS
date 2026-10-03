@@ -37,7 +37,7 @@ requireLogin();
                 <p>Centralized Health overview for Barangay Magtanggol</p>
             </div>
 
-            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
+            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN", "BARANGAYCAPTAIN"])): ?>
                 <button type="button" class="landing-photo-button" id="manage-landing-photos-button">
                     Manage Landing Page Photos
                 </button>
@@ -49,7 +49,7 @@ requireLogin();
 
         </div>
 
-        <section class="dashboard-grid<?= hasAnyRole(["ADMIN", "SUPERADMIN"]) ? "" : " dashboard-grid--no-employees" ?>" id="dashboard-content" aria-busy="true">
+        <section class="dashboard-grid<?= hasAnyRole(["ADMIN", "SUPERADMIN","BARANGAYCAPTAIN"]) ? "" : " dashboard-grid--no-employees" ?>" id="dashboard-content" aria-busy="true">
 
                  <!-- WELCOME CARD -->
 
@@ -164,10 +164,11 @@ requireLogin();
                         Recent Consultations
                     </h2>
 
+                    <?php if (!hasAnyRole(["BARANGAYCAPTAIN"])): ?>
                     <a class="dashboard-view-all" href="../pages/patients.php">
                         View Patients <span aria-hidden="true">&rarr;</span>
                     </a>
-
+                    <?php endif; ?>
                 </div>
 
                 <div
@@ -194,9 +195,11 @@ requireLogin();
                         <p>Latest additions to the medical inventory</p>
                     </div>
 
+                    <?php if (!hasAnyRole(["BARANGAYCAPTAIN"])): ?>
                     <a class="dashboard-view-all" href="../pages/inventory.php">
                         View all inventory <span aria-hidden="true">&rarr;</span>
                     </a>
+                    <?php endif; ?>
 
                 </div>
 
@@ -270,7 +273,7 @@ requireLogin();
 
                  <!-- EMPLOYEES -->
 
-            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN"])): ?>
+            <?php if (hasAnyRole(["ADMIN", "SUPERADMIN", "BARANGAYCAPTAIN"])): ?>
             <article class="dashboard-card employees-card">
 
                 <div class="card-heading">
@@ -279,9 +282,11 @@ requireLogin();
                         Employees
                     </h2>
 
+                    <?php if (!hasAnyRole(["BARANGAYCAPTAIN"])): ?>
                     <a class="dashboard-view-all" href="../pages/employees.php">
                         View all employees <span aria-hidden="true">&rarr;</span>
                     </a>
+                    <?php endif; ?>
 
                 </div>
 
