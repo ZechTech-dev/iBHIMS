@@ -50,8 +50,7 @@
   const isActivity = (notification) => !!types[notification.type]?.activity;
   const isMedicineNotification = (notification) =>
     notification.type === "inventory-activity" || notification.type === "low-stock" || notification.type === "expiring";
-  const isMedicineAdded = (notification) => notification.type === "inventory-activity" && notification.action === "added";
-  const isDismissible = (notification) => isActivity(notification) && (!isMedicineNotification(notification) || isMedicineAdded(notification));
+  const isDismissible = (notification) => isActivity(notification);
   const updateBadge = () => {
     if (!notificationBadge) return;
     notificationBadge.textContent = notifications.length > 99 ? "99+" : String(notifications.length);
