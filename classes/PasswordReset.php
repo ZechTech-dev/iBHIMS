@@ -1,6 +1,7 @@
 <?php
 // Manage password reset.
 require_once __DIR__ . '/../config/schema-bootstrap.php';
+require_once __DIR__ . '/password-policy.php';
 
 class PasswordReset
 {
@@ -154,29 +155,33 @@ class PasswordReset
             return false;
         }
 
-        $password_hash = password_hash($password, PASSWORD_DEFAULT);
-
-        $query = "UPDATE users
-                  SET password_hash = ?
-                  WHERE user_id = ?";
-
-        $stmt = $this->connection->prepare($query);
-
-        if (!$stmt) {
-            return false;
-        }
-
-        $stmt->bind_param("si", $password_hash, $user_id);
-
-        if (!$stmt->execute()) {
+        if ($error = passwordValidationError($password)) throw new InvalidArgumentException($error);
+        // Lock the account so a simultaneous reset cannot bypass the old-password check.
+        $this->connection->begin_transaction();
+        try {
+            $stmt = $this->connection->prepare('SELECT password_hash FROM users WHERE user_id = ? FOR UPDATE');
+            $stmt->bind_param('i', $user_id);
+            $stmt->execute();
+            $user = $stmt->get_result()->fetch_assoc();
             $stmt->close();
-            return false;
+            if (!$user) {
+                $this->connection->rollback();
+                return false;
+            }
+            if (password_verify($password, $user['password_hash'])) {
+                throw new InvalidArgumentException('Your new password must be different from your current password.');
+            }
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $this->connection->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?');
+            $stmt->bind_param('si', $hash, $user_id);
+            $stmt->execute();
+            $updated = $stmt->affected_rows === 1;
+            $stmt->close();
+            $this->connection->commit();
+            return $updated;
+        } catch (Throwable $error) {
+            $this->connection->rollback();
+            throw $error;
         }
-
-        // A successful password reset must update exactly one existing user.
-        $updated = $stmt->affected_rows === 1;
-        $stmt->close();
-
-        return $updated;
     }
 }

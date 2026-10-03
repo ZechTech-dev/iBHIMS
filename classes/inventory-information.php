@@ -39,16 +39,13 @@ public function getExpiringMedicine()
     // Get statistics
     public function getStatistics()
     {
+        $statusExpression = medicineStatusSql();
         $query = "SELECT COUNT(*) AS total,
                     COALESCE(SUM(CASE WHEN display_status = 'In Stock' THEN 1 ELSE 0 END), 0) AS in_stock,
                     COALESCE(SUM(CASE WHEN display_status = 'Low Stock' THEN 1 ELSE 0 END), 0) AS low_stock,
                     COALESCE(SUM(CASE WHEN display_status = 'Out of Stock' THEN 1 ELSE 0 END), 0) AS out_of_stock,
                     COALESCE(SUM(CASE WHEN display_status = 'Expired' THEN 1 ELSE 0 END), 0) AS expired
-                FROM (SELECT CASE
-                    WHEN (expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')) THEN 'Expired'
-                    WHEN stock_units <= 0 THEN 'Out of Stock'
-                    WHEN stock_units <= reorder_level THEN 'Low Stock'
-                    ELSE 'In Stock' END AS display_status
+                FROM (SELECT {$statusExpression} AS display_status
                     FROM medicines WHERE status <> 'Inactive') inventory";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
@@ -59,13 +56,11 @@ public function getExpiringMedicine()
     // Get all medicine
     public function getAllMedicine($limit, $offset, $category_id = '', $search = '')
 {
+    $statusExpression = medicineStatusSql('m');
     $query = "SELECT
                 m.medicine_name,
                 c.category_name AS category,
-                CASE WHEN (m.expiration_date IS NOT NULL AND LEFT(CAST(m.expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')) THEN 'Expired'
-                     WHEN m.stock_units <= 0 THEN 'Out of Stock'
-                     WHEN m.stock_units <= m.reorder_level THEN 'Low Stock'
-                     ELSE 'In Stock' END AS status,
+                {$statusExpression} AS status,
                 m.stock_units,
                 m.expiration_date
             FROM medicines m
@@ -165,7 +160,7 @@ public function getExpiringMedicine()
     public function Low_Stock()
     {
 
-        $query = "SELECT COUNT(*) AS low_stock FROM medicines WHERE status <> 'Inactive' AND (stock_units > 0 AND stock_units <= reorder_level AND (expiration_date IS NULL OR LEFT(CAST(expiration_date AS CHAR), 7) >= DATE_FORMAT(CURDATE(), '%Y-%m')))";
+        $query = "SELECT COUNT(*) AS low_stock FROM medicines WHERE status <> 'Inactive' AND (stock_units > 0 AND stock_units <= reorder_level AND (expiration_date IS NULL OR LEFT(CAST(expiration_date AS CHAR), 7) > DATE_FORMAT(CURDATE(), '%Y-%m')))";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -178,7 +173,7 @@ public function getExpiringMedicine()
     {
 
         $query = "SELECT COUNT(*) AS expiring FROM medicines
-        WHERE status <> 'Inactive' AND ((expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m')))";
+        WHERE status <> 'Inactive' AND ((expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) <= DATE_FORMAT(CURDATE(), '%Y-%m')))";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -186,11 +181,17 @@ public function getExpiringMedicine()
         return $data_row['expiring'];
     }
 
-    // Recent counts
+    // Recently added medicines
     public function Recent_Counts()
     {
 
-        $query = "SELECT count_date, counted_by, status, notes FROM stock_counts ORDER BY count_date DESC, stock_count_id DESC LIMIT 10";
+        $statusExpression = medicineStatusSql('m');
+        $query = "SELECT m.medicine_id, m.medicine_name, m.generic_name, {$statusExpression} AS status, m.created_at
+                  FROM medicines m
+                  WHERE m.status <> 'Inactive'
+                    AND m.created_at IS NOT NULL
+                    AND m.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                  ORDER BY m.created_at DESC, m.medicine_id DESC";
         $stmt = $this->connection->prepare($query);
         $stmt->execute();
         return $stmt->get_result();

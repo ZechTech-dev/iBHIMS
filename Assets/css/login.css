@@ -421,3 +421,10 @@ form a:hover {
   background-size: 600% 600%;
   animation: loginBg 10s ease-in-out infinite;
 }
+
+/* Hide the browser reveal control when the login field already has the iBHIMS eye. */
+.input-wrapper .password-input[type="password"]::-ms-reveal,
+.input-wrapper .password-input[type="password"]::-ms-clear {
+  display: none;
+}
+

@@ -43,10 +43,10 @@ try {
     if (isset($_POST["delete_all_expired"]) && $_POST["delete_all_expired"] === "1") {
         try {
             $connection->query(
-                "UPDATE medicines SET status = 'Expired' WHERE expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) < DATE_FORMAT(CURDATE(), '%Y-%m') AND status NOT IN ('Inactive', 'Expired')",
+                "UPDATE medicines SET status = 'Expired' WHERE status <> 'Inactive' AND (manual_expired = 1 OR (expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) <= DATE_FORMAT(CURDATE(), '%Y-%m'))) AND status <> 'Expired'",
             );
             $result = $connection->query(
-                "SELECT medicine_id, medicine_name, status FROM medicines WHERE status = 'Expired' FOR UPDATE",
+                "SELECT medicine_id, medicine_name, status FROM medicines WHERE status <> 'Inactive' AND (manual_expired = 1 OR (expiration_date IS NOT NULL AND LEFT(CAST(expiration_date AS CHAR), 7) <= DATE_FORMAT(CURDATE(), '%Y-%m'))) FOR UPDATE",
             );
             if (!$result) {
                 throw new Exception("Unable to retrieve expired medicines.");

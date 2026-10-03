@@ -529,7 +529,7 @@ body {
 }
 
 .expired-stat-value-row {
-  display: flex;
+  display: grid;
   align-items: center;
   gap: 8px;
 }
@@ -1851,3 +1851,96 @@ body.modal-open {
     transform: none;
   }
 }
+
+/* Recently Added Medicines: match the Expiring Soon card and View All modal. */
+.recent-stock .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.recent-stock .card-header .card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.recent-stock .view-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.recent-stock .view-all-btn:hover {
+  text-decoration: underline;
+}
+
+.recent-stock .view-all-btn:focus {
+  outline: none;
+}
+
+#recently-added-medicines-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.45);
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+}
+
+#recently-added-medicines-overlay.open {
+  display: flex;
+}
+
+#recently-added-medicines-overlay .recently-added-medicines-modal {
+  width: min(1100px, 100%);
+  max-width: 1100px;
+  max-height: min(680px, 88vh);
+  box-sizing: border-box;
+}
+
+#recently-added-medicines-overlay .expiring-medicine-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#recently-added-medicines-overlay .recently-added-medicine-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#recently-added-medicines-overlay .recently-added-medicine-item .pill {
+  width: fit-content;
+  margin-top: 2px;
+}
+
+@media (max-width: 800px) {
+  #recently-added-medicines-overlay .expiring-medicine-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #recently-added-medicines-overlay {
+    padding: 12px;
+  }
+
+  #recently-added-medicines-overlay .expiring-medicine-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

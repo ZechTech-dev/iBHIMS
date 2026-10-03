@@ -116,6 +116,7 @@ if (!in_array($role, $allowedRoles, true)) {
 }
 
 session_regenerate_id(true);
+$_SESSION["last_activity"] = time();
 
 $_SESSION["user"] = $user["username"];
 $_SESSION["user_id"] = $user["user_id"];

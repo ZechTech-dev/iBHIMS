@@ -64,7 +64,12 @@ $categoryId = (int) $categoryId;
 $quantity = (int) $quantityText;
 $reorderLevel = (int) $reorderText;
 $expirationDate = $expirationMonth . "-01";
-$status = medicineStockStatus($quantity, $reorderLevel, $expirationDate, $status);
+$manualExpired = (int) (($_POST['status_source'] ?? '') === 'manual' && $status === 'Expired');
+$stockChanged = ($_POST['stock_changed'] ?? '0') === '1';
+if (($_POST['status_source'] ?? '') === 'manual') {
+    $quantity = medicineStockForManualStatus($status, $quantity, $reorderLevel, $stockChanged);
+}
+$status = medicineStockStatus($quantity, $reorderLevel, $expirationDate, $status, (bool) $manualExpired);
 
 try {
     $connection = (new Database())->getConnection();
@@ -82,11 +87,11 @@ try {
 
     $connection->begin_transaction();
     $statement = $connection->prepare(
-        'INSERT INTO medicines (medicine_name, generic_name, category_id, status, dosage, unit, stock_units, reorder_level, expiration_date)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO medicines (medicine_name, generic_name, category_id, status, dosage, unit, stock_units, reorder_level, expiration_date, manual_expired)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     );
     $statement->bind_param(
-        "ssisssiis",
+        "ssisssiisi",
         $medicineName,
         $genericName,
         $categoryId,
@@ -96,6 +101,7 @@ try {
         $quantity,
         $reorderLevel,
         $expirationDate,
+        $manualExpired,
     );
     $statement->execute();
     $medicineId = (int) $connection->insert_id;

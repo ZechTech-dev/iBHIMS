@@ -55,7 +55,7 @@ try {
             "medicine_id" => (int) $medicine["medicine_id"],
             "type" => "expiring",
             "title" => "Medicine expiring soon: " . $medicine["medicine_name"],
-            "message" => $months === 0 ? "Expires this month." : "Expires next month.",
+            "message" => "Expires next month.",
             "href" => "/iBHIMS/pages/inventory.php?medicine_id=" . (int) $medicine["medicine_id"],
         ];
     }

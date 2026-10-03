@@ -84,7 +84,7 @@ async function loadInventory() {
 
     updateStockOverview(result.stock_overview);
 
-    renderRecentStock(result.recent_stock);
+    renderRecentlyAddedMedicines(result.recently_added_medicines);
 
     renderExpiringMedicines(result.expiring_medicines);
 
@@ -236,9 +236,13 @@ function updateStockOverview(data) {
   }
 }
 
-// render recent stock
-function renderRecentStock(records) {
-  const container = document.getElementById("recent-stock-list");
+let recentlyAddedMedicinesData = [];
+
+// render recently added medicines
+function renderRecentlyAddedMedicines(records) {
+  recentlyAddedMedicinesData = Array.isArray(records) ? records : [];
+
+  const container = document.getElementById("recently-added-list");
 
   if (!container) {
     return;
@@ -248,91 +252,140 @@ function renderRecentStock(records) {
 
   if (!records || records.length === 0) {
     container.innerHTML = `
-
-            <li>
-
-                <div class="stock-count-info">
-
-                    <p class="stock-count-title">
-                        No stock counts found.
-                    </p>
-
-                </div>
-
-            </li>
-
-        `;
-
+      <li>
+        <div class="stock-count-info">
+          <p class="stock-count-title">No recently added medicines.</p>
+        </div>
+      </li>
+    `;
     return;
   }
 
-  records.forEach((row) => {
-    let pillClass = "pill-yellow";
+  records.slice(0, 3).forEach((row) => {
+    let pillClass = "pill-green";
+    if (row.status === "Low Stock") pillClass = "pill-yellow";
+    if (row.status === "Out of Stock" || row.status === "Expired") pillClass = "pill-red";
 
-    if (row.status === "Completed") {
-      pillClass = "pill-green";
-    } else if (row.status === "Cancelled") {
-      pillClass = "pill-red";
-    }
+    const createdAt = row.created_at ? new Date(String(row.created_at).replace(" ", "T")) : null;
+    const createdLabel = createdAt && !Number.isNaN(createdAt.getTime())
+      ? createdAt.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
+      : "Date unavailable";
 
     const li = document.createElement("li");
-
     li.innerHTML = `
-
-            <div class="stock-count-icon">
-
-                <svg
-                    viewBox="0 0 24 24"
-                    width="16"
-                    height="16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                >
-
-                    <rect
-                        x="3"
-                        y="4"
-                        width="18"
-                        height="18"
-                        rx="2"
-                    />
-
-                    <path
-                        d="M16 2v4M8 2v4M3 10h18"
-                    />
-
-                </svg>
-
-            </div>
-
-            <div class="stock-count-info">
-
-                <p class="stock-count-title">
-                    ${escapeHTML(row.count_date ?? "")}
-                </p>
-
-                <p class="stock-count-sub">
-                    Counted by:
-                    ${escapeHTML(row.counted_by ?? "")}
-                </p>
-
-                <p class="stock-count-sub">
-                    Notes:
-                    ${escapeHTML(row.notes ?? "")}
-                </p>
-
-            </div>
-
-            <span class="pill ${pillClass}">
-
-                ${escapeHTML(row.status ?? "")}
-
-            </span>
-
-        `;
-
+      <div class="stock-count-icon">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+      </div>
+      <div class="stock-count-info">
+        <p class="stock-count-title">${escapeHTML(row.medicine_name ?? "")}</p>
+        <p class="stock-count-sub">${escapeHTML(row.generic_name ?? "")}</p>
+        <p class="stock-count-sub">Added: ${escapeHTML(createdLabel)}</p>
+      </div>
+      <span class="pill ${pillClass}">${escapeHTML(row.status ?? "")}</span>
+    `;
     container.appendChild(li);
+  });
+}
+
+function recentlyAddedStatusClass(status) {
+  if (status === "Low Stock") return "pill-yellow";
+  if (status === "Out of Stock" || status === "Expired") return "pill-red";
+  return "pill-green";
+}
+
+function formatRecentlyAddedDate(value) {
+  const createdAt = value ? new Date(String(value).replace(" ", "T")) : null;
+
+  return createdAt && !Number.isNaN(createdAt.getTime())
+    ? createdAt.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : "Date unavailable";
+}
+
+// render all recently added medicines inside the View All modal
+function renderAllRecentlyAddedMedicines() {
+  const container = document.getElementById("all-recently-added-list");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (!recentlyAddedMedicinesData.length) {
+    container.innerHTML = `
+      <div class="no-expiring-medicines">
+        <p>No recently added medicines.</p>
+      </div>
+    `;
+    return;
+  }
+
+  recentlyAddedMedicinesData.forEach((medicine) => {
+    const card = document.createElement("div");
+    card.className = "expiring-medicine-item recently-added-medicine-item";
+
+    card.innerHTML = `
+      <div class="expiring-medicine-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"></path>
+        </svg>
+      </div>
+
+      <div class="expiring-medicine-info">
+        <h3>${escapeHTML(medicine.medicine_name ?? "")}</h3>
+        <p class="expiring-medicine-date">
+          ${escapeHTML(medicine.generic_name || "No generic name")}
+        </p>
+        <p class="expiring-medicine-date">
+          Added: ${escapeHTML(formatRecentlyAddedDate(medicine.created_at))}
+        </p>
+        <span class="pill ${recentlyAddedStatusClass(medicine.status)}">
+          ${escapeHTML(medicine.status ?? "")}
+        </span>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+// setup recently added medicines modal using the Expiring Soon interaction pattern
+function setupRecentlyAddedMedicinesModal() {
+  const viewButton = document.getElementById("view-recently-added-btn");
+  const overlay = document.getElementById("recently-added-medicines-overlay");
+  const closeButton = document.getElementById("recently-added-medicines-close");
+  const list = document.getElementById("all-recently-added-list");
+
+  if (!viewButton || !overlay || !closeButton || !list) return;
+
+  function openModal() {
+    renderAllRecentlyAddedMedicines();
+    overlay.classList.add("open");
+    document.body.classList.add("modal-open");
+    closeButton.focus();
+  }
+
+  function closeModal() {
+    overlay.classList.remove("open");
+    document.body.classList.remove("modal-open");
+    viewButton.focus();
+  }
+
+  viewButton.addEventListener("click", openModal);
+  closeButton.addEventListener("click", closeModal);
+
+  overlay.addEventListener("click", function (event) {
+    if (event.target === overlay) closeModal();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && overlay.classList.contains("open")) {
+      closeModal();
+    }
   });
 }
 
@@ -346,7 +399,7 @@ function formatExpirationMonth(value) {
 }
 
 function expirationMonthLabel(record) {
-  return Number(record.months_left) === 0 ? "Expires this month" : "Expires next month";
+  return "Expires next month";
 }
 
 // render expiring medicines
@@ -890,6 +943,12 @@ async function editMedicine(medicineId) {
     }
     categoryField.value = categoryId;
     statusField.value = medicine.status ?? "";
+    statusField.form.dataset.statusSource = "unchanged";
+    statusField.form.dataset.stockChanged = "0";
+    const statusSourceField = statusField.form.querySelector('input[name="status_source"]');
+    const stockChangedField = statusField.form.querySelector('input[name="stock_changed"]');
+    if (statusSourceField) statusSourceField.value = "unchanged";
+    if (stockChangedField) stockChangedField.value = "0";
     dosageField.value = medicine.dosage ?? "";
     unitField.value = medicine.unit ?? "";
     quantityField.value = medicine.stock_units ?? 0;
@@ -1373,6 +1432,7 @@ function setupEditMedicineModal() {
       }
 
       const formData = new FormData(form);
+      formData.set("status_source", form.dataset.statusSource || "unchanged");
 
       try {
         const response = await fetch(update_medicine_API, {
@@ -1634,9 +1694,152 @@ document.addEventListener(
 
     setupExpiringMedicinesModal();
 
+    setupRecentlyAddedMedicinesModal();
+
     loadInventory();
 
     const medicineId = new URLSearchParams(window.location.search).get("medicine_id");
     if (/^[1-9]\d*$/.test(medicineId || "")) editMedicine(medicineId);
   },
 );
+
+// Preview dropdown and attribute edits using the same stock rules as the API.
+function setupMedicineStatusPreview() {
+  document.querySelectorAll("form").forEach((form) => {
+    const status = form.querySelector('[name="status"]');
+    const quantity = form.querySelector('[name="quantity"]');
+    const reorder = form.querySelector('[name="reorderLevel"]');
+    const expiration = form.querySelector('[name="expirationDate"]');
+    if (!status || !quantity || !reorder || !expiration) return;
+
+    let source = form.querySelector('input[name="status_source"]');
+    if (!source) {
+      source = document.createElement("input");
+      source.type = "hidden";
+      source.name = "status_source";
+      form.append(source);
+    }
+
+    let stockChanged = form.querySelector('input[name="stock_changed"]');
+    if (!stockChanged) {
+      stockChanged = document.createElement("input");
+      stockChanged.type = "hidden";
+      stockChanged.name = "stock_changed";
+      form.append(stockChanged);
+    }
+
+    const resetTracking = () => {
+      form.dataset.statusSource = "unchanged";
+      form.dataset.stockChanged = "0";
+      source.value = "unchanged";
+      stockChanged.value = "0";
+    };
+
+    if (!form.dataset.statusSource) resetTracking();
+
+    const currentMonth = () => {
+      const formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "2-digit",
+      });
+      const parts = formatter.formatToParts(new Date());
+      const year = parts.find((part) => part.type === "year")?.value ?? "";
+      const month = parts.find((part) => part.type === "month")?.value ?? "";
+      return `${year}-${month}`;
+    };
+
+    const setTracking = (statusSource, didChangeStock = form.dataset.stockChanged === "1") => {
+      form.dataset.statusSource = statusSource;
+      form.dataset.stockChanged = didChangeStock ? "1" : "0";
+      source.value = form.dataset.statusSource;
+      stockChanged.value = form.dataset.stockChanged;
+    };
+
+    const expirationForcesExpired = () => expiration.value && expiration.value <= currentMonth();
+
+    const deriveStatusFromAttributes = () => {
+      if (status.value === "Inactive") return;
+
+      if (expirationForcesExpired()) {
+        status.value = "Expired";
+        return;
+      }
+
+      if (quantity.value === "" || reorder.value === "") return;
+      const qty = Number(quantity.value);
+      const level = Number(reorder.value);
+      if (!Number.isFinite(qty) || !Number.isFinite(level)) return;
+
+      status.value = qty <= 0 ? "Out of Stock" : qty <= level ? "Low Stock" : "In Stock";
+    };
+
+    const applyManualStatus = () => {
+      const level = Number(reorder.value);
+      const qty = Number(quantity.value || 0);
+      const didChangeStock = form.dataset.stockChanged === "1";
+
+      if (Number.isInteger(level) && level >= 0) {
+        if (status.value === "Out of Stock") {
+          quantity.value = 0;
+        } else if (status.value === "Low Stock") {
+          quantity.value = level;
+        } else if (status.value === "In Stock" && !didChangeStock && qty <= level) {
+          quantity.value = level + 1;
+        }
+      }
+
+      if (status.value !== "Inactive" && status.value !== "Expired" && expirationForcesExpired()) {
+        status.value = "Expired";
+        setTracking("attributes", didChangeStock);
+        return;
+      }
+
+      // If stock was manually edited, its actual value remains the source of truth for In Stock.
+      if (status.value === "In Stock" && didChangeStock) {
+        setTracking("attributes", true);
+        deriveStatusFromAttributes();
+      }
+    };
+
+    status.addEventListener("change", () => {
+      setTracking("manual");
+
+      // Edit Medicine: a manually selected Expired status uses the current month and year.
+      if (form.id === "edit-medicine-form" && status.value === "Expired") {
+        expiration.value = currentMonth();
+      }
+
+      applyManualStatus();
+    });
+
+    quantity.addEventListener("input", () => {
+      setTracking("attributes", true);
+      deriveStatusFromAttributes();
+    });
+
+    reorder.addEventListener("input", () => {
+      if (form.dataset.statusSource === "manual" && form.dataset.stockChanged !== "1") {
+        applyManualStatus();
+      } else {
+        setTracking("attributes");
+        deriveStatusFromAttributes();
+      }
+    });
+
+    expiration.addEventListener("input", () => {
+      setTracking("attributes");
+      deriveStatusFromAttributes();
+    });
+
+    form.addEventListener("reset", () => {
+      window.setTimeout(resetTracking, 0);
+    });
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", setupMedicineStatusPreview);
+} else {
+  setupMedicineStatusPreview();
+}

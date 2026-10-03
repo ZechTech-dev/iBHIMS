@@ -16,11 +16,12 @@ if (
     exit();
 }
 
-$new_password = $_POST["new_password"] ?? "";
+require_once __DIR__ . "/../classes/password-policy.php";
+$new_password = is_string($_POST["new_password"] ?? null) ? $_POST["new_password"] : "";
 $confirm_password = $_POST["confirm_password"] ?? "";
 
-if (strlen($new_password) < 8) {
-    $_SESSION["reset_error"] = "Password must be at least 8 characters.";
+if ($passwordError = passwordValidationError($new_password)) {
+    $_SESSION["reset_error"] = $passwordError;
     header("Location: ../auth/resetPassword.php");
     exit();
 }
@@ -47,7 +48,17 @@ if (!$passwordReset->isReady()) {
 
 $user_id = (int) $_SESSION["reset_user_id"];
 
-if (!$passwordReset->updatePassword($user_id, $new_password)) {
+try {
+    $updated = $passwordReset->updatePassword($user_id, $new_password);
+} catch (InvalidArgumentException $error) {
+    $_SESSION['reset_error'] = $error->getMessage();
+    header('Location: ../auth/resetPassword.php');
+    exit();
+} catch (Throwable $error) {
+    error_log('Password reset failed: ' . $error->getMessage());
+    $updated = false;
+}
+if (!$updated) {
     $_SESSION["reset_error"] = "Unable to update the password. Please try again.";
     header("Location: ../auth/resetPassword.php");
     exit();

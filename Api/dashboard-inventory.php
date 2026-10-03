@@ -24,7 +24,7 @@ try {
 
     $rows = $connection
         ->query(
-            "SELECT medicine_id, medicine_name, generic_name, unit, stock_units, reorder_level, expiration_date, status, created_at
+            "SELECT medicine_id, medicine_name, generic_name, unit, stock_units, reorder_level, expiration_date, status, manual_expired, created_at
         FROM medicines WHERE status <> 'Inactive' ORDER BY created_at DESC, medicine_id DESC LIMIT 8",
         )
         ->fetch_all(MYSQLI_ASSOC);
@@ -37,6 +37,7 @@ try {
             $medicine["reorder_level"],
             $medicine["expiration_date"],
             $medicine["status"],
+            (bool) $medicine["manual_expired"],
         );
     }
     unset($medicine);

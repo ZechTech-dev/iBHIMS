@@ -12,7 +12,48 @@ if (session_status() === PHP_SESSION_NONE) {
         "httponly" => true,
         "samesite" => "Lax",
     ]);
+    ini_set("session.gc_maxlifetime", "3600");
     session_start();
+}
+
+const SESSION_IDLE_SECONDS = 3600;
+
+function destroyStaffSession(): void
+{
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000, 'path' => $params['path'],
+            'domain' => $params['domain'], 'secure' => $params['secure'],
+            'httponly' => $params['httponly'], 'samesite' => $params['samesite'] ?? 'Lax',
+        ]);
+    }
+    session_destroy();
+}
+
+if (isset($_SESSION['user_id'])) {
+    header('Cache-Control: no-store, private');
+    $now = time();
+    $last = (int) ($_SESSION['last_activity'] ?? $now);
+    if ($now - $last >= SESSION_IDLE_SECONDS) {
+        destroyStaffSession();
+        $path = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+        if (stripos($path, '/Api/') !== false) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Session expired due to inactivity.',
+                'redirect' => '/iBHIMS/auth/login.php?expired=1']);
+        } else {
+            header('Location: /iBHIMS/auth/login.php?expired=1');
+        }
+        exit();
+    }
+    // Navigation and form submissions count; background GET polling does not.
+    $navigation = ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? '') === 'navigate';
+    $mutation = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+        && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'session.php' && isSameOriginMutation();
+    if ($navigation || $mutation || !isset($_SESSION['last_activity'])) $_SESSION['last_activity'] = $now;
 }
 
 // Browser writes must originate from this host to block cross-site form/fetch requests.
