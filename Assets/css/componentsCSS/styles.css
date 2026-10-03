@@ -35,6 +35,27 @@ main {
   flex: 1;
 }
 
+/* Root text zoom also scales fixed dialogs. Size their scroll area to the visible viewport. */
+html[data-text-zoomed] .modal-overlay,
+html[data-text-zoomed] .app-confirm-overlay {
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: var(--text-size-viewport-width);
+  height: var(--text-size-viewport-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-items: safe center;
+}
+
+html[data-text-zoomed] .modal-overlay > *,
+html[data-text-zoomed] .app-confirm-overlay > .app-confirm-box {
+  flex-shrink: 0;
+  min-height: 0;
+  max-height: calc(var(--text-size-viewport-height) - 48px);
+}
+
 /* Shared readability control, available on public and signed-in pages. */
 .text-size-control {
   position: fixed;

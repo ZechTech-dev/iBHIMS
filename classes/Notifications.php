@@ -35,10 +35,12 @@ function recentActivityNotifications(mysqli $db): array
 {
     ensureMergedFeatureTables($db);
     $result = $db->query(
-        "SELECT a.*, (p.patient_id IS NOT NULL OR cp.patient_id IS NOT NULL) AS record_available
+        "SELECT a.*, cp.patient_id AS consultation_patient_id, m.medicine_id AS available_medicine_id,
+                (p.patient_id IS NOT NULL OR (c.is_archived = 0 AND cp.patient_id IS NOT NULL)) AS record_available
          FROM activity_notifications a
+         LEFT JOIN medicines m ON a.entity_type = 'medicine' AND m.medicine_id = a.entity_id
          LEFT JOIN patients p ON a.entity_type = 'patient' AND p.patient_id = a.entity_id AND p.is_archived = 0
-         LEFT JOIN consultations c ON a.entity_type = 'consultation' AND c.consultation_id = a.entity_id AND c.is_archived = 0
+         LEFT JOIN consultations c ON a.entity_type = 'consultation' AND c.consultation_id = a.entity_id
          LEFT JOIN patients cp ON cp.patient_id = c.patient_id AND cp.is_archived = 0
          ORDER BY a.created_at DESC, a.notification_id DESC LIMIT 50",
     );
@@ -48,14 +50,22 @@ function recentActivityNotifications(mysqli $db): array
         $consultation = $row['entity_type'] === 'consultation';
         $label = $medicine ? 'Medicine' : ($consultation ? 'Consultation' : 'Patient information');
         $href = $medicine ? '/iBHIMS/pages/inventory.php' : '/iBHIMS/pages/patients.php';
-        // Removed records are no longer available to open.
-        if (!$medicine && $row['record_available'] && !in_array($row['action'], ['deleted', 'archived'], true)) {
+        if ($medicine && $row['available_medicine_id'] && $row['action'] !== 'deleted') {
+            $href .= '?medicine_id=' . (int) $row['available_medicine_id'];
+        } elseif ($consultation && $row['action'] === 'archived') {
+            $href .= '?view=masterlist';
+            if ($row['consultation_patient_id']) {
+                $href .= '&patient_id=' . (int) $row['consultation_patient_id'];
+            }
+        } elseif (!$medicine && $row['record_available'] && !in_array($row['action'], ['deleted', 'archived'], true)) {
             $href .= $consultation ? '?consultation_id=' : '?patient_id=';
             $href .= (int) $row['entity_id'];
         }
         $notifications[] = [
             'id' => 'activity-' . $row['notification_id'],
+            'medicine_id' => $medicine ? (int) $row['entity_id'] : null,
             'type' => $medicine ? 'inventory-activity' : 'patient-activity',
+            'action' => $row['action'],
             'title' => $label . ' ' . $row['action'],
             'message' => $row['actor_name'] . ' ' . $row['action'] . ' ' .
                 ($consultation ? 'a consultation for ' : '') . $row['entity_name'] . '.',

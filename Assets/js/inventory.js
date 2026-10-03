@@ -1027,7 +1027,7 @@ async function deleteMedicine(medicineId) {
     }
 
     AppToast.show(result.message || "Medicine deleted successfully.");
-    document.dispatchEvent(new Event("notifications:refresh"));
+    document.dispatchEvent(new CustomEvent("notifications:medicine-handled", { detail: { medicineId } }));
 
     // Inventory
 
@@ -1389,7 +1389,7 @@ function setupEditMedicineModal() {
         }
 
         AppToast.show(result.message || "Medicine updated successfully.");
-        document.dispatchEvent(new Event("notifications:refresh"));
+        document.dispatchEvent(new CustomEvent("notifications:medicine-handled", { detail: { medicineId: medicineId.value } }));
 
         closeModal();
 
@@ -1635,5 +1635,8 @@ document.addEventListener(
     setupExpiringMedicinesModal();
 
     loadInventory();
+
+    const medicineId = new URLSearchParams(window.location.search).get("medicine_id");
+    if (/^[1-9]\d*$/.test(medicineId || "")) editMedicine(medicineId);
   },
 );

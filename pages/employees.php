@@ -218,10 +218,10 @@ requireAdmin();
 
                         <div class="field">
                             <label class="field-label" for="purok_id">Assigned Purok</label>
-                            <select id="purok_id" name="purok_id">
+                            <select id="purok_id" name="purok_id" disabled>
                                 <option value="">All Puroks</option>
                             </select>
-                            <small class="field-help">For BHW assignments; choose All Puroks when there is no single designation.</small>
+                            <small class="field-help">Only BHW employees can have a Purok assignment. Choose All Puroks when there is no single designation.</small>
                         </div>
 
                         <div class="field">

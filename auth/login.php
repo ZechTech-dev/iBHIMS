@@ -28,6 +28,7 @@ unset($_SESSION["error"], $_SESSION["old_username"]);
 
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Geist+Pixel&family=Inter:wght@100..900&family=Roboto:wght@100..900&display=swap" rel="stylesheet">
 
+    <script src="/iBHIMS/Assets/js/login.js" defer></script>
 
 </head>
 
@@ -99,7 +100,6 @@ unset($_SESSION["error"], $_SESSION["old_username"]);
                     <label for="password">Password</label>
 
                     <div class="input-wrapper">
-                        <!-- Show or hide the password. -->
                         <svg height="20" width="20" viewBox="0 0 15 15">
                             <path d="M11 11H10V10H11V11Z" fill="#000000"></path>
                             <path d="M8 11H9V10H8V11Z" fill="#000000"></path>
@@ -111,8 +111,18 @@ unset($_SESSION["error"], $_SESSION["old_username"]);
                             type="password"
                             id="password"
                             name="password"
+                            class="password-input"
                             placeholder="Enter your password"
+                            autocomplete="current-password"
                             required>
+
+                        <button type="button" class="password-toggle" id="password-toggle" aria-label="Show password" aria-controls="password" title="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path class="eye-slash" d="M3 3l18 18"></path>
+                            </svg>
+                        </button>
 
                     </div>
 

@@ -100,9 +100,13 @@ if (empty($_SESSION["user_id"])) {
                         <div class="label">Date of Birth</div>
                         <div class="value" id="infoDob"></div>
                     </div>
-                    <div class="field span2" style="grid-column:1/-1">
+                    <div class="field span2">
                         <div class="label">Address</div>
                         <div class="value" id="infoAddress"></div>
+                    </div>
+                    <div class="field span2">
+                        <div class="label">Purok</div>
+                        <div class="value" id="infoPurok"></div>
                     </div>
                 </div>
 
@@ -266,6 +270,13 @@ if (empty($_SESSION["user_id"])) {
                     <div class="form-field full">
                         <label for="address">Address</label>
                         <input type="text" id="address" placeholder="Enter address" autocomplete="street-address">
+                    </div>
+                    <div class="form-field full">
+                        <label for="purok">Purok</label>
+                        <select id="purok" name="purok_id" aria-describedby="purokHelp" disabled>
+                            <option value="">Not assigned</option>
+                        </select>
+                        <small class="purok-help" id="purokHelp">Only BHW accounts can change this field.</small>
                     </div>
                 </form>
             </div>

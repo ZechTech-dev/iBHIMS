@@ -12,6 +12,7 @@
     wizard,
     viewMode = "consultations",
     currentPage = 1,
+    selectedPatientId = 0,
     searchSeq = 0,
     editing = null,
     followUp = null;
@@ -619,6 +620,7 @@
           q: $("patientSearch").value.trim(),
           purok_id: $("purokFilter").value,
           type: master ? "" : $("typeFilter").value,
+          patient_id: master ? selectedPatientId : 0,
         },
       });
       const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
@@ -668,10 +670,11 @@
       arrow(currentPage + 1, "bi-chevron-right", currentPage === totalPages);
   }
 
-  function setView(mode) {
+  function setView(mode, patientId = 0) {
     const master = mode === "masterlist";
     viewMode = mode;
     currentPage = 1;
+    selectedPatientId = master ? patientId : 0;
     $("tableViewLabel").textContent = master
       ? "Showing: Patient masterlist"
       : "Showing: All consultations";
@@ -889,9 +892,9 @@
   on("detailFollowUpBtn", "click", startFollowUp);
   on("viewMasterlistBtn", "click", () => setView("masterlist"));
   on("showConsultationsBtn", "click", () => setView("consultations"));
-  on("purokFilter", "change", firstPage);
+  on("purokFilter", "change", () => { selectedPatientId = 0; firstPage(); });
   on("typeFilter", "change", firstPage);
-  on("patientSearch", "input", debounce(firstPage, 300));
+  on("patientSearch", "input", debounce(() => { selectedPatientId = 0; firstPage(); }, 300));
   on("patientsBody", "click", viewFromRow);
   on("patientHistory", "click", viewFromRow);
   on("pagination", "click", (e) => {
@@ -1014,10 +1017,15 @@
     } catch (e) {
       console.error("Reference data error:", e);
     }
-    refresh();
     const link = new URLSearchParams(window.location.search);
     const consultationId = link.get("consultation_id");
     const patientId = link.get("patient_id");
+    if (link.get("view") === "masterlist") {
+      setView("masterlist", /^[1-9]\d*$/.test(patientId || "") ? Number(patientId) : 0);
+      loadStats();
+    } else {
+      refresh();
+    }
     try {
       if (/^[1-9]\d*$/.test(consultationId || "")) await openDetail(consultationId);
       else if (/^[1-9]\d*$/.test(patientId || "")) await openPatient(patientId);
