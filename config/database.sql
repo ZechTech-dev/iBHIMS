@@ -1808,69 +1808,11 @@ ALTER TABLE `vaccines`
 --
 
 -- --------------------------------------------------------
--- Table structure for table `document_types`
---
 
-CREATE TABLE `document_types` (
-  `document_type_id` int NOT NULL AUTO_INCREMENT,
-  `document_name` varchar(150) NOT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  PRIMARY KEY (`document_type_id`),
-  KEY `document_type_active` (`is_active`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `document_types` (`document_type_id`, `document_name`, `is_active`) VALUES
-(1, 'Child Immunization Record', 1);
-
--- --------------------------------------------------------
--- Table structure for table `request_natures`
---
-
-CREATE TABLE `request_natures` (
-  `nature_id` int NOT NULL AUTO_INCREMENT,
-  `nature_name` varchar(100) NOT NULL,
-  PRIMARY KEY (`nature_id`),
-  UNIQUE KEY `request_nature_name` (`nature_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `request_natures` (`nature_id`, `nature_name`) VALUES
-(1, 'Personal'),
-(2, 'Immediate Family');
 
 -- --------------------------------------------------------
 -- Table structure for table `document_requests`
 --
-
-CREATE TABLE `document_requests` (
-  `request_id` bigint unsigned NOT NULL AUTO_INCREMENT,
-  `patient_id` int DEFAULT NULL,
-  `document_type_id` int NOT NULL,
-  `nature_id` int NOT NULL,
-  `requester_first_name` varchar(100) NOT NULL,
-  `requester_last_name` varchar(100) NOT NULL,
-  `requester_middle_name` varchar(100) DEFAULT NULL,
-  `requester_address` varchar(500) NOT NULL,
-  `requester_contact` varchar(30) DEFAULT NULL,
-  `proxy_first_name` varchar(100) DEFAULT NULL,
-  `proxy_last_name` varchar(100) DEFAULT NULL,
-  `copies` int unsigned NOT NULL DEFAULT 1,
-  `id_front_path` varchar(255) NOT NULL,
-  `id_back_path` varchar(255) NOT NULL,
-  `status` varchar(20) NOT NULL DEFAULT 'Pending',
-  `request_date` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `processed_by` int DEFAULT NULL,
-  `processed_date` datetime DEFAULT NULL,
-  PRIMARY KEY (`request_id`),
-  KEY `document_request_patient` (`patient_id`),
-  KEY `document_request_type` (`document_type_id`),
-  KEY `document_request_nature` (`nature_id`),
-  KEY `document_request_status_date` (`status`, `request_date`),
-  KEY `document_request_processor` (`processed_by`),
-  CONSTRAINT `document_requests_patient_fk` FOREIGN KEY (`patient_id`) REFERENCES `patients` (`patient_id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  CONSTRAINT `document_requests_type_fk` FOREIGN KEY (`document_type_id`) REFERENCES `document_types` (`document_type_id`) ON UPDATE CASCADE,
-  CONSTRAINT `document_requests_nature_fk` FOREIGN KEY (`nature_id`) REFERENCES `request_natures` (`nature_id`) ON UPDATE CASCADE,
-  CONSTRAINT `document_requests_processor_fk` FOREIGN KEY (`processed_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Constraints for table `blood_sugar_records`
@@ -1976,7 +1918,7 @@ ALTER TABLE `users`
 ALTER TABLE `security_questions`
   ADD CONSTRAINT `security_questions_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
-
+show  tables;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
