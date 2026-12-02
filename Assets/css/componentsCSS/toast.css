@@ -1,0 +1,35 @@
+.app-toast {
+  position: fixed;
+  top: 26px;
+  left: 50%;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--green-dark, #1f7a49);
+  color: var(--card-bg, #fff);
+  padding: 12px 20px;
+  border-radius: var(--radius-md, 10px);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  z-index: 10000;
+}
+
+.app-toast.is-error {
+  background: var(--red-dark, #8a1f1f);
+}
+
+.app-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast {
+    transition: none;
+  }
+}
