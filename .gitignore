@@ -1,0 +1,23 @@
+
+# Private database credentials
+/config/db.credentials.php
+
+# Environment files
+.env
+.env.*
+
+# Database backups and dumps
+*.sql
+*.sqlite
+*.db
+
+# Logs
+*.log
+
+# Uploaded files
+/uploads/*
+!/uploads/.gitkeep
+
+# Operating system files
+.DS_Store
+Thumbs.db
